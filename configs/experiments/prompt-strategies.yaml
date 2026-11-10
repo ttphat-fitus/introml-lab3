@@ -1,0 +1,71 @@
+selection_metric: top1_accuracy
+tie_breaker: macro_f1
+validation_only: true
+test_split_may_select_prompts: false
+strategies:
+  cifar10:
+    - id: low_resolution
+      templates:
+        - "a low-resolution color image of a {}."
+    - id: thumbnail
+      templates:
+        - "a small thumbnail photograph of a {}."
+    - id: task_aware_ensemble
+      templates:
+        - "a low-resolution color image of a {}."
+        - "a small thumbnail photograph of a {}."
+        - "a cropped 32 by 32 image showing a {}."
+      aggregation: mean_normalized_text_embeddings
+  oxford_iiit_pet:
+    - id: close_up
+      templates:
+        - "a close-up photo of the {class_name} breed."
+    - id: breed_description
+      templates:
+        - "a photo of a {species} of breed {class_name}."
+    - id: task_aware_ensemble
+      templates:
+        - "a close-up photo of the {class_name} breed."
+        - "a photo of a {species} of breed {class_name}."
+        - "a pet portrait of a {species}, the {class_name} breed."
+      aggregation: mean_normalized_text_embeddings
+class_metadata:
+  oxford_iiit_pet:
+    # Breed-to-species metadata is separate from class labels to avoid changing baseline names.
+    Abyssinian: cat
+    Bengal: cat
+    Birman: cat
+    Bombay: cat
+    British Shorthair: cat
+    Egyptian Mau: cat
+    Maine Coon: cat
+    Persian: cat
+    Ragdoll: cat
+    Russian Blue: cat
+    Siamese: cat
+    Sphynx: cat
+    american bulldog: dog
+    american pit bull terrier: dog
+    basset hound: dog
+    beagle: dog
+    boxer: dog
+    chihuahua: dog
+    english cocker spaniel: dog
+    english setter: dog
+    german shorthaired: dog
+    great pyrenees: dog
+    havanese: dog
+    japanese chin: dog
+    keeshond: dog
+    leonberger: dog
+    miniature pinscher: dog
+    newfoundland: dog
+    pomeranian: dog
+    pug: dog
+    saint bernard: dog
+    samoyed: dog
+    scottish terrier: dog
+    shiba inu: dog
+    staffordshire bull terrier: dog
+    wheaten terrier: dog
+    yorkshire terrier: dog

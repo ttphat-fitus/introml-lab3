@@ -1,0 +1,25 @@
+# Python environments and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Local data and model caches
+data/cache/
+data/raw/
+data/processed/
+data/gallery/
+data/embeddings/
+.cache/
+
+# Generated experiment outputs that can be recreated
+outputs/runs/
+outputs/tmp/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

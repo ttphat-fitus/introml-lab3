@@ -1,0 +1,52 @@
+dataset: oxford_iiit_pet
+torchvision_class: OxfordIIITPet
+source: https://www.robots.ox.ac.uk/~vgg/data/pets/
+version: "official images.tar.gz MD5 5c4f3ee8e5d25df40f4fd59a7f44e54c; annotations.tar.gz MD5 95a8c909bbe2e81eed6a22bccdf3f68f"
+usage_terms: "CC BY-SA 4.0; copyright remains with original image owners. Keep images local and retain attribution."
+data_dir: data/cache/torchvision
+train_split: trainval
+test_split: test
+validation_fraction: 0.1
+seed: 42
+class_names:
+  - Abyssinian
+  - Bengal
+  - Birman
+  - Bombay
+  - British Shorthair
+  - Egyptian Mau
+  - Maine Coon
+  - Persian
+  - Ragdoll
+  - Russian Blue
+  - Siamese
+  - Sphynx
+  - american bulldog
+  - american pit bull terrier
+  - basset hound
+  - beagle
+  - boxer
+  - chihuahua
+  - english cocker spaniel
+  - english setter
+  - german shorthaired
+  - great pyrenees
+  - havanese
+  - japanese chin
+  - keeshond
+  - leonberger
+  - miniature pinscher
+  - newfoundland
+  - pomeranian
+  - pug
+  - saint bernard
+  - samoyed
+  - scottish terrier
+  - shiba inu
+  - staffordshire bull terrier
+  - wheaten terrier
+  - yorkshire terrier
+model:
+  id: sentence-transformers/clip-ViT-B-32
+  revision: 327ab6726d33c0e22f920c83f2ff9e4bd38ca37f
+prompt_baseline: configs/prompts/oxford_iiit_pet.yaml

@@ -1,0 +1,5 @@
+dataset,strategy,top1_accuracy,macro_f1,delta_top1_vs_baseline,delta_macro_f1_vs_baseline,source_result
+cifar10,paper_release_cifar10,0.8982,0.898033637377978,0.0,0.0,final_test_20261107T174024Z.json
+cifar10,thumbnail,0.8967,0.896498719454749,-0.0014999999999999458,-0.0015349179232290178,final_test_20261107T174024Z.json
+oxford_iiit_pet,paper_release_oxford_iiit_pet,0.8754428999727446,0.8683513060043597,0.0,0.0,final_test_20261107T174058Z.json
+oxford_iiit_pet,task_aware_ensemble,0.8841646225129463,0.8811671567584785,0.008721722540201648,0.01281585075411873,final_test_20261107T174058Z.json

@@ -1,0 +1,25 @@
+dataset: cifar10
+torchvision_class: CIFAR10
+source: https://www.cs.toronto.edu/~kriz/cifar.html
+version: "cifar-10-python.tar.gz; MD5 c58f30108f718f92721af3b95e74349a"
+usage_terms: "See the source page for citation and use guidance; do not redistribute the data bundle from this repository."
+data_dir: data/cache/torchvision
+train_split: train
+test_split: test
+validation_fraction: 0.1
+seed: 42
+class_names:
+  - airplane
+  - automobile
+  - bird
+  - cat
+  - deer
+  - dog
+  - frog
+  - horse
+  - ship
+  - truck
+model:
+  id: sentence-transformers/clip-ViT-B-32
+  revision: 327ab6726d33c0e22f920c83f2ff9e4bd38ca37f
+prompt_baseline: configs/prompts/cifar10.yaml

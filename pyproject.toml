@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab3-clip"
+version = "0.1.0"
+description = "Reproducible zero-shot CLIP prompt study and local demo for Lab 03"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "gradio>=5.0,<7.0",
+  "matplotlib>=3.8,<4.0",
+  "numpy>=1.26,<3.0",
+  "pillow>=10.0,<13.0",
+  "pyyaml>=6.0,<7.0",
+  "scikit-learn>=1.5,<2.0",
+  "sentence-transformers[image]>=5.1,<6.0",
+  "torch>=2.4,<3.0",
+  "torchvision>=0.19,<1.0",
+]
+
+[project.scripts]
+clip-eval = "clip_lab.cli:main"
+clip-gallery = "clip_lab.gallery:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/clip_lab"]
+
+[tool.uv]
+package = true
+

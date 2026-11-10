@@ -1,0 +1,93 @@
+# Lab 03 — CLIP prompt study and demo
+
+This repository compares zero-shot prompt strategies for `sentence-transformers/clip-ViT-B-32` and provides a local image/text search demo. The selected model revision and the OpenAI paper-release prompt revision are pinned in the configs.
+
+## Research question
+
+Does a small task-aware prompt set, averaged in embedding space, improve validation-selected zero-shot classification over the prompts released with CLIP? The study compares general-object CIFAR-10 with fine-grained Oxford-IIIT Pet. It uses validation labels to select a prompt strategy, then evaluates the frozen strategy and paper-aligned baseline on the official test split. No model weights are fine-tuned.
+
+The original paper’s metrics are reported as external context. Results from this repository use the selected B-32 checkpoint and are not an exact reproduction of every original CLIP result.
+
+## Current result snapshot
+
+Validation selected `thumbnail` for CIFAR-10 and `task_aware_ensemble` for Oxford-IIIT Pet. On the official test splits, CIFAR-10 changed from 89.82% to 89.67% top-1 accuracy (−0.15 percentage points), while Oxford-IIIT Pet changed from 87.54% to 88.42% (+0.87 points). Macro-F1 deltas were −0.15 points and +1.28 points, respectively. The task-aware prompts helped on Oxford-IIIT Pet but not CIFAR-10; the report preserves both outcomes.
+
+Full metrics and run provenance are in `outputs/metrics/<dataset>/`; report-ready tables and the comparison figure are in `outputs/metrics/` and `outputs/figures/`. The paper’s 95.1% CIFAR-10 and 90.3% Oxford-IIIT Pet figures are kept as separate external references in [paper-reference-results.csv](reports/paper-reference-results.csv); Oxford’s paper metric is mean per-class accuracy, so it is not the same metric as project top-1 accuracy.
+
+## Environment setup
+
+Requirements: Python 3.11 and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync --locked
+```
+
+The first inference command downloads the pinned model revision to the Hugging Face cache. The first dataset command downloads the selected dataset into `data/cache/torchvision`. See [data/README.md](data/README.md) for source, split, attribution, and usage notes. Override the dataset root with `LAB3_DATA_DIR` if needed.
+
+## Evaluation workflow
+
+Run the baseline on validation data first:
+
+```bash
+uv run clip-eval baseline --config configs/eval/cifar10.yaml --split validation
+uv run clip-eval baseline --config configs/eval/oxford_iiit_pet.yaml --split validation
+```
+
+Select a candidate prompt using validation data only:
+
+```bash
+uv run clip-eval select --config configs/eval/cifar10.yaml
+uv run clip-eval select --config configs/eval/oxford_iiit_pet.yaml
+```
+
+Each selection command writes a JSON file under `outputs/metrics/<dataset>/`. After the selected strategy is frozen, evaluate it alongside the paper-aligned project baseline on the official test split. Replace the example path with the selection JSON produced above:
+
+```bash
+uv run clip-eval final \
+  --config configs/eval/cifar10.yaml \
+  --selection outputs/metrics/cifar10/selection_validation_<run-id>.json
+
+uv run clip-eval final \
+  --config configs/eval/oxford_iiit_pet.yaml \
+  --selection outputs/metrics/oxford_iiit_pet/selection_validation_<run-id>.json
+```
+
+The final result JSON includes top-1 accuracy, macro-F1, per-class metrics, confusion matrix, dataset/model/prompt provenance, split indices, environment, runtime, and metric deltas. A companion `_per_class.csv` is written for individual baseline runs.
+
+## Local demo
+
+Build the model-versioned image gallery from a deterministic sample of the Oxford-IIIT Pet `trainval` split; the official test images are excluded:
+
+```bash
+uv run clip-gallery --count-per-class 3
+```
+
+Launch the local Gradio app:
+
+```bash
+uv run python app.py
+```
+
+Open the local address printed by Gradio. The app supports zero-shot classification for an uploaded image and candidate labels, plus text-to-image and image-to-image search over the local gallery. Scores are relative similarities, not calibrated probabilities. Uploaded images are used for inference and are not added to the gallery.
+
+## Project map
+
+```text
+configs/eval/           Dataset and model revisions
+configs/prompts/        Pinned paper-release class names and templates
+configs/experiments/    Preregistered prompt candidates and selection metric
+data/README.md          Dataset source and local data policy
+docs/project-board.md   Five-member owners, reviewers, milestones, gates
+reports/paper-review.md Paper fact sheet and related work
+reports/research-protocol.md
+reports/final-report.md Final Lab 03 report and measured results
+src/clip_lab/           Shared model, dataset, evaluation, and gallery code
+outputs/metrics/        Compact JSON/CSV experiment results
+openspec/changes/       Proposal, behavior specs, design, implementation tasks
+```
+
+Downloaded data, model caches, gallery images, and image embeddings stay local and are ignored by Git. Keep report tables/figures and compact metric outputs in the repository when preparing the hand-in.
+
+## Lab report and team plan
+
+The paper review includes the problem, method, results, dataset/source notes, limitations, and CoOp/CoCoOp related work. The experiment protocol and team review gates are in [reports/research-protocol.md](reports/research-protocol.md); owners and relative milestones are in [docs/project-board.md](docs/project-board.md). Replace Member 1–5 with actual names at kickoff and keep the sign-off record current.
