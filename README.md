@@ -22,6 +22,10 @@ Requirements: Python 3.11 and [uv](https://docs.astral.sh/uv/).
 uv sync --locked
 ```
 
+### Google Colab
+
+Open [`notebooks/colab_setup.ipynb`](notebooks/colab_setup.ipynb) in Colab (Runtime → T4 GPU) and run the cells in order. Colab uses Python 3.12, so the notebook installs the package with `pip install --ignore-requires-python -e .` on top of Colab's CUDA build of PyTorch; the editable install is required because configs are resolved relative to the source tree. It can store datasets and the Hugging Face cache on Google Drive (`LAB3_DATA_DIR`, `HF_HOME`) and checks the CIFAR-10 validation baseline against the result recorded in this repository. For the exact locked environment, use the `uv sync --locked` cell at the end of the notebook.
+
 The first inference command downloads the pinned model revision to the Hugging Face cache. The first dataset command downloads the selected dataset into `data/cache/torchvision`. See [data/README.md](data/README.md) for source, split, attribution, and usage notes. Override the dataset root with `LAB3_DATA_DIR` if needed.
 
 ## Evaluation workflow
