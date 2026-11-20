@@ -1,0 +1,95 @@
+dataset,strategy,class,precision,recall,f1,support
+cifar10,paper_release_cifar10,airplane,0.9481865284974094,0.915,0.9312977099236641,1000
+cifar10,paper_release_cifar10,automobile,0.9254170755642787,0.943,0.9341258048538881,1000
+cifar10,paper_release_cifar10,bird,0.8389830508474576,0.891,0.8642095053346266,1000
+cifar10,paper_release_cifar10,cat,0.8477611940298507,0.852,0.8498753117206983,1000
+cifar10,paper_release_cifar10,deer,0.8937093275488069,0.824,0.8574401664932362,1000
+cifar10,paper_release_cifar10,dog,0.874,0.874,0.874,1000
+cifar10,paper_release_cifar10,frog,0.9577464788732394,0.816,0.8812095032397408,1000
+cifar10,paper_release_cifar10,horse,0.8340461933276304,0.975,0.8990318118948825,1000
+cifar10,paper_release_cifar10,ship,0.94831013916501,0.954,0.9511465603190429,1000
+cifar10,paper_release_cifar10,truck,0.938,0.938,0.938,1000
+cifar10,thumbnail,airplane,0.9523809523809523,0.9,0.9254498714652957,1000
+cifar10,thumbnail,automobile,0.9405241935483871,0.933,0.9367469879518072,1000
+cifar10,thumbnail,bird,0.8349236641221374,0.875,0.8544921875,1000
+cifar10,thumbnail,cat,0.8341416100872939,0.86,0.8468734613490891,1000
+cifar10,thumbnail,deer,0.8872180451127819,0.826,0.8555152770585189,1000
+cifar10,thumbnail,dog,0.8603515625,0.881,0.8705533596837944,1000
+cifar10,thumbnail,frog,0.9672727272727273,0.798,0.8745205479452055,1000
+cifar10,thumbnail,horse,0.843614248479583,0.971,0.902835890283589,1000
+cifar10,thumbnail,ship,0.9540918163672655,0.956,0.955044955044955,1000
+cifar10,thumbnail,truck,0.9200761179828735,0.967,0.9429546562652364,1000
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Abyssinian,0.8686868686868687,0.8775510204081632,0.8730964467005076,98
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Bengal,0.8514851485148515,0.86,0.8557213930348259,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Birman,0.5590551181102362,0.71,0.6255506607929515,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Bombay,0.6666666666666666,0.1590909090909091,0.25688073394495414,88
+oxford_iiit_pet,paper_release_oxford_iiit_pet,British Shorthair,0.8333333333333334,0.8,0.8163265306122449,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Egyptian Mau,0.8526315789473684,0.8350515463917526,0.84375,97
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Maine Coon,0.975,0.78,0.8666666666666667,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Persian,0.8076923076923077,0.84,0.8235294117647058,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Ragdoll,0.6341463414634146,0.52,0.5714285714285714,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Russian Blue,0.6209150326797386,0.95,0.7509881422924901,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Siamese,0.7230769230769231,0.94,0.8173913043478261,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,Sphynx,1.0,0.99,0.9949748743718593,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,american bulldog,0.6783216783216783,0.97,0.7983539094650206,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,american pit bull terrier,0.8243243243243243,0.61,0.7011494252873564,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,basset hound,0.9693877551020408,0.95,0.9595959595959596,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,beagle,0.96,0.96,0.96,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,boxer,0.8958333333333334,0.8686868686868687,0.882051282051282,99
+oxford_iiit_pet,paper_release_oxford_iiit_pet,chihuahua,0.9893617021276596,0.93,0.9587628865979382,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,english cocker spaniel,0.8817204301075269,0.82,0.8497409326424871,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,english setter,0.8,0.96,0.8727272727272727,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,german shorthaired,0.9607843137254902,0.98,0.9702970297029703,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,great pyrenees,0.946236559139785,0.88,0.9119170984455959,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,havanese,0.92,0.92,0.92,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,japanese chin,0.9791666666666666,0.94,0.9591836734693877,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,keeshond,0.9509803921568627,0.9797979797979798,0.9651741293532339,99
+oxford_iiit_pet,paper_release_oxford_iiit_pet,leonberger,0.9894736842105263,0.94,0.9641025641025641,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,miniature pinscher,0.9230769230769231,0.96,0.9411764705882353,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,newfoundland,1.0,0.94,0.9690721649484536,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,pomeranian,0.9702970297029703,0.98,0.9751243781094527,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,pug,0.98989898989899,0.98,0.9849246231155779,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,saint bernard,0.979381443298969,0.95,0.9644670050761421,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,samoyed,0.9333333333333333,0.98,0.9560975609756097,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,scottish terrier,0.9333333333333333,0.98989898989899,0.9607843137254902,99
+oxford_iiit_pet,paper_release_oxford_iiit_pet,shiba inu,0.9801980198019802,0.99,0.9850746268656716,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,staffordshire bull terrier,0.7972972972972973,0.6629213483146067,0.7239263803680982,89
+oxford_iiit_pet,paper_release_oxford_iiit_pet,wheaten terrier,0.9387755102040817,0.92,0.9292929292929293,100
+oxford_iiit_pet,paper_release_oxford_iiit_pet,yorkshire terrier,0.9795918367346939,0.96,0.9696969696969697,100
+oxford_iiit_pet,task_aware_ensemble,Abyssinian,0.8969072164948454,0.8877551020408163,0.8923076923076924,98
+oxford_iiit_pet,task_aware_ensemble,Bengal,0.8490566037735849,0.9,0.8737864077669902,100
+oxford_iiit_pet,task_aware_ensemble,Birman,0.676056338028169,0.48,0.5614035087719298,100
+oxford_iiit_pet,task_aware_ensemble,Bombay,0.9215686274509803,0.5340909090909091,0.6762589928057554,88
+oxford_iiit_pet,task_aware_ensemble,British Shorthair,0.9692307692307692,0.63,0.7636363636363637,100
+oxford_iiit_pet,task_aware_ensemble,Egyptian Mau,0.9,0.8350515463917526,0.8663101604278075,97
+oxford_iiit_pet,task_aware_ensemble,Maine Coon,0.9746835443037974,0.77,0.8603351955307262,100
+oxford_iiit_pet,task_aware_ensemble,Persian,0.788135593220339,0.93,0.8532110091743119,100
+oxford_iiit_pet,task_aware_ensemble,Ragdoll,0.5692307692307692,0.74,0.6434782608695652,100
+oxford_iiit_pet,task_aware_ensemble,Russian Blue,0.6993006993006993,1.0,0.823045267489712,100
+oxford_iiit_pet,task_aware_ensemble,Siamese,0.7121212121212122,0.94,0.8103448275862069,100
+oxford_iiit_pet,task_aware_ensemble,Sphynx,0.9801980198019802,0.99,0.9850746268656716,100
+oxford_iiit_pet,task_aware_ensemble,american bulldog,0.7652173913043478,0.88,0.8186046511627907,100
+oxford_iiit_pet,task_aware_ensemble,american pit bull terrier,0.7777777777777778,0.7,0.7368421052631579,100
+oxford_iiit_pet,task_aware_ensemble,basset hound,0.9591836734693877,0.94,0.9494949494949495,100
+oxford_iiit_pet,task_aware_ensemble,beagle,0.9509803921568627,0.97,0.9603960396039604,100
+oxford_iiit_pet,task_aware_ensemble,boxer,0.7796610169491526,0.9292929292929293,0.847926267281106,99
+oxford_iiit_pet,task_aware_ensemble,chihuahua,0.9494949494949495,0.94,0.9447236180904522,100
+oxford_iiit_pet,task_aware_ensemble,english cocker spaniel,0.8350515463917526,0.81,0.8223350253807107,100
+oxford_iiit_pet,task_aware_ensemble,english setter,0.7916666666666666,0.95,0.8636363636363636,100
+oxford_iiit_pet,task_aware_ensemble,german shorthaired,0.9607843137254902,0.98,0.9702970297029703,100
+oxford_iiit_pet,task_aware_ensemble,great pyrenees,0.9666666666666667,0.87,0.9157894736842105,100
+oxford_iiit_pet,task_aware_ensemble,havanese,0.9468085106382979,0.89,0.9175257731958762,100
+oxford_iiit_pet,task_aware_ensemble,japanese chin,0.9893617021276596,0.93,0.9587628865979382,100
+oxford_iiit_pet,task_aware_ensemble,keeshond,0.9509803921568627,0.9797979797979798,0.9651741293532339,99
+oxford_iiit_pet,task_aware_ensemble,leonberger,1.0,0.93,0.9637305699481865,100
+oxford_iiit_pet,task_aware_ensemble,miniature pinscher,0.9333333333333333,0.98,0.9560975609756097,100
+oxford_iiit_pet,task_aware_ensemble,newfoundland,0.9895833333333334,0.95,0.9693877551020408,100
+oxford_iiit_pet,task_aware_ensemble,pomeranian,0.9705882352941176,0.99,0.9801980198019802,100
+oxford_iiit_pet,task_aware_ensemble,pug,0.98,0.98,0.98,100
+oxford_iiit_pet,task_aware_ensemble,saint bernard,0.9789473684210527,0.93,0.9538461538461539,100
+oxford_iiit_pet,task_aware_ensemble,samoyed,0.9433962264150944,1.0,0.970873786407767,100
+oxford_iiit_pet,task_aware_ensemble,scottish terrier,0.9423076923076923,0.98989898989899,0.9655172413793104,99
+oxford_iiit_pet,task_aware_ensemble,shiba inu,0.9801980198019802,0.99,0.9850746268656716,100
+oxford_iiit_pet,task_aware_ensemble,staffordshire bull terrier,0.8412698412698413,0.5955056179775281,0.6973684210526315,89
+oxford_iiit_pet,task_aware_ensemble,wheaten terrier,0.9215686274509803,0.94,0.9306930693069307,100
+oxford_iiit_pet,task_aware_ensemble,yorkshire terrier,0.9795918367346939,0.96,0.9696969696969697,100
