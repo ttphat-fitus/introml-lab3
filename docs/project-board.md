@@ -1,58 +1,124 @@
-# Lab 03 project board
+# Lab 03 – Bảng dự án
 
-Replace Member 1–5 with teammates’ names at kickoff. Each workstream has one owner and one cross-reviewer. Milestones are relative because the course has not supplied a due date.
+Cập nhật: 19/11/2026 · Người cập nhật: Trần Đình Khoa
 
-| Member | Workstream / owner role | Reviewer | Target | Main deliverable |
-|---|---|---|---|---|
-| Member 1 | Paper review and research framing | Member 5 | Week 1 | Paper card, related work, hypothesis and protocol review |
-| Member 2 | Dataset setup and baseline evaluation | Member 3 | Weeks 1–2 | Dataset configs, pinned prompt baseline, repeatable evaluation outputs |
-| Member 3 | Prompt experiment and analysis | Member 1 | Weeks 2–3 | Frozen validation-selected strategy and test comparison |
-| Member 4 | Local Gradio app | Member 2 | Weeks 3–4 | Classification, gallery index and cross-modal search demo |
-| Member 5 | Repo coordination, integration, report and presentation | Member 1 | Week 1 and Week 4 | Git/environment, README, combined report and demo flow |
+- **Bài báo:** Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021 – mô hình CLIP ViT-B/32.
+- **Hướng đã chọn:** Option 2 – Model Improvement: dùng bộ phân loại zero-shot của CLIP làm điểm khởi đầu cho few-shot (khắc phục hiện tượng few-shot kém zero-shot, mục 3.1.5 và Phần 6 của bài). Nghiên cứu prompt đã làm được giữ lại làm **baseline zero-shot mạnh**; app Gradio chỉ dùng làm demo phụ trong video.
+- **Theo dõi công việc:** GitHub Issues (mã R01–R30) và file `Lab03_PhanCong.xlsx` trong thư mục Drive chung `<link Drive chung>`. File này chỉ tóm tắt; trạng thái chi tiết xem ở Issues.
 
-## Phase 1 — Paper, problem, and feasibility lock (Week 1)
+## Thành viên
 
-Use this phase to turn the Lab 03 brief into an agreed research plan before model experiments. The assignments below are proposed by role; replace Member 1–5 with names. The repo already contains draft artifacts, so owners should review them, fill gaps, and present their part at G1.
+| Thành viên | Vai trò | Task phụ trách |
+|---|---|---|---|
+| Trần Đình Khoa | Hạ tầng repo & tích hợp | R01, R02, R03, R08, R11, R13, R18, R26, R30 |
+| Trịnh Tấn Phát | Phương pháp cải tiến (người viết code gốc) | R09, R14, R15, R16, R17, R24 |
+| Nguyễn Trung Hiếu | Lý thuyết & báo cáo | R04, R07, R24, R25 |
+| Lê Minh Đức  | Dữ liệu & trực quan | R06, R10, R12, R22, R23, R27 |
+| Lại Minh Thông  | Tái lập & thực nghiệm | R05, R19, R20, R21; dựng video R28 |
 
-| ID | Small task | Owner | Reviewer | Depends on | Effort | Deliverable and done condition |
-|---|---|---|---|---|---:|---|
-| P1.1 | Verify paper metadata and read abstract, method, evaluation, and conclusion; extract problem, learning setting, approach, headline results, and limitations. | Member 1 | Member 3 | Kickoff | 3 h | Paper card in `reports/paper-review.md` has title, authors, arXiv date, ICML 2021, CORE/ICORE rank, problem, method, results, and limits, with primary-source links. |
-| P1.2 | Check dataset/model feasibility: CIFAR-10 and Oxford-IIIT Pet sources, labels, official splits, terms, download/code availability, model weights, and paper-release prompts. | Member 2 | Member 1 | Kickoff; use paper dataset section from P1.1 as a lead | 3 h | Dataset notes and versioned configs identify source, class mapping, usage terms, official split, model revision, and baseline prompt source; list any access blocker. |
-| P1.3 | Search related work using agreed keywords; summarize CoOp/CoCoOp and distinguish learned prompt tuning from manual prompts. | Member 3 | Member 1 | Kickoff; use the problem framing from P1.1 | 2 h | Add a concise related-work comparison and references to `reports/paper-review.md`; record the search terms and why the work is relevant. |
-| P1.4 | Propose the research question, hypothesis, baseline, candidate idea, and measurable evaluation rule. | Member 3 | Members 1 and 2 | P1.1–P1.3 | 2 h | `reports/research-protocol.md` states the hypothesis, fixed datasets/splits, baseline, prompt candidates, primary/secondary metrics, selection rule, and test-leakage guard. |
-| P1.5 | Define the app proof-of-concept: user, main flow, inputs/outputs, gallery source, and how the demo supports the evaluated research. | Member 4 | Member 2 | P1.2 and draft direction from P1.4 | 3 h | README/app outline covers classification and cross-modal search; gallery uses trainval only and excludes held-out test images; scores are labeled as similarities. |
-| P1.6 | Prepare collaboration and reproducibility basics: repo layout, environment lock, README commands, issue/task owners, reviewers, and meeting notes. | Member 5 | Member 4 | Kickoff; incorporate requirements from P1.2 and P1.5 | 3 h | A teammate can find the configs, reproduce setup commands, identify task owners, and see where decisions/results are recorded. |
-| P1.7 | Run the Phase 1 review gate and record decisions, open questions, and owners. | All; Member 5 facilitates | Each owner reviews another stream | P1.1–P1.6 | 45 min | G1 sign-off records the paper, problem, dataset/split, hypothesis, metrics, prompt baseline, app scope, and any unresolved risk before experiment work proceeds. |
+Cả nhóm: R28 (slide, video), R29 (kiểm tra chéo). Mỗi task có một người review khác người làm (xem cột Review bên dưới).
 
-Starter search terms for P1.3: `CLIP zero-shot image classification`, `vision-language prompt engineering`, `CoOp CLIP prompt learning`, `CoCoOp generalization`, and `zero-shot prompt ensemble`. Use Papers with Code or Google Scholar to discover work; verify the final citation and venue from the paper/proceedings page and check conference rank in CORE/ICORE.
+## Tình trạng thực tế (19/11/2026)
 
-### Suggested Week 1 cadence
+**Đã có trong repo** (nhánh `chore/lab3-setup-workspace`, commit `ebaee0b`, chưa merge vào `main`):
 
-1. **Kickoff (30 min):** Member 5 assigns names and owners; Member 1 presents the paper choice and criteria.
-2. **Parallel work (Days 1–3):** Members 1–4 produce their research, data, related-work, and app-scope drafts; Member 5 prepares the repo workflow and board.
-3. **Cross-review (Day 4):** Reviewers leave concrete corrections in the shared docs; owners resolve them.
-4. **G1 lock (Day 5, 45 min):** each owner gives a short handoff; the team signs the protocol and records decisions. Keep model runs behind this gate.
+- Đánh giá zero-shot ViT-B/32 trên CIFAR-10 và Oxford-IIIT Pet, chia validation/test chống rò rỉ, lưu đầy đủ thông tin chạy.
+- Nghiên cứu prompt: chọn trên validation, đánh giá test một lần (CIFAR-10 −0,15 điểm; Pets +0,87 điểm; 1 seed, chưa kiểm định thống kê).
+- App Gradio (phân loại và tìm ảnh) – ngoài phạm vi Option 2.
+- Notebook Colab `notebooks/colab_setup.ipynb` và hướng dẫn `docs/colab-guide.vi.md` (R03, nhánh `add-setup`).
 
-### Phase 1 handoffs
+**Còn thiếu so với đề Lab03:**
 
-- Member 1 → Member 3: paper claims, limitations, and verified citations for the hypothesis.
-- Member 2 → Members 3 and 4: class mapping, split rules, dataset terms, and what data the experiment/gallery may use.
-- Member 3 → Member 5: frozen research question, metrics, and protocol text for the README/report.
-- Member 4 → Member 5: app flow and data-safety notes for README/demo setup.
-- Member 5 → whole team: repository instructions, owner list, G1 decisions, and unresolved items.
-
-## Shared gates
-
-| Gate | When | Required review |
+| Vấn đề | Mức độ | Task |
 |---|---|---|
-| G1 — protocol lock | End of Week 1 | **Complete 8 Nov 2026:** approved hypothesis, datasets/splits, paper prompt baseline, metrics, and candidate prompt list before validation selection; see `reports/research-protocol.md`. |
-| G2 — baseline handoff | End of Week 2 | **Complete 8 Nov 2026:** validation and official-test baseline metrics with pinned run metadata are under `outputs/metrics/`; selection and test comparison are reproducible from the recorded JSONs. |
-| G3 — final evaluation lock | Before test evaluation | **Approved 8 Nov 2026:** validation-only selections are frozen per dataset in `reports/research-protocol.md`; selection records pin the model revision and prompt strings. |
-| G4 — hand-in review | Week 4 | **Complete 10 Nov 2026:** the teammate setup walkthrough and whole-team hand-in review were approved (per user confirmation). |
+| Chưa có dataset không nằm trong bài báo (bắt buộc) | Mất điểm trực tiếp | R10, R11, R12 |
+| So zero-shot với số linear probe của bài (95,1%); đúng phải là 91,3% / 87,0% (Bảng 11) | Sai số liệu | R04, R06 |
+| CIFAR-10 thấp hơn bài báo 1,5 điểm chưa giải thích | Thiếu phần tái lập | R05 |
+| Chưa có đóng góp cải tiến riêng (prompt engineering là kỹ thuật bài báo đã làm) | Option 2 yếu | R09, R13–R21 |
+| Chưa có kiểm định thống kê, mới 1 seed | Phân tích yếu | R19, R20 |
+| Chưa có tài liệu giải thích code | Yêu cầu 3.3.2 | R08 |
+| Phân tích bài báo còn sơ lược | Yêu cầu 3.2 | R07 |
+| Chưa có báo cáo IEEE, video | Nộp bài | R25, R28 |
+| Code chưa ở `main`, chưa thấy đóng góp từng người | Quy trình | R01 |
 
-## Working agreements
+## Mốc kiểm tra (gate)
 
-- Keep tasks small and move their checkboxes in `openspec/changes/lab3-ml-clip-research-service/tasks.md` only after the deliverable exists.
-- Put decisions, blockers, and review outcomes in this file or the research protocol; keep experiment configs in Git.
-- Do not commit downloaded data, model caches, gallery images, or embedding indexes.
-- No test-set result may be used to select prompts or tune a candidate.
+Các mốc trước đây ghi "Complete/Approved 8–10/11" đã được đặt lại theo kế hoạch mới, vì hướng nghiên cứu thay đổi và còn thiếu các phần ở bảng trên.
+
+| Gate | Hạn | Điều kiện đạt | Trạng thái |
+|---|---|---|---|
+| G1 – Chốt giao thức | 25/11 | Số tham chiếu đúng (R04); phân tích bài báo đủ mục 3.2 (R07); vấn đề và giả thuyết few-shot (R09); dataset mới đã chọn (R10); code ở `main` (R01) | Chưa đạt – giao thức prompt ngày 8/11 là bản nháp, cần cập nhật cho few-shot |
+| G2 – Baseline và hạ tầng | 02/12 | Tái lập CIFAR-10 (R05); zero-shot trên dataset mới (R12); cache đặc trưng, k-shot, baseline và 2 cải tiến chạy được (R13–R18); hàm thống kê (R19) | Một phần – đã có baseline zero-shot CIFAR-10/Pets |
+| G3 – Khoá đánh giá | 04/12 | Cấu hình few-shot (k, seed, α, siêu tham số) được chốt trên validation trước khi chạy test (R18, R20) | Chưa đạt |
+| G4 – Nộp bài | 09/12 | Báo cáo PDF, README chạy lại được, link dataset công khai, video ≤ 30 phút, kiểm tra chéo (R25–R30) | Chưa đạt |
+
+## Kế hoạch theo tuần
+
+Trạng thái: ⬜ chưa làm · 🔄 đang làm · 👀 đang review · ✅ xong · ⛔ bị chặn
+
+### Tuần 1 (19–25/11)
+
+| Mã | Task | Phụ trách | Review | Hạn | Trạng thái |
+|---|---|---|---|---|---|
+| R01 | Đưa code vào `main`, bảo vệ nhánh, mời thành viên | Khoa | Phát | 19/11 | ⬜ |
+| R02 | Cập nhật bảng dự án theo thực tế | Khoa | Hiếu | 21/11 | 👀 |
+| R03 | Notebook Colab chạy repo | Khoa | Thông | 19/11 | 👀 chờ ghi kết quả bước 7b |
+| R04 | Sửa số liệu tham chiếu của bài báo | Hiếu | Thông | 21/11 | ⬜ |
+| R05 | Tái lập CIFAR-10 bằng `openai/CLIP` | Thông | Phát | 24/11 | ⬜ |
+| R06 | Thêm độ đo mean per-class accuracy | Đức | Thông | 23/11 | ⬜ |
+| R07 | Mở rộng phân tích bài báo (mục 3.2) | Hiếu | Đức | 25/11 | ⬜ |
+| R08 | Tài liệu giải thích code | Khoa | Phát | 25/11 | ⬜ |
+| R09 | Vấn đề và giả thuyết cho cải tiến few-shot | Phát | Hiếu | 23/11 | ⬜ |
+| R10 | Chọn dataset mới | Đức | Hiếu | 22/11 | ⬜ ưu tiên: chặn R11, R12 |
+
+### Tuần 2 (26/11–02/12)
+
+| Mã | Task | Phụ trách | Review | Hạn | Trạng thái |
+|---|---|---|---|---|---|
+| R11 | Loader ImageFolder cho dataset mới | Khoa | Đức | 28/11 | ⬜ |
+| R12 | Prompt và zero-shot trên dataset mới | Đức | Thông | 01/12 | ⬜ |
+| R13 | Cache đặc trưng ảnh | Khoa | Phát | 27/11 | ⬜ đường găng |
+| R14 | Chia k-shot (k = 1–16, 5 seed) | Phát | Thông | 28/11 | ⬜ đường găng |
+| R15 | Baseline linear probe k-shot | Phát | Thông | 29/11 | ⬜ |
+| R16 | Cải tiến 1: khởi tạo bằng vector văn bản | Phát | Khoa | 01/12 | ⬜ |
+| R17 | Cải tiến 2: trộn logit zero-shot và few-shot | Phát | Khoa | 01/12 | ⬜ |
+| R18 | Lệnh `clip-eval fewshot` và config | Khoa | Phát | 02/12 | ⬜ |
+| R19 | Kiểm định thống kê (bootstrap, McNemar) | Thông | Phát | 02/12 | ⬜ |
+
+### Tuần 3 (03–09/12)
+
+| Mã | Task | Phụ trách | Review | Hạn | Trạng thái |
+|---|---|---|---|---|---|
+| R20 | Chạy toàn bộ thí nghiệm few-shot | Thông | Phát | 04/12 | ⬜ đường găng |
+| R21 | Ablation | Thông | Phát | 05/12 | ⬜ |
+| R22 | Biểu đồ và bảng tổng hợp | Đức | Hiếu | 05/12 | ⬜ |
+| R23 | Phân tích lỗi trên dataset mới | Đức | Phát | 06/12 | ⬜ |
+| R24 | Viết Results & Discussion | Hiếu + Phát | Khoa | 07/12 | ⬜ |
+| R25 | Báo cáo PDF theo mẫu IEEE | Hiếu | Khoa | 08/12 | ⬜ |
+| R26 | README hoàn chỉnh | Khoa | Thông | 07/12 | ⬜ |
+| R27 | Link dataset công khai | Đức | Khoa | 06/12 | ⬜ |
+| R28 | Slide và video (≤ 30 phút) | Cả nhóm | – | 09/12 | ⬜ |
+| R29 | Kiểm tra chéo | Cả nhóm | – | 08/12 | ⬜ |
+| R30 | Nén `[GroupXX].zip` và nộp | Khoa | Hiếu | 09/12 | ⬜ |
+
+**Đường găng:** R01 → R13 → R14 → R15 → R16/R17 → R18 → R20 → R22 → R24 → R25. Hạn chót là đề xuất theo lịch 3 tuần; chỉnh lại khi có hạn nộp chính thức.
+
+## Quy tắc làm việc
+
+- Mỗi task một nhánh tạo từ `main`, tên dạng `r10-dataset-moi`; xong mở Pull Request vào `main`, ghi `Closes #<số issue>`, nhờ người review trong bảng. Không push thẳng lên `main`.
+- Cập nhật trạng thái ở GitHub Issues và file Excel; bảng trong file này cập nhật ở mỗi gate.
+- `openspec/changes/.../tasks.md` là kế hoạch cũ của hướng nghiên cứu prompt, **không** dùng để theo dõi tiến độ nữa.
+- Không commit dữ liệu tải về, cache model, ảnh gallery, chỉ mục embedding, token.
+- Trước khi lưu notebook từ Colab lên GitHub: **Edit → Clear all outputs**.
+- Không dùng kết quả trên tập test để chọn prompt, chọn k hay chỉnh siêu tham số.
+- Dữ liệu chung, kết quả và tài liệu báo cáo để trong thư mục Drive chung; bộ nhớ đệm Colab để trong Drive riêng của từng người.
+
+## Nhật ký quyết định
+
+| Ngày | Quyết định | Lý do |
+|---|---|---|
+| 08/11 | Nghiên cứu prompt trên CIFAR-10 và Oxford-IIIT Pet (giao thức trong `reports/research-protocol.md`) | Bản kế hoạch ban đầu |
+| 19/11 | Chuyển sang Option 2 với cải tiến few-shot khởi đầu từ zero-shot; prompt ensemble tốt nhất làm baseline zero-shot | Prompt engineering là kỹ thuật bài báo đã làm, đóng góp riêng mỏng; few-shot kém zero-shot là hạn chế bài báo tự nêu |
+| 19/11 | Bổ sung ít nhất một dataset không có trong bài báo | Đề Lab03 bắt buộc |
+| 19/11 | Chạy trên Colab bằng `notebooks/colab_setup.ipynb`; cache model không lưu trên Google Drive | File model 605 MB lưu trên Drive bị ghi dở khi runtime bị xoá (`SafetensorError: header too large`) |
+| 19/11 | Phân công 5 thành viên theo vai trò (bảng trên) | Mỗi người có phần code/tài liệu riêng để thể hiện đóng góp |
