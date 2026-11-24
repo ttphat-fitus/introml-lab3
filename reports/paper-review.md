@@ -14,54 +14,212 @@
 
 Primary references: [PMLR paper](https://proceedings.mlr.press/v139/radford21a.html), [PMLR supplementary benchmark tables](https://proceedings.mlr.press/v139/radford21a/radford21a-supp.pdf), [arXiv record](https://arxiv.org/abs/2103.00020), [CORE/ICORE ICML entry](https://portal.core.edu.au/conf-ranks/1121/), [OpenAI CLIP repository](https://github.com/openai/CLIP), [selected model card](https://huggingface.co/sentence-transformers/clip-ViT-B-32/tree/327ab6726d33c0e22f920c83f2ff9e4bd38ca37f).
 
-## Problem and learning setting
+**Citation convention.** Section, table, and figure numbers below follow the full arXiv version (2103.00020v1). The PMLR version moves the appendix tables into its supplementary file and renumbers them; the two tables this project relies on are:
 
-Most image classifiers are trained for a fixed list of categories and need labeled examples or a new classifier when the task changes. CLIP studies whether a model can learn visual concepts from natural language paired with images, then transfer to downstream categories by describing those categories in text. Its pretraining setting is large-scale image-text contrastive learning; its downstream zero-shot setting does not fit a task-specific classifier on labeled examples.
+| arXiv | PMLR supplementary | Content |
+|---|---|---|
+| Table 10 | Table 3 | Linear probe performance over 27 datasets |
+| Table 11 | Table 4 | Zero-shot performance of CLIP models over 27 datasets |
 
-## Method
+## 1. Problem and method
 
-CLIP has an image encoder and a text encoder. During pretraining, it encodes a batch of images and their paired captions, compares all image-text pairs in a shared embedding space, and optimizes a symmetric contrastive objective to rank each matched pair above the other pairs in the batch. At inference, a class name is inserted into a text template, the text encoder produces class embeddings, and an image is assigned the class with the highest image-text similarity. A set of templates can be combined into a class representation.
+### Problem and learning setting
 
-The important project distinction is that prompt wording changes the text representation and can change predictions without updating the model weights. Our proposed experiment still uses labeled validation examples to select among prompt configurations, so the report will call it **validation-selected zero-shot inference**, not a completely dataset-free adaptation.
+Most image classifiers are trained for a fixed list of categories and need labeled examples or a new classifier when the task changes. CLIP studies whether a model can learn visual concepts from natural language paired with images, then transfer to downstream categories by describing those categories in text (Section 1). Its pretraining setting is large-scale image-text contrastive learning; its downstream zero-shot setting does not fit a task-specific classifier on labeled examples. The paper uses "zero-shot" in a broader sense than classic zero-shot learning: generalization to *unseen datasets*, as a proxy for unseen tasks (Section 3.1.1).
 
-## Results and evaluation
+### Pretraining data
 
-The paper evaluates transfer on more than 30 existing computer-vision datasets, including image classification, OCR, action recognition, geo-localization, and fine-grained recognition. The authors report that their zero-shot CLIP model matches the original ResNet-50’s ImageNet accuracy without using that ResNet-50’s 1.28 million task-labeled training examples. Across a 27-dataset comparison, zero-shot CLIP beats a supervised linear classifier on ResNet-50 features on 16 datasets, while results vary substantially by task. The paper reports notable weaknesses on several specialized or abstract tasks, including traffic-sign recognition, satellite-image classification, counting, and distance estimation.
+The authors argue that existing image-text datasets are either too small (MS-COCO and Visual Genome, about 100,000 training photos each) or too noisy (YFCC100M shrinks to about 15 million photos after keeping English natural-language titles/descriptions) (Section 2.2). They build **WIT (WebImageText)**: 400 million (image, text) pairs from publicly available internet sources, gathered with 500,000 text queries and approximately class-balanced by keeping up to 20,000 pairs per query (Section 2.2).
 
-The paper's zero-shot table (arXiv Table 11; Table 4 of the PMLR supplementary material) reports **zero-shot CLIP ViT-B/32** at 91.3% on CIFAR-10 and 87.0% on Oxford-IIIT Pet. These are the reference values for this project's zero-shot runs. The 95.1% (CIFAR-10) and 90.0% (Oxford-IIIT Pet) figures in arXiv Table 10 are **linear probe** results (a logistic regression trained on frozen CLIP features with the full labeled training set) and must not be used as zero-shot references. While CIFAR-10 is evaluated using standard **top-1 accuracy** (overall proportion of correctly classified images across 10 balanced classes), Oxford-IIIT Pet is evaluated using **mean per-class accuracy** (MPCA), defined across $C = 37$ classes as:
+### Contrastive pre-training
+
+Given a batch of N (image, text) pairs, CLIP predicts which of the N × N possible pairings actually occurred. It maximizes the cosine similarity of the N matched pairs and minimizes it for the N² − N mismatched pairs, using a symmetric cross-entropy loss (Section 2.3, Figure 3). The authors chose this objective for training efficiency (Section 2.3, Figure 2):
+
+- A VirTex-style model that predicts the exact caption with a 63M-parameter transformer learned ImageNet zero-shot recognition three times slower than a simpler bag-of-words prediction baseline.
+- Replacing the predictive objective with a contrastive one gave a further 4x efficiency improvement in zero-shot ImageNet transfer.
+
+### Zero-shot classification with prompts
+
+At inference, each class name is turned into text, for example with the template "A photo of a {label}.". The text encoder embeds every class description, and the image is assigned the class whose embedding has the highest temperature-scaled cosine similarity with the image embedding. The paper interprets this as a multinomial logistic regression classifier with L2-normalized inputs and weights, no bias, and temperature scaling, whose weights are *generated by the text encoder* (Section 3.1.2). The class embeddings are computed once and cached for the whole dataset (Section 3.1.2).
+
+### How CLIP differs from earlier approaches
+
+| Prior direction | What it does | Difference in CLIP | Source |
+|---|---|---|---|
+| Supervised pretraining on fixed labels (ImageNet; Instagram hashtags, Mahajan et al. 2018; BiT, Kolesnikov et al. 2019) | Predicts a fixed set of categories | Uses free-form text, so new classes can be defined at test time without retraining | Section 1 |
+| Visual N-Grams (Li et al., 2017) | Learns a dictionary of 142,806 visual n-grams; first zero-shot transfer to standard classification datasets | Contrastive objective, transformer text encoder, much larger data; ImageNet zero-shot 11.5% → 76.2% | Section 3.1.3, Table 1 |
+| VirTex (Desai & Johnson, 2020) | Learns image features by generating captions (transformer language modeling) | CLIP's first attempt was VirTex-like but scaled poorly; the final model uses a contrastive objective instead | Sections 1, 2.3 |
+| ICMLM (Bulent Sariyildiz et al., 2020) | Learns image features with masked language modeling on captions | Contrastive instead of masked prediction; trained at a much larger scale | Section 1 |
+| ConVIRT (Zhang et al., 2020) | Contrastive (image, text) learning for medical imaging | CLIP is described as "a simplified version of ConVIRT trained from scratch"; it drops the non-linear projection and the text sampling function and simplifies image augmentation to a random square crop | Sections 1, 2.3 |
+
+The paper stresses that the key difference is scale: VirTex, ICMLM, and ConVIRT trained for accelerator days on one to two hundred thousand images, whereas fixed-label weakly supervised models trained for accelerator years on millions to billions of images (Section 1).
+
+## 2. Related work and baselines
+
+### Related work as framed by the paper (Section 8)
+
+- **Natural language supervision** in NLP (learning from explanations, feedback, instructions) and in vision (Ramanathan et al., 2013; earlier image retrieval and classification from text, Mori et al., 1999; Wang et al., 2009).
+- **Image-text retrieval and joint embeddings**: kernel CCA and ranking objectives (Weston et al., 2010; Socher & Fei-Fei, 2010; Hodosh et al., 2013), followed by deeper models (Frome et al., 2013; Karpathy et al., 2014; Kiros et al., 2014; Faghri et al., 2017).
+- **Automatically constructed image-text datasets**: Conceptual Captions, LAIT, OCR-CC; the authors argue these are still much smaller than WIT.
+- **Webly supervised learning**: image search queries used as noisy labels (Fergus et al., 2005; Chen & Gupta, 2015). CLIP also uses queries to build WIT, but it supervises with the full co-occurring text, not with the query.
+- **Joint vision-language models** (Lu et al., 2019; Tan & Bansal, 2019; Chen et al., 2019; Li et al., 2020b; Yu et al., 2020) that combine pretrained detectors and BERT-style models with cross-attention for VQA and similar tasks. CLIP instead learns visual models from scratch and connects the two modalities only through a dot product in the shared space.
+
+### Baselines used for comparison
+
+| Experiment | Baselines | Source |
+|---|---|---|
+| Earlier zero-shot classification | Visual N-Grams on aYahoo, ImageNet, SUN | Section 3.1.3, Table 1 |
+| Zero-shot vs. a supervised model | Logistic regression on ResNet-50 features, 27 datasets | Section 3.1.5, Figure 5 |
+| Zero-shot vs. few-shot | Few-shot logistic regression on BiT-M, SimCLRv2, ResNet-50 and CLIP's own features | Section 3.1.5, Figure 6 |
+| Representation quality (linear probe) | EfficientNet and Noisy Student EfficientNet, Instagram-pretrained ResNeXt (and FixRes variants), BiT-S/BiT-M, ViT pretrained on ImageNet-21k, SimCLRv2, BYOL, MoCo v1/v2, VirTex, ResNet-50/101/152, and an autoregressive "LM RN50" variant | Appendix A.2, Table 10 |
+| Robustness to distribution shift | ImageNet-trained models on 7 natural distribution shift datasets (Taori et al., 2020) | Section 3.3, Figure 13 |
+| Human comparison | Human zero-, one-, and two-shot accuracy on Oxford-IIIT Pets | Section 4, Table 2 |
+
+### Follow-up work relevant to this project
+
+#### CoOp — learned static context
+
+Zhou et al.'s Context Optimization (CoOp) replaces human-written context words with trainable continuous context vectors while keeping the pretrained CLIP weights fixed. It uses a small labeled training set to adapt prompts and reports better results than hand-crafted templates in its few-shot experiments. This is more adaptive than our planned manual prompt bank, but it introduces gradient training and consumes labeled examples.
+
+#### CoCoOp — image-conditioned context
+
+Zhou et al.'s Conditional Context Optimization (CoCoOp) adds a small network that generates an image-conditioned context token. The paper targets the limited transfer of static CoOp context to unseen classes and reports stronger base-to-new and domain generalization. CoCoOp is also a learned method; this project will compare against it in the literature review, not implement it.
+
+Primary sources: [CoOp, arXiv 2109.01134](https://arxiv.org/abs/2109.01134); [CoCoOp, CVPR 2022](https://openaccess.thecvf.com/content/CVPR2022/html/Zhou_Conditional_Prompt_Learning_for_Vision-Language_Models_CVPR_2022_paper.html).
+
+## 3. Architecture
+
+The core of CLIP fits in the pseudocode of Figure 3:
+
+```text
+I_f = image_encoder(I)                        # [n, d_i]
+T_f = text_encoder(T)                         # [n, d_t]
+I_e = l2_normalize(I_f @ W_i)                 # [n, d_e]  linear projection + L2 norm
+T_e = l2_normalize(T_f @ W_t)                 # [n, d_e]
+logits = (I_e @ T_e.T) * exp(t)               # scaled cosine similarities [n, n]
+loss = (CE(logits, labels, axis=0) + CE(logits, labels, axis=1)) / 2,  labels = arange(n)
+```
+
+| Component | ViT-B/32 setting in the paper | Source |
+|---|---|---|
+| Image encoder | Vision Transformer, 32×32 patches, 224×224 input, 12 layers, width 768, 12 heads; an extra layer normalization on the combined patch and position embeddings | Section 2.4, Table 20 |
+| Text encoder | Transformer with GPT-2 style modifications; 63M parameters, 12 layers, width 512, 8 heads; lower-cased BPE; max sequence length 76; masked self-attention; the [EOS] activation of the last layer is layer-normalized and used as the text feature | Section 2.4, Table 20 |
+| Shared space | Linear projections `W_i`, `W_t` to a 512-d joint embedding (no non-linear projection head) | Section 2.3, Table 20 |
+| Normalization | Both embeddings are L2-normalized, so the dot product is cosine similarity | Figure 3, Section 3.1.2 |
+| Loss | Symmetric cross-entropy over the N × N similarity matrix (image→text and text→image, averaged) | Section 2.3, Figure 3 |
+| Temperature τ | Learned as a log-parameterized multiplicative scalar (`t`, applied as `exp(t)`; called `logit_scale` in the released code), initialized to the equivalent of τ = 0.07 and clipped so logits are not scaled by more than 100 | Sections 2.3, 2.5; Table 18 |
+
+**Inconsistency in the paper:** Section 2.4 gives a BPE vocabulary size of 49,152, while Table 18 lists 49,408. We do not resolve this here. TODO(verify) against the released tokenizer if the exact value matters.
+
+In this project, the Sentence Transformers checkpoint wraps the same ViT-B/32 architecture. Our zero-shot pipeline reproduces the inference half of Figure 3: L2-normalized image and text embeddings compared by cosine similarity.
+
+## 4. Metrics, datasets, evaluation protocol, and training setup
+
+### Metrics and datasets
+
+- **Evaluation suite:** 27 datasets for the main zero-shot and linear-probe tables: the 12-dataset suite of Kornblith et al. (2019) plus 15 additional datasets, including two new ones (Country211 and Rendered SST2) (Appendix A.1). Prompt-engineering results are averaged over 36 datasets (Figure 4), and more than 30 datasets are studied overall (Section 3.1.3).
+- **Metrics:** each dataset uses its standard metric (Table 9). CIFAR-10 uses **accuracy** (10 classes, 50,000 train / 10,000 test). Oxford-IIIT Pets uses **mean per-class accuracy** (37 classes). Table 9 lists 3,760 train / 1,880 test images for Pets, which differs from the official 3,669-image test split used in this project. TODO(verify) which Pets split the paper used for zero-shot evaluation. Other datasets use 11-point mAP (VOC2007) or ROC AUC (Hateful Memes).
+
+### Evaluation protocols
+
+| Protocol | What is trained | Details | Source |
+|---|---|---|---|
+| Zero-shot | Nothing; class embeddings come from text prompts | Class names inserted into prompts; argmax of cosine similarity | Section 3.1.2 |
+| Prompt engineering | Nothing | "A photo of a {label}." improves ImageNet by 1.3% over the bare label; task-specific context helps, e.g. "A photo of a {label}, a type of pet." for Oxford-IIIT Pets | Section 3.1.4 |
+| Prompt ensembling | Nothing | Text embeddings of several prompts averaged in embedding space (one cached classifier); on ImageNet 80 prompts add 3.5% over the single default prompt, almost 5% in total with prompt engineering; about 5 points on average across 36 datasets (Figure 4) | Section 3.1.4, Figure 4 |
+| Few-shot linear probe | Logistic regression on 1, 2, 4, 8, 16 examples per class | Used to compare zero-shot with few-shot and to estimate data efficiency | Section 3.1.5, Figures 6–7 |
+| Linear probe | Logistic regression on frozen features, full training set | Penultimate-layer features (for CLIP-ViT: before the projection, `I_f`); scikit-learn L-BFGS, max 1,000 iterations; L2 strength λ chosen on validation over 10⁻⁶ to 10⁶ | Appendix A.3 |
+
+### Training hyperparameters, hardware, and time
+
+| Setting | Value | Source |
+|---|---|---|
+| Models | 5 ResNets (RN50, RN101, RN50x4, RN50x16, RN50x64) and 3 ViTs (B/32, B/16, L/14), plus L/14 fine-tuned at 336 px for one extra epoch | Section 2.5 |
+| Epochs | 32 (12.8 billion images seen in total) | Section 2.5, Section 6 |
+| Batch size | 32,768 | Section 2.5, Table 18 |
+| Optimizer | Adam with decoupled weight decay (0.2) on non-gain/bias weights; cosine LR schedule; 2,000 warm-up iterations; β1 = 0.9, β2 = 0.98 and ε = 10⁻⁶ for ViT | Section 2.5, Table 18 |
+| Learning rate (ViT-B/32) | 5 × 10⁻⁴ | Table 20 |
+| Augmentation | Random square crop from resized images only | Section 2.3 |
+| Efficiency tricks | Mixed precision, gradient checkpointing, half-precision Adam statistics, sharded similarity computation | Section 2.5 |
+| Hardware and time | Largest ResNet (RN50x64): 18 days on 592 V100 GPUs. Largest ViT: 12 days on 256 V100 GPUs. Not reported for ViT-B/32 specifically | Section 2.5 |
+
+CLIP's training data and compute are too large for this course project to reproduce. The released weights let us study the downstream behavior without recreating WIT.
+
+## 5. Results, strengths, and limitations
+
+### Main results
+
+- **ImageNet zero-shot:** the best CLIP model (ViT-L/14@336px) reaches 76.2% top-1, matching the original ResNet-50 without using any of its 1.28 million labeled training examples (Section 3.1.3, Table 1).
+- **Zero-shot vs. supervised ResNet-50 features:** zero-shot CLIP wins on 16 of 27 datasets, including ImageNet (Section 3.1.5, Figure 5).
+- **Zero-shot vs. few-shot:** zero-shot CLIP matches the average performance of a 4-shot linear classifier on its own features and roughly matches the best 16-shot classifier in the suite (BiT-M ResNet-152x2) (Section 3.1.5, Figure 6). The estimated number of labeled examples per class needed to match zero-shot varies from under 1 to 184 (median 5.4, mean 20.8) (Figure 7).
+- **Zero-shot vs. linear probe:** zero-shot accuracy is usually 10–25 points below the fully supervised linear probe on the same features. It comes within about 3 points on only 5 datasets, among them CIFAR-10 and Oxford-IIIT Pets (Section 3.1.5, Figure 8).
+- **Representation learning:** a linear probe on the best CLIP model beats the Noisy Student EfficientNet-L2 on 21 of 27 datasets (Section 3.2, Figure 11).
+- **Robustness:** zero-shot CLIP reduces the gap between ImageNet accuracy and accuracy under natural distribution shift by up to 75% (Section 3.3, Figure 13).
+
+### Reference numbers for this project (ViT-B/32)
+
+| Dataset | Metric | Zero-shot (Table 11) | Linear probe (Table 10) | Project zero-shot baseline | Δ vs paper zero-shot |
+|---|---|---:|---:|---:|---:|
+| CIFAR-10 | top-1 accuracy | **91.3%** | 95.1% | 89.82% | −1.48 pp |
+| Oxford-IIIT Pet | mean per-class accuracy | **87.0%** | 90.0% | 87.25% | +0.25 pp |
+| ImageNet | top-1 accuracy | 63.2% | 76.1% | — | — |
+| MNIST | accuracy | 51.9% | 99.0% | — | — |
+
+The zero-shot column is the only valid reference for our zero-shot runs. The linear-probe column trains a classifier on the full labeled training set and is shown only to illustrate the zero-shot-to-supervised gap. Both CIFAR-10 and Oxford-IIIT Pet are evaluated with their standard metrics:
+
+- **CIFAR-10:** **top-1 accuracy**, the overall proportion of correctly classified images across 10 balanced classes.
+- **Oxford-IIIT Pet:** **mean per-class accuracy** (MPCA), defined across $C = 37$ classes as:
 
 $$\text{MPCA} = \frac{1}{C} \sum_{c=1}^{C} \frac{\text{TP}_c}{N_c}$$
 
-where $\text{TP}_c$ is the number of true positives and $N_c$ is the total number of ground-truth test examples for breed $c$ (equivalently, the unweighted macro-average of per-class recall). Unlike sample-weighted top-1 accuracy, MPCA weights every breed equally regardless of slight sample-count variations across the 3,669 test images, ensuring that performance on visually ambiguous or harder fine-grained breeds is not masked by easier ones. This project reports mean per-class accuracy alongside top-1 accuracy and macro-F1, while keeping the paper's original numbers as external reference points rather than direct measurements from the Sentence Transformers checkpoint.
+where $\text{TP}_c$ is the number of true positives and $N_c$ is the total number of ground-truth test examples for breed $c$ (equivalently, the unweighted macro-average of per-class recall). Unlike sample-weighted top-1 accuracy, MPCA weights every breed equally regardless of slight sample-count variations across the 3,669 test images, ensuring that performance on visually ambiguous or harder fine-grained breeds is not masked by easier ones. This project reports mean per-class accuracy alongside top-1 accuracy and macro-F1, while keeping the paper's original numbers as external reference points rather than direct measurements from the Sentence Transformers checkpoint. The paper's numbers are reference values only: they are not directly comparable to this project's B-32 checkpoint, dataset preprocessing, or prompt protocol.
 
-CLIP’s training data and compute are too large for this course project to reproduce. The paper’s numbers are reference values only: they are not directly comparable to this project’s B-32 checkpoint, dataset preprocessing, or prompt protocol.
+### Strengths
 
-## Dataset and source availability
+- **Flexible task interface:** new classifiers are specified in natural language without retraining (Sections 3.1.2, 7).
+- **Strong zero-shot transfer** across a broad suite, beating a supervised ResNet-50 baseline on most datasets (Figure 5).
+- **Compute-efficient objective** compared with caption prediction (Figure 2), with smooth scaling of zero-shot error over a 44x range of compute (Figure 9).
+- **High-quality representations** for linear probes (Figure 11) and **higher effective robustness** to natural distribution shift (Figure 13).
+- **Cheap inference adaptation:** prompt engineering and ensembling cost nothing per prediction once class embeddings are cached (Section 3.1.4).
+
+### Limitations
+
+The authors list these limitations in Section 6 and Section 7:
+
+1. **Few-shot can be worse than zero-shot.** Fitting a linear classifier on CLIP features with a few examples causes "a counter-intuitive drop in performance when transitioning from a zero-shot to a few-shot setting", unlike humans, who improve sharply from zero to one shot (Section 6; Section 4). Zero-shot matches only a 4-shot linear probe on average (Figure 6). The authors tried an L2 penalty toward the zero-shot weights, but hyperparameter search often selected such a strong penalty that the few-shot classifier reduced to the zero-shot one (Section 3.1.5).
+2. **Weak on specialized, abstract, or systematic tasks:** satellite imagery (EuroSAT, RESISC45), tumor detection (PatchCamelyon), counting (CLEVRCounts), traffic signs (GTSRB), distance estimation (KITTI). On novel tasks, performance can be near chance (Sections 3.1.5, 6).
+3. **Weak on some fine-grained tasks:** car models, flower species, aircraft variants (Section 6).
+4. **Poor generalization to out-of-distribution data:** the best CLIP model reaches only 88% on MNIST, and logistic regression on raw pixels does better. ViT-B/32 reaches 51.9% zero-shot (Table 11). Nearest-neighbor retrieval found almost no MNIST-like images in WIT (Section 6).
+5. **Restricted output space:** CLIP can only choose among the concepts given in the zero-shot classifier; it cannot generate new outputs as captioning can (Section 6).
+6. **Poor data efficiency:** 12.8 billion images over 32 epochs; the authors estimate that about 1000x more compute would be needed for zero-shot CLIP to reach overall state of the art (Section 6).
+7. **Methodology:** full validation sets were queried repeatedly during development, which is unrealistic for true zero-shot use, and the 27-dataset suite is "undeniably co-adapted" with CLIP's development (Section 6).
+8. **Social bias:** in a probe on 10,000 FairFace images, 4.9% were classified into non-human classes, with the highest rate for images labeled Black (about 14%). 16.5% of male images versus 9.8% of female images were classified into crime-related classes. Adding a "child" class sharply reduced such errors for people under 20 (Section 7.1, Tables 6–7).
+
+### From limitation 1 to this project's few-shot direction
+
+Limitation 1 is the motivation for the group's Option 2 extension. The paper itself names "better methods of combining the strength of zero-shot transfer with flexibility of few-shot learning" as a promising direction (Section 3.1.5), and the end of Section 6 asks for methods that "combine CLIP's strong zero-shot performance with efficient few-shot learning". The planned extension (see [project board](../docs/project-board.md), tasks R14–R17) starts from the zero-shot classifier instead of from random weights:
+
+- **R16:** initialize the few-shot linear classifier with the zero-shot text embeddings.
+- **R17:** combine zero-shot and few-shot logits.
+
+Both are compared with a standard k-shot linear probe (R15). The validation-selected prompt ensemble from the earlier prompt study serves as the strong zero-shot starting point. The paper's own negative experience with an L2 penalty toward the zero-shot weights (Section 3.1.5) is a known risk: the mixing weight or regularization strength must be chosen on validation data only, and the report should state whether the selected setting simply collapses to zero-shot.
+
+## 6. Dataset and source availability
 
 - **Pretraining:** WIT, approximately 400 million internet-collected image-text pairs. The released model weights let this project use CLIP without recreating that corpus.
-- **Downstream project benchmarks:** CIFAR-10 and Oxford-IIIT Pet, both included in the paper’s evaluation suite and official CLIP prompt data.
+- **Downstream project benchmarks:** CIFAR-10 and Oxford-IIIT Pet, both included in the paper's evaluation suite and official CLIP prompt data.
 - **CIFAR-10:** 60,000 32×32 color images across 10 classes, with the official 50,000-image train / 10,000-image test split. Use the University of Toronto source and cite its dataset page. The page supplies download checksums and creator guidance; do not redistribute the data bundle in this repository.
 - **Oxford-IIIT Pet:** 7,349 images across 37 breeds, with official trainval/test splits. The Oxford page states CC BY-SA 4.0 and notes that image copyright remains with the original owners. Keep data local, preserve attribution, and do not redistribute the images from this repository.
 - **Prompt baseline:** the OpenAI CLIP paper-release prompt file gives 18 templates for CIFAR-10 and one dataset-specific template for Oxford-IIIT Pet. The project pins that file at OpenAI/CLIP commit `d05afc436d78f1c48dc0dbf8e5980a9d471f35f6`.
 
 References: [CIFAR-10 source](https://www.cs.toronto.edu/~kriz/cifar.html), [Oxford-IIIT Pet source and license](https://www.robots.ox.ac.uk/~vgg/data/pets/), [official CLIP prompts at the pinned revision](https://github.com/openai/CLIP/blob/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/data/prompts.md), [Torchvision dataset interfaces](https://docs.pytorch.org/vision/stable/datasets.html).
 
-## Related work
+## 7. Project hypothesis and proposed extension
 
-### CoOp — learned static context
-
-Zhou et al.’s Context Optimization (CoOp) replaces human-written context words with trainable continuous context vectors while keeping the pretrained CLIP weights fixed. It uses a small labeled training set to adapt prompts and reports better results than hand-crafted templates in its few-shot experiments. This is more adaptive than our planned manual prompt bank, but it introduces gradient training and consumes labeled examples.
-
-### CoCoOp — image-conditioned context
-
-Zhou et al.’s Conditional Context Optimization (CoCoOp) adds a small network that generates an image-conditioned context token. The paper targets the limited transfer of static CoOp context to unseen classes and reports stronger base-to-new and domain generalization. CoCoOp is also a learned method; this project will compare against it in the literature review, not implement it.
-
-Primary sources: [CoOp, arXiv 2109.01134](https://arxiv.org/abs/2109.01134); [CoCoOp, CVPR 2022](https://openaccess.thecvf.com/content/CVPR2022/html/Zhou_Conditional_Prompt_Learning_for_Vision-Language_Models_CVPR_2022_paper.html).
-
-## Project hypothesis and proposed extension
+The important project distinction is that prompt wording changes the text representation and can change predictions without updating the model weights. Our prompt experiment still uses labeled validation examples to select among prompt configurations, so the report will call it **validation-selected zero-shot inference**, not a completely dataset-free adaptation.
 
 **Hypothesis:** a small set of task-aware, human-written prompts combined by averaging normalized text embeddings can improve validation-selected zero-shot classification over the prompt templates released with CLIP; the size and direction of the difference may vary between general-object CIFAR-10 and fine-grained Oxford-IIIT Pet.
 
 **Comparison:** keep the model revision, image preprocessing, class names, evaluation examples, and similarity computation fixed. Compare the paper-release prompt baseline against a predeclared custom prompt bank. Choose one candidate on validation data, freeze it, then report top-1 accuracy and macro-F1 on each official test split. Report per-class metrics and the external paper values separately. No model fine-tuning is planned.
 
-This is a small, testable extension of prompt-based zero-shot transfer, not a claim of a new state of the art. A null or negative result is reportable.
+This is a small, testable extension of prompt-based zero-shot transfer, not a claim of a new state of the art. A null or negative result is reportable. Since 19 November 2026 the prompt study has served as the zero-shot baseline for the few-shot extension described in Section 5.
