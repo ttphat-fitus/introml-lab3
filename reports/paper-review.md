@@ -109,7 +109,7 @@ loss = (CE(logits, labels, axis=0) + CE(logits, labels, axis=1)) / 2,  labels = 
 | Loss | Symmetric cross-entropy over the N × N similarity matrix (image→text and text→image, averaged) | Section 2.3, Figure 3 |
 | Temperature τ | Learned as a log-parameterized multiplicative scalar (`t`, applied as `exp(t)`; called `logit_scale` in the released code), initialized to the equivalent of τ = 0.07 and clipped so logits are not scaled by more than 100 | Sections 2.3, 2.5; Table 18 |
 
-**Inconsistency in the paper:** Section 2.4 gives a BPE vocabulary size of 49,152, while Table 18 lists 49,408. We do not resolve this here. TODO(verify) against the released tokenizer if the exact value matters.
+**BPE vocabulary size:** 49,152 per Section 2.4 of the paper; the tokenizer shipped with the released model has 49,408 tokens (the value in Table 18). These are two ways of counting, not a contradiction. The released vocabulary contains 256 byte tokens, their 256 end-of-word (`</w>`) variants, 48,894 BPE merges (= 49,152 − 256 − 2), and the two special tokens `<|startoftext|>` and `<|endoftext|>`; the extra 256 end-of-word byte variants account for the difference. We checked this count against `vocab.json` of the pinned checkpoint `sentence-transformers/clip-ViT-B-32@327ab6726d33c0e22f920c83f2ff9e4bd38ca37f`.
 
 In this project, the Sentence Transformers checkpoint wraps the same ViT-B/32 architecture. Our zero-shot pipeline reproduces the inference half of Figure 3: L2-normalized image and text embeddings compared by cosine similarity.
 
@@ -118,7 +118,7 @@ In this project, the Sentence Transformers checkpoint wraps the same ViT-B/32 ar
 ### Metrics and datasets
 
 - **Evaluation suite:** 27 datasets for the main zero-shot and linear-probe tables: the 12-dataset suite of Kornblith et al. (2019) plus 15 additional datasets, including two new ones (Country211 and Rendered SST2) (Appendix A.1). Prompt-engineering results are averaged over 36 datasets (Figure 4), and more than 30 datasets are studied overall (Section 3.1.3).
-- **Metrics:** each dataset uses its standard metric (Table 9). CIFAR-10 uses **accuracy** (10 classes, 50,000 train / 10,000 test). Oxford-IIIT Pets uses **mean per-class accuracy** (37 classes). Table 9 lists 3,760 train / 1,880 test images for Pets, which differs from the official 3,669-image test split used in this project. TODO(verify) which Pets split the paper used for zero-shot evaluation. Other datasets use 11-point mAP (VOC2007) or ROC AUC (Hateful Memes).
+- **Metrics:** each dataset uses its standard metric (Table 9). CIFAR-10 uses **accuracy** (10 classes, 50,000 train / 10,000 test). Oxford-IIIT Pets uses **mean per-class accuracy** (37 classes, 3,680 train / 3,669 test), which matches the official trainval/test split used in this project. Other datasets use 11-point mAP (VOC2007) or ROC AUC (Hateful Memes).
 
 ### Evaluation protocols
 
