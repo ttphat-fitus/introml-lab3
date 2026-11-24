@@ -22,6 +22,7 @@ from .datasets import BenchmarkBundle, load_benchmark
 from .metrics import classification_metrics
 from .model import ClipModel
 from .prompts import PromptSet, build_class_embeddings, load_baseline, load_candidates
+from .predictions import write_predictions
 
 
 def _timestamp() -> str:
@@ -84,8 +85,17 @@ def _metric_result(
     )
     scores = image_embeddings @ text_embeddings.T
     metrics = classification_metrics(bundle.targets, scores, bundle.class_names)
-    metrics.pop("predictions", None)
     return metrics
+
+
+def _persist_predictions(run: dict[str, Any], bundle: BenchmarkBundle, output_path: Path,
+                         suffix: str) -> None:
+    """Keep aggregate metrics compact while retaining auditable paired evidence."""
+    metrics = run["metrics"]
+    predictions = metrics.pop("predictions")
+    path = output_path.with_name(f"{output_path.stem}_{suffix}.predictions.jsonl")
+    run["prediction_artifact"] = write_predictions(
+        path, bundle.item_ids, bundle.targets, predictions, bundle.class_names, expected_metrics=metrics)
 
 
 def _make_result(
@@ -109,7 +119,7 @@ def _make_result(
         json.dumps(prompt_payload, sort_keys=True).encode("utf-8")
     ).hexdigest()
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "run_id": f"{_slug(bundle.name)}_{_slug(split)}_{_slug(prompt_set.strategy_id)}_{_timestamp()}",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "dataset": {
@@ -184,6 +194,7 @@ def run_baseline(config_path: str | Path, split: str, batch_size: int = 64) -> P
         split=split,
     )
     path = _output_dir(bundle.name) / f"baseline_{split}_{_timestamp()}.json"
+    _persist_predictions(result, bundle, path, "baseline")
     return _write_result(result, path)
 
 
@@ -217,7 +228,7 @@ def select_prompt_strategy(config_path: str | Path, batch_size: int = 64) -> Pat
         ),
     )
     result = {
-        "schema_version": 1,
+        "schema_version": 2,
         "selection_id": f"{bundle.name}_validation_selection_{_timestamp()}",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "dataset": bundle.name,
@@ -248,6 +259,10 @@ def select_prompt_strategy(config_path: str | Path, batch_size: int = 64) -> Pat
     }
     path = _output_dir(bundle.name) / f"selection_validation_{_timestamp()}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
+    _persist_predictions(result["baseline"], bundle, path, "baseline")
+    for index, candidate in enumerate(candidate_rows):
+        # selected_strategy points to the winning candidate and shares this descriptor.
+        _persist_predictions(candidate, bundle, path, f"candidate_{index}")
     path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 
@@ -305,14 +320,14 @@ def run_final_comparison(
         split="test",
     )
     result = {
-        "schema_version": 1,
+        "schema_version": 2,
         "run_id": f"{bundle.name}_final_test_{_timestamp()}",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "dataset": bundle.name,
         "split": "test",
-        "selection_file": str(selection_file.relative_to(repository_root()))
+        "selection_file": selection_file.relative_to(repository_root()).as_posix()
         if selection_file.is_relative_to(repository_root())
-        else str(selection_file),
+        else selection_file.as_posix(),
         "model": model.metadata(),
         "baseline": baseline_result,
         "selected": selected_result,
@@ -326,5 +341,7 @@ def run_final_comparison(
     }
     path = _output_dir(bundle.name) / f"final_test_{_timestamp()}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
+    _persist_predictions(result["baseline"], bundle, path, "baseline")
+    _persist_predictions(result["selected"], bundle, path, "selected")
     path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return path

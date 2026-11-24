@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from .config import ConfigurationError, repository_root
+from .predictions import paired_data_status
 
 
 def _read_final_result(path: str | Path) -> dict[str, Any]:
@@ -24,6 +25,15 @@ def _read_final_result(path: str | Path) -> dict[str, Any]:
         raise ConfigurationError(f"Expected a frozen final test comparison result: {result_path}")
     result["_path"] = str(result_path)
     return result
+
+
+def _mpca(run: dict[str, Any]) -> float:
+    metrics = run["metrics"]
+    if "mean_per_class_accuracy" in metrics:
+        return float(metrics["mean_per_class_accuracy"])
+    matrix = np.asarray(metrics["confusion_matrix"], dtype=np.float64)
+    support = matrix.sum(axis=1)
+    return float(np.mean(np.diag(matrix)[support > 0] / support[support > 0]))
 
 
 def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Path | None = None) -> tuple[Path, Path]:
@@ -50,7 +60,7 @@ def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Pa
     summary_path = metric_dir / "prompt-comparison.csv"
     with summary_path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["dataset", "strategy", "top1_accuracy", "mean_per_class_accuracy", "macro_f1", "delta_top1_vs_baseline", "delta_mpca_vs_baseline", "delta_macro_f1_vs_baseline", "source_result"])
+        writer.writerow(["dataset", "strategy", "top1_accuracy", "mean_per_class_accuracy", "macro_f1", "delta_top1_vs_baseline", "delta_mpca_vs_baseline", "delta_macro_f1_vs_baseline", "source_result", "paired_data_status"])
         for result in results:
             baseline = result["baseline"]
             selected = result["selected"]
@@ -60,12 +70,13 @@ def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Pa
                     dataset,
                     baseline["prompt"]["id"],
                     baseline["metrics"]["top1_accuracy"],
-                    baseline["metrics"]["mean_per_class_accuracy"],
+                    _mpca(baseline),
                     baseline["metrics"]["macro_f1"],
                     0.0,
                     0.0,
                     0.0,
                     Path(result["_path"]).name,
+                    paired_data_status(baseline),
                 ]
             )
             writer.writerow(
@@ -73,12 +84,13 @@ def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Pa
                     dataset,
                     selected["prompt"]["id"],
                     selected["metrics"]["top1_accuracy"],
-                    selected["metrics"]["mean_per_class_accuracy"],
+                    _mpca(selected),
                     selected["metrics"]["macro_f1"],
                     result["delta_selected_minus_baseline"]["top1_accuracy"],
-                    result["delta_selected_minus_baseline"].get("mean_per_class_accuracy", 0.0),
+                    _mpca(selected) - _mpca(baseline),
                     result["delta_selected_minus_baseline"]["macro_f1"],
                     Path(result["_path"]).name,
+                    paired_data_status(selected),
                 ]
             )
 
