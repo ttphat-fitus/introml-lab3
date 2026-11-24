@@ -12,7 +12,7 @@ The original paper’s metrics are reported as external context. Results from th
 
 Validation selected `thumbnail` for CIFAR-10 and `task_aware_ensemble` for Oxford-IIIT Pet. On the official test splits, CIFAR-10 changed from 89.82% to 89.67% top-1 accuracy (−0.15 percentage points), while Oxford-IIIT Pet changed from 87.54% to 88.42% (+0.87 points). Macro-F1 deltas were −0.15 points and +1.28 points, respectively. The task-aware prompts helped on Oxford-IIIT Pet but not CIFAR-10; the report preserves both outcomes.
 
-Full metrics and run provenance are in `outputs/metrics/<dataset>/`; report-ready tables and the comparison figure are in `outputs/metrics/` and `outputs/figures/`. The paper’s 95.1% CIFAR-10 and 90.3% Oxford-IIIT Pet figures are kept as separate external references in [paper-reference-results.csv](reports/paper-reference-results.csv); Oxford’s paper metric is mean per-class accuracy, so it is not the same metric as project top-1 accuracy.
+Full metrics and run provenance are in `outputs/metrics/<dataset>/`; report-ready tables and the comparison figure are in `outputs/metrics/` and `outputs/figures/`. The paper’s zero-shot ViT-B/32 figures (Radford et al., arXiv Table 11: 91.3% top-1 on CIFAR-10 and 87.0% mean per-class accuracy on Oxford-IIIT Pet) are kept as separate external references in [paper-reference-results.csv](reports/paper-reference-results.csv). The project’s CIFAR-10 baseline is 1.48 points below the paper (89.82% vs. 91.3%); its Oxford-IIIT Pet baseline is 0.25 points above it when measured with the paper’s metric (87.25% vs. 87.0% mean per-class accuracy). The 95.1% CIFAR-10 figure is the paper’s linear probe result (Table 10), not a zero-shot result, and is not used as a reference here.
 
 ## Environment setup
 

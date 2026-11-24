@@ -57,7 +57,14 @@ The hypothesis was **partly supported**: the selected prompt ensemble improved a
 
 ### External paper references
 
-The CLIP paper’s supplementary Table 4 reports 95.1% top-1 for ViT-B/32 on CIFAR-10 and 90.3% mean per-class accuracy on Oxford-IIIT Pet. To align metric definitions with the paper, `src/clip_lab/metrics.py` computes mean per-class accuracy ($\frac{1}{C}\sum_{c=1}^{C} \text{TP}_c / N_c$, verified against unweighted per-class recall), yielding 87.25% for the paper-release prompt baseline and 88.22% for `task_aware_ensemble` on Oxford-IIIT Pet. However, differences in checkpoint release (`sentence-transformers/clip-ViT-B-32` vs. OpenAI's release), image preprocessing, and prompt protocol still prevent treating the paper's 90.3% as a direct reproduction; it remains a separate external reference. See [paper-reference-results.csv](paper-reference-results.csv).
+The CLIP paper’s zero-shot table (arXiv Table 11; Table 4 of the PMLR supplementary material) reports 91.3% top-1 for ViT-B/32 on CIFAR-10 and 87.0% mean per-class accuracy on Oxford-IIIT Pet. These are the reference values for this project’s zero-shot runs. To align metric definitions with the paper, `src/clip_lab/metrics.py` computes mean per-class accuracy ($\frac{1}{C}\sum_{c=1}^{C} \text{TP}_c / N_c$, verified against unweighted per-class recall).
+
+| Dataset | Paper metric | Paper zero-shot (Table 11) | Project baseline | Δ vs paper | Project selected | Δ vs paper |
+|---|---|---:|---:|---:|---:|---:|
+| CIFAR-10 | top-1 accuracy | 91.3% | 89.82% | −1.48 pp | 89.67% (`thumbnail`) | −1.63 pp |
+| Oxford-IIIT Pet | mean per-class accuracy | 87.0% | 87.25% | +0.25 pp | 88.22% (`task_aware_ensemble`) | +1.22 pp |
+
+The CIFAR-10 baseline is therefore about 1.5 points below the paper, while the Oxford-IIIT Pet baseline is within a few tenths of a point. Differences in checkpoint release (`sentence-transformers/clip-ViT-B-32` vs. OpenAI's release), image preprocessing, and prompt protocol still prevent treating the paper's values as a direct reproduction; they remain separate external references. The paper’s 95.1% CIFAR-10 figure is a linear probe result (Table 10: logistic regression trained on the full labeled training set) and is not a valid reference for zero-shot results. See [paper-reference-results.csv](paper-reference-results.csv).
 
 ### Error observations
 
