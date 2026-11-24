@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "run_id": "cifar10_final_test_20261107T174024Z",
-  "created_at_utc": "2026-11-07T17:40:24.871722+00:00",
+  "run_id": "cifar10_final_test_20261120T174904Z",
+  "created_at_utc": "2026-11-20T17:49:04.566597+00:00",
   "dataset": "cifar10",
   "split": "test",
-  "selection_file": "outputs/metrics/cifar10/selection_validation_20261107T172918Z.json",
+  "selection_file": "outputs\\metrics\\cifar10\\selection_validation_20261107T172918Z.json",
   "model": {
     "id": "sentence-transformers/clip-ViT-B-32",
     "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f",
-    "device": "mps"
+    "device": "cpu"
   },
   "baseline": {
     "schema_version": 1,
-    "run_id": "cifar10_test_paper_release_cifar10_20261107T174024Z",
-    "created_at_utc": "2026-11-07T17:40:24.845670+00:00",
+    "run_id": "cifar10_test_paper_release_cifar10_20261120T174904Z",
+    "created_at_utc": "2026-11-20T17:49:04.542590+00:00",
     "dataset": {
       "id": "cifar10",
       "version": "cifar-10-python.tar.gz; MD5 c58f30108f718f92721af3b95e74349a",
@@ -10042,7 +10042,7 @@
     "model": {
       "id": "sentence-transformers/clip-ViT-B-32",
       "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f",
-      "device": "mps"
+      "device": "cpu"
     },
     "configured_model": {
       "id": "sentence-transformers/clip-ViT-B-32",
@@ -10076,6 +10076,7 @@
     },
     "metrics": {
       "top1_accuracy": 0.8982,
+      "mean_per_class_accuracy": 0.8982000000000001,
       "macro_f1": 0.898033637377978,
       "per_class": {
         "airplane": {
@@ -10262,23 +10263,23 @@
         ]
       ]
     },
-    "runtime_seconds": 51.119,
+    "runtime_seconds": 1820.823,
     "environment": {
-      "python": "3.11.15",
-      "platform": "macOS-27.2-arm64-arm-64bit",
+      "python": "3.11.14",
+      "platform": "Windows-10-10.0.26200-SP0",
       "clip_lab": "0.1.0",
-      "torch": "2.15.0",
+      "torch": "2.15.0+cpu",
       "torchvision": "0.29.2",
       "sentence_transformers": "5.7.0",
       "scikit_learn": "1.9.1",
       "numpy": "2.4.6",
-      "device": "mps"
+      "device": "cpu"
     }
   },
   "selected": {
     "schema_version": 1,
-    "run_id": "cifar10_test_thumbnail_20261107T174024Z",
-    "created_at_utc": "2026-11-07T17:40:24.870767+00:00",
+    "run_id": "cifar10_test_thumbnail_20261120T174904Z",
+    "created_at_utc": "2026-11-20T17:49:04.556600+00:00",
     "dataset": {
       "id": "cifar10",
       "version": "cifar-10-python.tar.gz; MD5 c58f30108f718f92721af3b95e74349a",
@@ -20307,7 +20308,7 @@
     "model": {
       "id": "sentence-transformers/clip-ViT-B-32",
       "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f",
-      "device": "mps"
+      "device": "cpu"
     },
     "configured_model": {
       "id": "sentence-transformers/clip-ViT-B-32",
@@ -20324,6 +20325,7 @@
     },
     "metrics": {
       "top1_accuracy": 0.8967,
+      "mean_per_class_accuracy": 0.8967,
       "macro_f1": 0.896498719454749,
       "per_class": {
         "airplane": {
@@ -20510,34 +20512,35 @@
         ]
       ]
     },
-    "runtime_seconds": 51.144,
+    "runtime_seconds": 1820.838,
     "environment": {
-      "python": "3.11.15",
-      "platform": "macOS-27.2-arm64-arm-64bit",
+      "python": "3.11.14",
+      "platform": "Windows-10-10.0.26200-SP0",
       "clip_lab": "0.1.0",
-      "torch": "2.15.0",
+      "torch": "2.15.0+cpu",
       "torchvision": "0.29.2",
       "sentence_transformers": "5.7.0",
       "scikit_learn": "1.9.1",
       "numpy": "2.4.6",
-      "device": "mps"
+      "device": "cpu"
     }
   },
   "delta_selected_minus_baseline": {
     "top1_accuracy": -0.0014999999999999458,
+    "mean_per_class_accuracy": -0.0015000000000000568,
     "macro_f1": -0.0015349179232290178
   },
-  "runtime_seconds": 51.145,
+  "runtime_seconds": 1820.849,
   "environment": {
-    "python": "3.11.15",
-    "platform": "macOS-27.2-arm64-arm-64bit",
+    "python": "3.11.14",
+    "platform": "Windows-10-10.0.26200-SP0",
     "clip_lab": "0.1.0",
-    "torch": "2.15.0",
+    "torch": "2.15.0+cpu",
     "torchvision": "0.29.2",
     "sentence_transformers": "5.7.0",
     "scikit_learn": "1.9.1",
     "numpy": "2.4.6",
-    "device": "mps"
+    "device": "cpu"
   },
   "warning": "Paper-reported values are external references; this is the selected B-32 project comparison."
 }

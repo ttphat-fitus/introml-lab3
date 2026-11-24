@@ -50,7 +50,7 @@ def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Pa
     summary_path = metric_dir / "prompt-comparison.csv"
     with summary_path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["dataset", "strategy", "top1_accuracy", "macro_f1", "delta_top1_vs_baseline", "delta_macro_f1_vs_baseline", "source_result"])
+        writer.writerow(["dataset", "strategy", "top1_accuracy", "mean_per_class_accuracy", "macro_f1", "delta_top1_vs_baseline", "delta_mpca_vs_baseline", "delta_macro_f1_vs_baseline", "source_result"])
         for result in results:
             baseline = result["baseline"]
             selected = result["selected"]
@@ -60,7 +60,9 @@ def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Pa
                     dataset,
                     baseline["prompt"]["id"],
                     baseline["metrics"]["top1_accuracy"],
+                    baseline["metrics"]["mean_per_class_accuracy"],
                     baseline["metrics"]["macro_f1"],
+                    0.0,
                     0.0,
                     0.0,
                     Path(result["_path"]).name,
@@ -71,8 +73,10 @@ def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Pa
                     dataset,
                     selected["prompt"]["id"],
                     selected["metrics"]["top1_accuracy"],
+                    selected["metrics"]["mean_per_class_accuracy"],
                     selected["metrics"]["macro_f1"],
                     result["delta_selected_minus_baseline"]["top1_accuracy"],
+                    result["delta_selected_minus_baseline"].get("mean_per_class_accuracy", 0.0),
                     result["delta_selected_minus_baseline"]["macro_f1"],
                     Path(result["_path"]).name,
                 ]
