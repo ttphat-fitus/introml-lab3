@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "run_id": "oxford_iiit_pet_final_test_20261107T174058Z",
-  "created_at_utc": "2026-11-07T17:40:58.876456+00:00",
+  "run_id": "oxford_iiit_pet_final_test_20261120T171843Z",
+  "created_at_utc": "2026-11-20T17:18:43.689877+00:00",
   "dataset": "oxford_iiit_pet",
   "split": "test",
-  "selection_file": "outputs/metrics/oxford_iiit_pet/selection_validation_20261107T173816Z.json",
+  "selection_file": "outputs\\metrics\\oxford_iiit_pet\\selection_validation_20261107T173816Z.json",
   "model": {
     "id": "sentence-transformers/clip-ViT-B-32",
     "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f",
-    "device": "mps"
+    "device": "cpu"
   },
   "baseline": {
     "schema_version": 1,
-    "run_id": "oxford_iiit_pet_test_paper_release_oxford_iiit_pet_20261107T174058Z",
-    "created_at_utc": "2026-11-07T17:40:58.846015+00:00",
+    "run_id": "oxford_iiit_pet_test_paper_release_oxford_iiit_pet_20261120T171843Z",
+    "created_at_utc": "2026-11-20T17:18:43.616881+00:00",
     "dataset": {
       "id": "oxford_iiit_pet",
       "version": "official images.tar.gz MD5 5c4f3ee8e5d25df40f4fd59a7f44e54c; annotations.tar.gz MD5 95a8c909bbe2e81eed6a22bccdf3f68f",
@@ -3738,7 +3738,7 @@
     "model": {
       "id": "sentence-transformers/clip-ViT-B-32",
       "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f",
-      "device": "mps"
+      "device": "cpu"
     },
     "configured_model": {
       "id": "sentence-transformers/clip-ViT-B-32",
@@ -3755,6 +3755,7 @@
     },
     "metrics": {
       "top1_accuracy": 0.8754428999727446,
+      "mean_per_class_accuracy": 0.8725134773672776,
       "macro_f1": 0.8683513060043597,
       "per_class": {
         "Abyssinian": {
@@ -5426,23 +5427,23 @@
         ]
       ]
     },
-    "runtime_seconds": 27.515,
+    "runtime_seconds": 5717.403,
     "environment": {
-      "python": "3.11.15",
-      "platform": "macOS-27.2-arm64-arm-64bit",
+      "python": "3.11.14",
+      "platform": "Windows-10-10.0.26200-SP0",
       "clip_lab": "0.1.0",
-      "torch": "2.15.0",
+      "torch": "2.15.0+cpu",
       "torchvision": "0.29.2",
       "sentence_transformers": "5.7.0",
       "scikit_learn": "1.9.1",
       "numpy": "2.4.6",
-      "device": "mps"
+      "device": "cpu"
     }
   },
   "selected": {
     "schema_version": 1,
-    "run_id": "oxford_iiit_pet_test_task_aware_ensemble_20261107T174058Z",
-    "created_at_utc": "2026-11-07T17:40:58.875656+00:00",
+    "run_id": "oxford_iiit_pet_test_task_aware_ensemble_20261120T171843Z",
+    "created_at_utc": "2026-11-20T17:18:43.681880+00:00",
     "dataset": {
       "id": "oxford_iiit_pet",
       "version": "official images.tar.gz MD5 5c4f3ee8e5d25df40f4fd59a7f44e54c; annotations.tar.gz MD5 95a8c909bbe2e81eed6a22bccdf3f68f",
@@ -9167,7 +9168,7 @@
     "model": {
       "id": "sentence-transformers/clip-ViT-B-32",
       "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f",
-      "device": "mps"
+      "device": "cpu"
     },
     "configured_model": {
       "id": "sentence-transformers/clip-ViT-B-32",
@@ -9186,6 +9187,7 @@
     },
     "metrics": {
       "top1_accuracy": 0.8841646225129463,
+      "mean_per_class_accuracy": 0.8821998128240786,
       "macro_f1": 0.8811671567584785,
       "per_class": {
         "Abyssinian": {
@@ -10857,34 +10859,35 @@
         ]
       ]
     },
-    "runtime_seconds": 27.544,
+    "runtime_seconds": 5717.47,
     "environment": {
-      "python": "3.11.15",
-      "platform": "macOS-27.2-arm64-arm-64bit",
+      "python": "3.11.14",
+      "platform": "Windows-10-10.0.26200-SP0",
       "clip_lab": "0.1.0",
-      "torch": "2.15.0",
+      "torch": "2.15.0+cpu",
       "torchvision": "0.29.2",
       "sentence_transformers": "5.7.0",
       "scikit_learn": "1.9.1",
       "numpy": "2.4.6",
-      "device": "mps"
+      "device": "cpu"
     }
   },
   "delta_selected_minus_baseline": {
     "top1_accuracy": 0.008721722540201648,
+    "mean_per_class_accuracy": 0.009686335456800976,
     "macro_f1": 0.01281585075411873
   },
-  "runtime_seconds": 27.545,
+  "runtime_seconds": 5717.479,
   "environment": {
-    "python": "3.11.15",
-    "platform": "macOS-27.2-arm64-arm-64bit",
+    "python": "3.11.14",
+    "platform": "Windows-10-10.0.26200-SP0",
     "clip_lab": "0.1.0",
-    "torch": "2.15.0",
+    "torch": "2.15.0+cpu",
     "torchvision": "0.29.2",
     "sentence_transformers": "5.7.0",
     "scikit_learn": "1.9.1",
     "numpy": "2.4.6",
-    "device": "mps"
+    "device": "cpu"
   },
   "warning": "Paper-reported values are external references; this is the selected B-32 project comparison."
 }

@@ -28,7 +28,11 @@ The important project distinction is that prompt wording changes the text repres
 
 The paper evaluates transfer on more than 30 existing computer-vision datasets, including image classification, OCR, action recognition, geo-localization, and fine-grained recognition. The authors report that their zero-shot CLIP model matches the original ResNet-50’s ImageNet accuracy without using that ResNet-50’s 1.28 million task-labeled training examples. Across a 27-dataset comparison, zero-shot CLIP beats a supervised linear classifier on ResNet-50 features on 16 datasets, while results vary substantially by task. The paper reports notable weaknesses on several specialized or abstract tasks, including traffic-sign recognition, satellite-image classification, counting, and distance estimation.
 
-The paper's supplementary benchmark table reports **CLIP ViT-B/32** at 95.1% on CIFAR-10 and 90.3% on Oxford-IIIT Pet. Oxford-IIIT Pet is evaluated by mean per-class accuracy in the paper; this project additionally reports macro-F1 and top-1 accuracy. Keep those original values as reference points, not as measurements from the Sentence Transformers checkpoint.
+The paper's supplementary benchmark table reports **CLIP ViT-B/32** at 95.1% on CIFAR-10 and 90.3% on Oxford-IIIT Pet. While CIFAR-10 is evaluated using standard **top-1 accuracy** (overall proportion of correctly classified images across 10 balanced classes), Oxford-IIIT Pet is evaluated using **mean per-class accuracy** (MPCA), defined across $C = 37$ classes as:
+
+$$\text{MPCA} = \frac{1}{C} \sum_{c=1}^{C} \frac{\text{TP}_c}{N_c}$$
+
+where $\text{TP}_c$ is the number of true positives and $N_c$ is the total number of ground-truth test examples for breed $c$ (equivalently, the unweighted macro-average of per-class recall). Unlike sample-weighted top-1 accuracy, MPCA weights every breed equally regardless of slight sample-count variations across the 3,669 test images, ensuring that performance on visually ambiguous or harder fine-grained breeds is not masked by easier ones. This project reports mean per-class accuracy alongside top-1 accuracy and macro-F1, while keeping the paper's original numbers as external reference points rather than direct measurements from the Sentence Transformers checkpoint.
 
 CLIP’s training data and compute are too large for this course project to reproduce. The paper’s numbers are reference values only: they are not directly comparable to this project’s B-32 checkpoint, dataset preprocessing, or prompt protocol.
 

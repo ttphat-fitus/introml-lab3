@@ -46,18 +46,18 @@ These validation results document prompt selection only; final performance is me
 
 ## 6. Final test results
 
-| Dataset | Strategy | Top-1 accuracy | Macro-F1 | Δ top-1 vs baseline | Δ macro-F1 vs baseline |
-|---|---|---:|---:|---:|---:|
-| CIFAR-10 (10,000 test images) | Paper-release prompt baseline | 89.82% | 89.80% | — | — |
-| CIFAR-10 | Validation-selected `thumbnail` | 89.67% | 89.65% | −0.15 pp | −0.15 pp |
-| Oxford-IIIT Pet (3,669 test images) | Paper-release prompt baseline | 87.54% | 86.84% | — | — |
-| Oxford-IIIT Pet | Validation-selected `task_aware_ensemble` | 88.42% | 88.12% | +0.87 pp | +1.28 pp |
+| Dataset | Strategy | Top-1 accuracy | Mean per-class accuracy | Macro-F1 | Δ top-1 vs baseline | Δ MPCA vs baseline | Δ macro-F1 vs baseline |
+|---|---|---:|---:|---:|---:|---:|---:|
+| CIFAR-10 (10,000 test images) | Paper-release prompt baseline | 89.82% | 89.82% | 89.80% | — | — | — |
+| CIFAR-10 | Validation-selected `thumbnail` | 89.67% | 89.67% | 89.65% | −0.15 pp | −0.15 pp | −0.15 pp |
+| Oxford-IIIT Pet (3,669 test images) | Paper-release prompt baseline | 87.54% | 87.25% | 86.84% | — | — | — |
+| Oxford-IIIT Pet | Validation-selected `task_aware_ensemble` | 88.42% | 88.22% | 88.12% | +0.87 pp | +0.97 pp | +1.28 pp |
 
-The hypothesis was **partly supported**: the selected prompt ensemble improved both metrics on Oxford-IIIT Pet, while the selected CIFAR-10 prompt did not improve over the baseline. We retained both outcomes as selected on validation and did not revise prompts based on test performance.
+The hypothesis was **partly supported**: the selected prompt ensemble improved all three metrics on Oxford-IIIT Pet (+0.87 pp top-1, +0.97 pp mean per-class accuracy, and +1.28 pp macro-F1), while the selected CIFAR-10 prompt did not improve over the baseline. We retained both outcomes as selected on validation and did not revise prompts based on test performance.
 
 ### External paper references
 
-The CLIP paper’s supplementary Table 4 reports 95.1% top-1 for ViT-B/32 on CIFAR-10 and 90.3% mean-per-class accuracy on Oxford-IIIT Pet. These are separate external references, not results from this repository. Oxford’s metric also differs from this report’s top-1 accuracy and macro-F1. Differences in checkpoint release, preprocessing, and prompt protocol prevent treating this as a direct reproduction. See [paper-reference-results.csv](paper-reference-results.csv).
+The CLIP paper’s supplementary Table 4 reports 95.1% top-1 for ViT-B/32 on CIFAR-10 and 90.3% mean per-class accuracy on Oxford-IIIT Pet. To align metric definitions with the paper, `src/clip_lab/metrics.py` computes mean per-class accuracy ($\frac{1}{C}\sum_{c=1}^{C} \text{TP}_c / N_c$, verified against unweighted per-class recall), yielding 87.25% for the paper-release prompt baseline and 88.22% for `task_aware_ensemble` on Oxford-IIIT Pet. However, differences in checkpoint release (`sentence-transformers/clip-ViT-B-32` vs. OpenAI's release), image preprocessing, and prompt protocol still prevent treating the paper's 90.3% as a direct reproduction; it remains a separate external reference. See [paper-reference-results.csv](paper-reference-results.csv).
 
 ### Error observations
 
@@ -83,6 +83,6 @@ The results support a dataset-dependent effect rather than a general prompt impr
 - [Final comparison CSV](../outputs/metrics/prompt-comparison.csv)
 - [Per-class comparison CSV](../outputs/metrics/per-class-comparison.csv)
 - [Prompt comparison figure](../outputs/figures/prompt-comparison.png)
-- CIFAR-10 final run: `cifar10_final_test_20261107T174024Z`
-- Oxford-IIIT Pet final run: `oxford_iiit_pet_final_test_20261107T174058Z`
+- CIFAR-10 final run: `cifar10_final_test_20261120T174904Z`
+- Oxford-IIIT Pet final run: `oxford_iiit_pet_final_test_20261120T171843Z`
 - Selection JSONs and full run JSONs are under `outputs/metrics/<dataset>/`.

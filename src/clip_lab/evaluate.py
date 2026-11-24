@@ -318,7 +318,7 @@ def run_final_comparison(
         "selected": selected_result,
         "delta_selected_minus_baseline": {
             key: selected_metrics[key] - baseline_metrics[key]
-            for key in ("top1_accuracy", "macro_f1")
+            for key in ("top1_accuracy", "mean_per_class_accuracy", "macro_f1")
         },
         "runtime_seconds": round(float(time.perf_counter() - started), 3),
         "environment": _environment(model),
