@@ -16,6 +16,8 @@ from torchvision.datasets.folder import default_loader
 
 from .config import ConfigurationError, configured_path
 
+# train_pool and validation both come from official train; test is the official test split.
+SPLITS = ("train_pool", "validation", "test")
 
 def normalize_label(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", value.casefold()).strip()
@@ -100,18 +102,19 @@ def load_benchmark(
     stratified split. No sample is silently substituted if loading fails.
     """
     name = str(config.get("dataset", ""))
-    if split not in {"validation", "test"}:
-        raise ConfigurationError("split must be 'validation' or 'test'")
+    if split not in SPLITS:
+        raise ConfigurationError(f"split must be one of {SPLITS}")
+    from_official_train = split in {"train_pool", "validation"}
 
     dataset_cfg = config
     cache_root = configured_path(dataset_cfg.get("data_dir", "data/cache/torchvision"))
     is_image_folder = dataset_cfg.get("loader") == "image_folder"
     if name == "cifar10":
-        source_split = "train" if split == "validation" else "test"
+        source_split = "train" if from_official_train else "test"
     elif name == "oxford_iiit_pet":
-        source_split = "trainval" if split == "validation" else "test"
+        source_split = "trainval" if from_official_train else "test"
     elif is_image_folder:
-        source_split = "train" if split == "validation" else "test"
+        source_split = "train" if from_official_train else "test"
     else:
         raise ConfigurationError(f"Unsupported dataset '{name}'")
 
@@ -155,13 +158,19 @@ def load_benchmark(
         if not 0.0 < fraction < 1.0:
             raise ConfigurationError("validation_fraction must be between 0 and 1")
         all_indices = np.arange(len(dataset), dtype=np.int64)
-        _, selected = train_test_split(
+        # Validation is computed exactly as before, so earlier results stay valid.
+        _, validation = train_test_split(
             all_indices,
             test_size=fraction,
             random_state=seed,
             stratify=all_targets,
         )
-        selected = np.sort(selected.astype(np.int64))
+        validation = np.sort(validation.astype(np.int64))
+        if split == "validation":
+            selected = validation
+        else:
+            # train_pool = official train minus validation (np.setdiff1d returns sorted values).
+            selected = np.setdiff1d(all_indices, validation).astype(np.int64)
 
     source_selected_targets = all_targets[selected]
     mapped_targets = np.asarray([source_target_map[int(label)] for label in source_selected_targets], dtype=np.int64)
