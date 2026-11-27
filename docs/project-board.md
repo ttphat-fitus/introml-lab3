@@ -66,7 +66,7 @@ Trạng thái: ⬜ chưa làm · 🔄 đang làm · 👀 đang review · ✅ xon
 | R02 | Cập nhật bảng dự án theo thực tế | Khoa | Hiếu | 21/11 | 👀 |
 | R03 | Notebook Colab chạy repo | Khoa | Thông | 19/11 | 👀 chờ ghi kết quả bước 7b |
 | R04 | Sửa số liệu tham chiếu của bài báo | Hiếu | Thông | 21/11 | ⬜ |
-| R05 | Tái lập CIFAR-10 bằng `openai/CLIP` | Thông | Phát | 24/11 | ⬜ |
+| R05 | Tái lập CIFAR-10 bằng `openai/CLIP` | Thông | Phát | 24/11 | 👀 script + kết quả test + báo cáo `reports/r05-openai-reproduction.md`, chờ Phát review |
 | R06 | Thêm độ đo mean per-class accuracy | Đức | Thông | 23/11 | ⬜ |
 | R07 | Mở rộng phân tích bài báo (mục 3.2) | Hiếu | Đức | 25/11 | ⬜ |
 | R08 | Tài liệu giải thích code | Khoa | Phát | 25/11 | ⬜ |
