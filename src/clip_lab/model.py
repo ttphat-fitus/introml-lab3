@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from importlib.metadata import version
 from typing import Any
 
 import numpy as np
@@ -58,6 +59,18 @@ class ClipModel:
 
     def metadata(self) -> dict[str, str]:
         return {"id": self.model_id, "revision": self.revision, "device": self.device}
+
+    def preprocessing_metadata(self) -> dict[str, Any]:
+        """Record the actual image processor used by this encoder for cache provenance."""
+        processor = self.model[0].processor.image_processor
+        return {
+            "image_processor": processor.to_dict(),
+            "input_mode": "RGB", "normalize_embeddings": True,
+            "output_dtype": "float32", "feature_space": "projected_l2_512",
+            "implementation": "clip_lab.model.ClipModel/v1",
+            "libraries": {name: version(name) for name in
+                          ("sentence-transformers", "transformers", "torch", "pillow")},
+        }
 
 
 def normalize_rows(values: np.ndarray) -> np.ndarray:

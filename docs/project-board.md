@@ -1,6 +1,8 @@
 # Lab 03 – Bảng dự án
 
-Cập nhật: 19/11/2026 · Người cập nhật: Trần Đình Khoa
+Cập nhật phần Phát: 24/11/2026 · Kế hoạch gốc: 19/11/2026, Trần Đình Khoa
+
+**Handoff tuần 2 của Phát:** R09/R14–R17 đã có implementation và đang chờ reviewer tương ứng. Xem [protocol](../reports/fewshot-protocol.md), [API/handoff](fewshot-handoff.md) và [validation evidence ngày 24/11](../reports/week2-validation-evidence.json). Snapshot 24/11 ghi nhận test và fixture synthetic. Cache R13 và bước chuẩn bị bundle train/validation hiện đã được tích hợp; lệnh chạy nằm trong API/handoff. Trạng thái 👀 không có nghĩa đã được reviewer duyệt.
 
 - **Bài báo:** Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021 – mô hình CLIP ViT-B/32.
 - **Hướng đã chọn:** Option 2 – Model Improvement: dùng bộ phân loại zero-shot của CLIP làm điểm khởi đầu cho few-shot (khắc phục hiện tượng few-shot kém zero-shot, mục 3.1.5 và Phần 6 của bài). Nghiên cứu prompt đã làm được giữ lại làm **baseline zero-shot mạnh**; app Gradio chỉ dùng làm demo phụ trong video.
@@ -20,7 +22,7 @@ Cả nhóm: R28 (slide, video), R29 (kiểm tra chéo). Mỗi task có một ng�
 
 ## Tình trạng thực tế (19/11/2026)
 
-**Đã có trong repo** (nhánh `chore/lab3-setup-workspace`, commit `ebaee0b`, chưa merge vào `main`):
+**Đã có trong repo** (code gốc `ebaee0b` đã merge; remote `main@247d084` được kiểm tra ngày 24/11):
 
 - Đánh giá zero-shot ViT-B/32 trên CIFAR-10 và Oxford-IIIT Pet, chia validation/test chống rò rỉ, lưu đầy đủ thông tin chạy.
 - Nghiên cứu prompt: chọn trên validation, đánh giá test một lần (CIFAR-10 −0,15 điểm; Pets +0,87 điểm; 1 seed, chưa kiểm định thống kê).
@@ -36,10 +38,10 @@ Cả nhóm: R28 (slide, video), R29 (kiểm tra chéo). Mỗi task có một ng�
 | CIFAR-10 thấp hơn bài báo 1,5 điểm chưa giải thích | Thiếu phần tái lập | R05 |
 | Chưa có đóng góp cải tiến riêng (prompt engineering là kỹ thuật bài báo đã làm) | Option 2 yếu | R09, R13–R21 |
 | Chưa có kiểm định thống kê, mới 1 seed | Phân tích yếu | R19, R20 |
-| Chưa có tài liệu giải thích code | Yêu cầu 3.3.2 | R08 |
+| Tài liệu giải thích code đã có trong repo | Yêu cầu 3.3.2 | R08 |
 | Phân tích bài báo còn sơ lược | Yêu cầu 3.2 | R07 |
 | Chưa có báo cáo IEEE, video | Nộp bài | R25, R28 |
-| Code chưa ở `main`, chưa thấy đóng góp từng người | Quy trình | R01 |
+| Code đã có trong `main` | Quy trình | R01 |
 
 ## Mốc kiểm tra (gate)
 
@@ -68,7 +70,7 @@ Trạng thái: ⬜ chưa làm · 🔄 đang làm · 👀 đang review · ✅ xon
 | R06 | Thêm độ đo mean per-class accuracy | Đức | Thông | 23/11 | ⬜ |
 | R07 | Mở rộng phân tích bài báo (mục 3.2) | Hiếu | Đức | 25/11 | ⬜ |
 | R08 | Tài liệu giải thích code | Khoa | Phát | 25/11 | ⬜ |
-| R09 | Vấn đề và giả thuyết cho cải tiến few-shot | Phát | Hiếu | 23/11 | ⬜ |
+| R09 | Vấn đề và giả thuyết cho cải tiến few-shot | Phát | Hiếu | 23/11 | 👀 protocol/config đã có, chờ Hiếu review |
 | R10 | Chọn dataset mới | Đức | Hiếu | 22/11 | ⬜ ưu tiên: chặn R11, R12 |
 
 ### Tuần 2 (26/11–02/12)
@@ -78,10 +80,10 @@ Trạng thái: ⬜ chưa làm · 🔄 đang làm · 👀 đang review · ✅ xon
 | R11 | Loader ImageFolder cho dataset mới | Khoa | Đức | 28/11 | ⬜ |
 | R12 | Prompt và zero-shot trên dataset mới | Đức | Thông | 01/12 | ⬜ |
 | R13 | Cache đặc trưng ảnh | Khoa | Phát | 27/11 | ⬜ đường găng |
-| R14 | Chia k-shot (k = 1–16, 5 seed) | Phát | Thông | 28/11 | ⬜ đường găng |
-| R15 | Baseline linear probe k-shot | Phát | Thông | 29/11 | ⬜ |
-| R16 | Cải tiến 1: khởi tạo bằng vector văn bản | Phát | Khoa | 01/12 | ⬜ |
-| R17 | Cải tiến 2: trộn logit zero-shot và few-shot | Phát | Khoa | 01/12 | ⬜ |
+| R14 | Chia k-shot (k = 1–16, 5 seed) | Phát | Thông | 28/11 | 👀 sampler + invariant tests đã có, chờ Thông review |
+| R15 | Baseline linear probe k-shot | Phát | Thông | 29/11 | 👀 reference probe + tests đã có, chờ Thông review |
+| R16 | Cải tiến 1: khởi tạo bằng vector văn bản | Phát | Khoa | 01/12 | 👀 text/random control + tests đã có, chờ Khoa review |
+| R17 | Cải tiến 2: trộn logit zero-shot và few-shot | Phát | Khoa | 01/12 | 👀 mixture + endpoint tests đã có, chờ Khoa review |
 | R18 | Lệnh `clip-eval fewshot` và config | Khoa | Phát | 02/12 | ⬜ |
 | R19 | Kiểm định thống kê (bootstrap, McNemar) | Thông | Phát | 02/12 | ⬜ |
 

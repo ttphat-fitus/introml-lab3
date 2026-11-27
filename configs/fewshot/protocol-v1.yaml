@@ -1,0 +1,52 @@
+schema_version: 1
+protocol_id: fewshot-v1
+feature_space: projected_l2_512
+model:
+  id: sentence-transformers/clip-ViT-B-32
+  revision: 327ab6726d33c0e22f920c83f2ff9e4bd38ca37f
+split_seed: 42
+validation_fraction: 0.1
+k_values: [1, 2, 4, 8, 16]
+seeds: [0, 1, 2, 3, 4]
+primary_metrics:
+  cifar10: top1_accuracy
+  oxford_iiit_pet: mean_per_class_accuracy
+  cub200: top1_accuracy
+selection:
+  split: validation
+  aggregation: unweighted_seed_mean
+  initialization_aggregation: unweighted_seed_arm_mean
+  tie_breakers: [macro_f1, canonical_grid_order]
+linear_probe:
+  solver: lbfgs
+  fit_intercept: true
+  tolerance: 0.000001
+  max_iterations: 5000
+  c_values: [0.001, 0.01, 0.1, 1, 10, 100, 1000]
+sgd:
+  device: cpu
+  dtype: float64
+  steps: 200
+  momentum: 0
+  fit_intercept: true
+  regularize_bias: false
+  learning_rates: [0.01, 0.1, 1.0]
+  lambdas: [0.0, 0.001, 0.01, 0.1]
+mixing:
+  alpha_values: [0, 0.25, 0.5, 0.75, 1]
+  beta_values: [1, 10, 100]
+starting_prompts:
+  cifar10:
+    strategy_id: paper_release_cifar10
+    baseline_config: configs/prompts/cifar10.yaml
+    selection_evidence: outputs/metrics/cifar10/selection_validation_20261107T172918Z.json
+    validation_top1: 0.899
+  oxford_iiit_pet:
+    strategy_id: task_aware_ensemble
+    candidate_config: configs/experiments/prompt-strategies.yaml
+    selection_evidence: outputs/metrics/oxford_iiit_pet/selection_validation_20261107T173816Z.json
+    validation_top1: 0.8641304347826086
+  cub200:
+    required_from: R12
+    strategy_id: null
+canonical_grid_order: listed_order_outer_to_inner

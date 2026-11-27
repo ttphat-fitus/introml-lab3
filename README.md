@@ -24,7 +24,18 @@ uv sync --locked
 
 ### Google Colab
 
-Open [`notebooks/colab_setup.ipynb`](notebooks/colab_setup.ipynb) in Colab (Runtime → T4 GPU) and run the cells in order. Colab uses Python 3.12, so the notebook installs the package with `pip install --ignore-requires-python -e .` on top of Colab's CUDA build of PyTorch; the editable install is required because configs are resolved relative to the source tree. It can store datasets and the Hugging Face cache on Google Drive (`LAB3_DATA_DIR`, `HF_HOME`) and checks the CIFAR-10 validation baseline against the result recorded in this repository. For the exact locked environment, use the `uv sync --locked` cell at the end of the notebook.
+Open [`notebooks/colab_setup.ipynb`](notebooks/colab_setup.ipynb) in Colab (Runtime → T4 GPU) and run the cells in order. Colab uses Python 3.12, so the notebook installs the package with `pip install --ignore-requires-python -e .` on top of Colab's CUDA build of PyTorch; the editable install is required because configs are resolved relative to the source tree. It stores datasets on Google Drive through `LAB3_DATA_DIR`, while model files stay in Colab's local Hugging Face cache. It checks the CIFAR-10 validation baseline against the recorded result. For the exact locked environment, use the `uv sync --locked` cell at the end of the notebook.
+
+## Week 2 few-shot method layer
+
+The shared method APIs now provide nested k-shot sampling, a converged linear-probe reference, matched random/text initialization and calibrated logit mixing. Selection uses validation only and exports a content-identified freeze plus paired per-example predictions. The [protocol](reports/fewshot-protocol.md) defines the study; the [handoff guide](docs/fewshot-handoff.md) documents cache/runner/statistics integration.
+
+```bash
+uv run --locked python -m unittest discover -s tests -v
+uv run --locked python examples/fewshot_handoff.py --synthetic
+```
+
+The example checks the complete handoff with explicitly synthetic inputs. Its scores are not CLIP benchmark results. R13 image caching is integrated: `python -m clip_lab.fewshot.cache` prepares a verified train/validation bundle for real runs; see the [handoff commands](docs/fewshot-handoff.md#reproduce-correctness-evidence). R18 CLI integration and R19 statistics remain teammate workstreams. New zero-shot runs also save prediction JSONL sidecars; historical aggregate-only artifacts remain readable but cannot support paired statistics.
 
 The first inference command downloads the pinned model revision to the Hugging Face cache. The first dataset command downloads the selected dataset into `data/cache/torchvision`. See [data/README.md](data/README.md) for source, split, attribution, and usage notes. Override the dataset root with `LAB3_DATA_DIR` if needed.
 
