@@ -29,6 +29,24 @@ strategies:
         - "a photo of a {species} of breed {class_name}."
         - "a pet portrait of a {species}, the {class_name} breed."
       aggregation: mean_normalized_text_embeddings
+  cub200:
+    - id: wildlife_photo
+      templates:
+        - "a wildlife photograph of a {}, a species of bird."
+    - id: field_guide
+      templates:
+        - "a field guide photo of a {}, a type of bird."
+    - id: plumage_closeup
+      templates:
+        - "a close-up photo of a {} showing its plumage and beak, a type of bird."
+    - id: task_aware_ensemble
+      templates:
+        - "a photo of a {}, a type of bird."
+        - "a wildlife photograph of a {}, a species of bird."
+        - "a field guide photo of a {}, a type of bird."
+        - "a close-up photo of a {} showing its plumage and beak, a type of bird."
+        - "a birdwatching photo of a {} perched in nature."
+      aggregation: mean_normalized_text_embeddings
 class_metadata:
   oxford_iiit_pet:
     # Breed-to-species metadata is separate from class labels to avoid changing baseline names.
