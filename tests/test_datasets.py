@@ -95,6 +95,30 @@ class TestReadSplitFlags(unittest.TestCase):
 
 class TestMakeCubSplit(FakeCubTestCase):
 
+    def test_missing_official_image_is_rejected(self):
+        next((self.root / "images").rglob("*.jpg")).unlink()
+        with self.assertRaisesRegex(ValueError, "Missing official CUB"):
+            make_cub_split(self.root, "train")
+
+    def test_malformed_metadata_is_rejected(self):
+        paths = {name: self.root / name for name in ("images.txt", "train_test_split.txt")}
+        original = {name: path.read_text() for name, path in paths.items()}
+        bad = [
+            ("images.txt", original["images.txt"] + original["images.txt"].splitlines()[0] + "\n"),
+            ("images.txt", original["images.txt"].replace("2 001.Red_Bird/Red_Bird_0001.jpg",
+                                                           "2 001.Red_Bird/Red_Bird_0000.jpg")),
+            ("train_test_split.txt", original["train_test_split.txt"].replace("1 1\n", "1 2\n", 1)),
+            ("train_test_split.txt", original["train_test_split.txt"] + "31 1\n"),
+            ("train_test_split.txt", "\n".join(original["train_test_split.txt"].splitlines()[1:])),
+        ]
+        for filename, value in bad:
+            with self.subTest(filename=filename, value=value[:40]):
+                for name, path in paths.items():
+                    path.write_text(original[name])
+                paths[filename].write_text(value)
+                with self.assertRaises(ValueError):
+                    read_split_flags(self.root)
+
     def test_split_sizes(self):
         self.assertEqual(len(make_cub_split(self.root, "train")), 18)
         self.assertEqual(len(make_cub_split(self.root, "test")), 12)

@@ -2,7 +2,7 @@
 
 Cập nhật phần Phát: 24/11/2026 · Kế hoạch gốc: 19/11/2026, Trần Đình Khoa
 
-**Handoff tuần 2 của Phát:** R09/R14–R17 đã có implementation và đang chờ reviewer tương ứng. Xem [protocol](../reports/fewshot-protocol.md), [API/handoff](fewshot-handoff.md) và [validation evidence](../reports/week2-validation-evidence.json). Bằng chứng hiện tại là test và fixture synthetic; validation trên dataset thật chờ cache R13. Trạng thái 👀 không có nghĩa đã được reviewer duyệt.
+**Handoff tuần 2 của Phát:** R09/R14–R17 đã có implementation và đang chờ reviewer tương ứng. Xem [protocol](../reports/fewshot-protocol.md), [API/handoff](fewshot-handoff.md) và [validation evidence ngày 24/11](../reports/week2-validation-evidence.json). Snapshot 24/11 ghi nhận test và fixture synthetic. Cache R13 và bước chuẩn bị bundle train/validation hiện đã được tích hợp; lệnh chạy nằm trong API/handoff. Trạng thái 👀 không có nghĩa đã được reviewer duyệt.
 
 - **Bài báo:** Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021 – mô hình CLIP ViT-B/32.
 - **Hướng đã chọn:** Option 2 – Model Improvement: dùng bộ phân loại zero-shot của CLIP làm điểm khởi đầu cho few-shot (khắc phục hiện tượng few-shot kém zero-shot, mục 3.1.5 và Phần 6 của bài). Nghiên cứu prompt đã làm được giữ lại làm **baseline zero-shot mạnh**; app Gradio chỉ dùng làm demo phụ trong video.

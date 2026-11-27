@@ -215,27 +215,36 @@ def read_split_flags(dataset_root):
     Hai file được ghép theo cột id (không theo thứ tự dòng).
     Trả về {đường dẫn tương đối: True nếu là ảnh train}.
     """
-    id_to_path = {}
-    with open(f"{dataset_root}/images.txt") as f:
-        for line in f:
+    def read_pairs(filename):
+        result = {}
+        path = Path(dataset_root) / filename
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip():
                 continue
             parts = line.split()
-            id_to_path[parts[0]] = parts[1]
+            if len(parts) != 2 or not parts[0].isdigit() or int(parts[0]) < 1:
+                raise ValueError(f"Invalid CUB metadata at {filename}:{number}")
+            image_id = int(parts[0])
+            if image_id in result:
+                raise ValueError(f"Duplicate image ID in {filename}: {image_id}")
+            result[image_id] = parts[1]
+        if not result:
+            raise ValueError(f"Empty CUB metadata: {filename}")
+        return result
 
-    id_to_flag = {}
-    with open(f"{dataset_root}/train_test_split.txt") as f:
-        for line in f:
-            if not line.strip():
-                continue
-            parts = line.split()
-            id_to_flag[parts[0]] = parts[1]
-
-    result = {}
-    for image_id, path in id_to_path.items():
-        flag = id_to_flag[image_id]
-        result[path] = (flag == "1")
-    return result
+    id_to_path = read_pairs("images.txt")
+    id_to_flag = read_pairs("train_test_split.txt")
+    if id_to_path.keys() != id_to_flag.keys():
+        raise ValueError("CUB images.txt and train_test_split.txt must contain identical image IDs")
+    if len(set(id_to_path.values())) != len(id_to_path):
+        raise ValueError("Duplicate image path in CUB images.txt")
+    if any(flag not in {"0", "1"} for flag in id_to_flag.values()):
+        raise ValueError("CUB split flags must be exactly 0 or 1")
+    for path in id_to_path.values():
+        relative = Path(path)
+        if relative.is_absolute() or ".." in relative.parts or "\\" in path or len(relative.parts) != 2:
+            raise ValueError(f"Invalid CUB relative image path: {path}")
+    return {path: id_to_flag[image_id] == "1" for image_id, path in id_to_path.items()}
 
 
 def build_samples(ds, flags, images_root, want_train):
@@ -245,6 +254,10 @@ def build_samples(ds, flags, images_root, want_train):
     trong danh sách chính thức thì báo lỗi, không lặng lẽ bỏ qua.
     """
     images_root = Path(images_root)
+    present = {Path(path).relative_to(images_root).as_posix() for path, _ in ds.samples}
+    missing = set(flags) - present
+    if missing:
+        raise ValueError(f"Missing official CUB images: {sorted(missing)[:5]}")
     result = []
     for abs_path, label in ds.samples:
         rel = Path(abs_path).relative_to(images_root).as_posix()

@@ -12,6 +12,9 @@ Layout (data/cache/ is in .gitignore):
 get_features() first loads the split's item_ids from the dataset (cheap: no model).
 If the cache exists it is read back and its item_ids must match that order exactly;
 otherwise the images are encoded once and written.
+Each split also has a manifest recording encoder, processor, dataset and array
+identities. Legacy three-file caches need regeneration in a new cache root;
+their original preprocessing cannot be inferred from normalized vectors.
 
 Run from the command line:
     python -m clip_lab.features --config configs/eval/cifar10.yaml
@@ -20,7 +23,9 @@ Run from the command line:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -31,6 +36,7 @@ from .config import ConfigurationError, load_yaml, repository_root
 from .datasets import SPLITS, load_benchmark
 from .evaluate import _encode_images
 from .model import ClipModel
+from .fewshot.contracts import FEATURE_SPACE, array_hash, content_hash
 
 DEFAULT_CACHE_ROOT = "data/cache/features"
 
@@ -41,6 +47,7 @@ class FeatureSet:
     targets: np.ndarray    # [N] int64
     item_ids: list[str]    # [N]
     from_cache: bool       # True if read back, False if just encoded
+    metadata: dict[str, Any]
 
 
 def cache_dir(config: dict[str, Any], cache_root: str | Path | None = None) -> Path:
@@ -50,11 +57,34 @@ def cache_dir(config: dict[str, Any], cache_root: str | Path | None = None) -> P
 
 
 def _paths(directory: Path, split: str) -> dict[str, Path]:
+    if split not in SPLITS:
+        raise ConfigurationError(f"split must be one of {SPLITS}")
     return {name: directory / f"{split}_{name}.npy" for name in ("features", "item_ids", "targets")}
 
 
 def is_cached(config: dict[str, Any], split: str, cache_root: str | Path | None = None) -> bool:
-    return all(path.exists() for path in _paths(cache_dir(config, cache_root), split).values())
+    directory = cache_dir(config, cache_root)
+    return (all(path.exists() for path in _paths(directory, split).values())
+            and (directory / f"{split}_manifest.json").is_file())
+
+
+def _context(config: dict[str, Any], split: str) -> dict[str, Any]:
+    return {"dataset": config["dataset"], "version": config["version"],
+            "source": config["source"], "class_names": config["class_names"],
+            "loader": config.get("loader", "torchvision"), "model": config["model"],
+            "feature_space": FEATURE_SPACE, "split": split,
+            "split_seed": int(config.get("seed", 42)),
+            "validation_fraction": float(config.get("validation_fraction", 0.1)),
+            "source_split": "test" if split == "test" else
+                "trainval" if config["dataset"] == "oxford_iiit_pet" else "train"}
+
+
+def _check_model(model: Any, config: dict[str, Any]) -> dict[str, Any]:
+    if {"id": model.model_id, "revision": model.revision} != config["model"]:
+        raise ConfigurationError("Model ID/revision differs from the dataset config; cache would be mislabeled")
+    preprocessing = model.preprocessing_metadata()
+    # Canonicalize tuples/enums to the same JSON representation after roundtrip.
+    return json.loads(json.dumps(preprocessing, sort_keys=True, allow_nan=False))
 
 
 def _check_features(features: np.ndarray, count: int, where: str) -> None:
@@ -78,11 +108,31 @@ def get_features(
     bundle = load_benchmark(config, split, batch_size=batch_size)  # gives item_ids/targets in canonical order
     directory = cache_dir(config, cache_root)
     paths = _paths(directory, split)
+    manifest_path = directory / f"{split}_manifest.json"
+    expected = _context(config, split)
 
     if all(path.exists() for path in paths.values()):
-        features = np.load(paths["features"], allow_pickle=False)
-        item_ids = np.load(paths["item_ids"], allow_pickle=False).tolist()
-        targets = np.load(paths["targets"], allow_pickle=False)
+        if not manifest_path.exists():
+            raise ConfigurationError(
+                f"Legacy cache in {directory} has no provenance manifest. Regenerate in a new --cache-root; "
+                "do not attach guessed processor metadata to existing vectors.")
+        try:
+            manifest = json.loads(manifest_path.read_text())
+            metadata = manifest["metadata"]
+            if (manifest["schema_version"] != 1 or manifest["sha256"] != content_hash(
+                    {key: value for key, value in manifest.items() if key != "sha256"})):
+                raise ConfigurationError("Corrupt feature cache manifest")
+            preprocessing = metadata["preprocessing"]
+            if metadata["preprocessing_sha256"] != content_hash(preprocessing):
+                raise ConfigurationError("Corrupt preprocessing identity")
+            arrays = {name: np.load(path, allow_pickle=False) for name, path in paths.items()}
+            for name, array in arrays.items():
+                if array_hash(array) != manifest["arrays"][name]:
+                    raise ConfigurationError(f"Cached {name} content hash mismatch in {paths[name]}")
+        except (KeyError, TypeError, ValueError, OSError) as exc:
+            raise ConfigurationError(f"Invalid feature cache {manifest_path}: {exc}") from exc
+        features, targets = arrays["features"], arrays["targets"]
+        item_ids = arrays["item_ids"].tolist()
         if item_ids != bundle.item_ids:
             raise ConfigurationError(
                 f"Cached item_ids in {paths['item_ids']} do not match the current {split} split order "
@@ -90,26 +140,43 @@ def get_features(
             )
         if not np.array_equal(targets, bundle.targets):
             raise ConfigurationError(f"Cached targets in {paths['targets']} do not match the dataset labels")
+        if metadata["context"] != expected:
+            raise ConfigurationError("Cached dataset/model/class/split identity differs from current configuration")
+        if model is not None and _check_model(model, config) != preprocessing:
+            raise ConfigurationError("Cached preprocessing differs from the supplied encoder")
         _check_features(features, len(item_ids), str(paths["features"]))
-        return FeatureSet(features, targets, item_ids, from_cache=True)
-    if any(path.exists() for path in paths.values()):
-        raise ConfigurationError(f"Incomplete cache for {split} in {directory}; delete those files and run again")
+        if targets.dtype != np.int64:
+            raise ConfigurationError("Cached targets must be int64")
+        return FeatureSet(features, targets, item_ids, from_cache=True, metadata=metadata)
+    if manifest_path.exists() or any(path.exists() for path in paths.values()):
+        raise ConfigurationError(f"Incomplete cache for {split} in {directory}; regenerate in a new --cache-root")
 
     if model is None:
         model = ClipModel(config["model"]["id"], revision=config["model"]["revision"])
-    if model.revision != config["model"]["revision"]:
-        raise ConfigurationError("Model revision differs from the dataset config; the cache folder would be mislabeled")
+    preprocessing = _check_model(model, config)
     # _encode_images checks that the loader returned images in bundle.item_ids order,
     # so row i of the features is always item_ids[i] / targets[i].
     features = _encode_images(bundle, model, batch_size).astype(np.float32)
     _check_features(features, len(bundle.item_ids), f"{split} encoding")
     targets = np.asarray(bundle.targets, dtype=np.int64)
+    metadata = {"context": expected, "preprocessing": preprocessing,
+                "preprocessing_sha256": content_hash(preprocessing)}
+    arrays = {"features": features, "targets": targets, "item_ids": np.asarray(bundle.item_ids, dtype=str)}
+    manifest = {"schema_version": 1, "metadata": metadata,
+                "arrays": {name: array_hash(array) for name, array in arrays.items()}}
+    manifest["sha256"] = content_hash(manifest)
 
     directory.mkdir(parents=True, exist_ok=True)
-    np.save(paths["item_ids"], np.asarray(bundle.item_ids, dtype=str), allow_pickle=False)
-    np.save(paths["targets"], targets, allow_pickle=False)
-    np.save(paths["features"], features, allow_pickle=False)  # written last: present => the others are too
-    return FeatureSet(features, targets, list(bundle.item_ids), from_cache=False)
+    with tempfile.TemporaryDirectory(dir=directory, prefix=f".{split}-") as temporary:
+        staging = Path(temporary)
+        for name, array in arrays.items():
+            path = staging / paths[name].name
+            np.save(path, array, allow_pickle=False)
+            path.replace(paths[name])
+        staged_manifest = staging / manifest_path.name
+        staged_manifest.write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n")
+        staged_manifest.replace(manifest_path)  # publication marker, written last
+    return FeatureSet(features, targets, list(bundle.item_ids), from_cache=False, metadata=metadata)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -123,7 +190,9 @@ def main(argv: list[str] | None = None) -> int:
         config = load_yaml(args.config)
         model = None  # loaded only if some split is not cached yet, then reused for the others
         for split in SPLITS if args.split == "all" else (args.split,):
-            if model is None and not is_cached(config, split, args.cache_root):
+            directory = cache_dir(config, args.cache_root)
+            if (model is None and not any(path.exists() for path in _paths(directory, split).values())
+                    and not (directory / f"{split}_manifest.json").exists()):
                 model = ClipModel(config["model"]["id"], revision=config["model"]["revision"])
             result = get_features(config, split, model=model, batch_size=args.batch_size, cache_root=args.cache_root)
             source = "read from cache" if result.from_cache else "encoded and saved"

@@ -15,12 +15,18 @@ The example writes to a fresh directory below `outputs/runs/fewshot-handoff/`. A
 For a real R13 cache:
 
 ```bash
+uv run --locked python -m clip_lab.fewshot.cache \
+  --config configs/eval/cifar10.yaml \
+  --cache-root data/cache/features-v2 \
+  --output data/cache/fewshot-v2/cifar10
 uv run --locked python examples/fewshot_handoff.py \
-  --features data/cache/fewshot/cifar10/manifest.json \
+  --features data/cache/fewshot-v2/cifar10/manifest.json \
   --protocol configs/fewshot/protocol-v1.yaml
 ```
 
-A real validation run requires a compatible R13 feature manifest. The gallery index is not a training/validation bundle. CUB also needs R11 official split support and an explicit R12 starting prompt in the protocol.
+The preparation step reads or creates R13 `.npy` image caches for `train_pool` and `validation`, builds the protocol's text classifier with the same encoder, and exports the portable selection bundle. It never loads the official test split. Use `configs/eval/oxford_iiit_pet.yaml` and corresponding output paths for Pets. CUB has R11 official split support but still needs an explicit R12 starting prompt in the protocol.
+
+Each R13 split now has `<split>_manifest.json`, recording dataset/version, ordered classes, model ID/revision, actual image processor settings, library versions and hashes of the three arrays. Cache reads check identities and hashes; a supplied encoder must also match preprocessing. The three-file caches shared before this manifest was added must be regenerated in a new cache root. Normalization and image IDs cannot establish the original processor, so do not add guessed metadata to those vectors. The gallery index is not a training/validation bundle.
 
 ## R13 input contract
 

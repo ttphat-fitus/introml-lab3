@@ -35,7 +35,7 @@ uv run --locked python -m unittest discover -s tests -v
 uv run --locked python examples/fewshot_handoff.py --synthetic
 ```
 
-The example checks the complete handoff with explicitly synthetic inputs. Its scores are not CLIP benchmark results. A real validation run requires Khoa's R13 feature cache; R18 CLI integration and R19 statistics remain teammate workstreams. New zero-shot runs also save prediction JSONL sidecars; historical aggregate-only artifacts remain readable but cannot support paired statistics.
+The example checks the complete handoff with explicitly synthetic inputs. Its scores are not CLIP benchmark results. R13 image caching is integrated: `python -m clip_lab.fewshot.cache` prepares a verified train/validation bundle for real runs; see the [handoff commands](docs/fewshot-handoff.md#reproduce-correctness-evidence). R18 CLI integration and R19 statistics remain teammate workstreams. New zero-shot runs also save prediction JSONL sidecars; historical aggregate-only artifacts remain readable but cannot support paired statistics.
 
 The first inference command downloads the pinned model revision to the Hugging Face cache. The first dataset command downloads the selected dataset into `data/cache/torchvision`. See [data/README.md](data/README.md) for source, split, attribution, and usage notes. Override the dataset root with `LAB3_DATA_DIR` if needed.
 

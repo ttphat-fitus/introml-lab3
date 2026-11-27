@@ -43,6 +43,9 @@ class FakeClip:
         self.images_seen += len(images)
         return np.stack([_unit_vector(image.tobytes()) for image in images])
 
+    def preprocessing_metadata(self):
+        return {"image_processor": "fake unit vectors", "normalize_embeddings": True}
+
 
 class TestFeatureCache(FakeCubTestCase):
 
@@ -66,7 +69,8 @@ class TestFeatureCache(FakeCubTestCase):
         folder = self.cache_root / "fake_cub" / REVISION
         self.assertEqual(cache_dir(self.cfg, self.cache_root), folder)
         self.assertEqual(sorted(p.name for p in folder.iterdir()),
-                         ["train_pool_features.npy", "train_pool_item_ids.npy", "train_pool_targets.npy"])
+                         ["train_pool_features.npy", "train_pool_item_ids.npy", "train_pool_manifest.json",
+                          "train_pool_targets.npy"])
 
     def test_shapes_and_counts(self):
         for split, count in {"train_pool": 12, "validation": 6, "test": 12}.items():
@@ -127,6 +131,42 @@ class TestFeatureCache(FakeCubTestCase):
         (cache_dir(self.cfg, self.cache_root) / "test_targets.npy").unlink()
         with self.assertRaises(ConfigurationError):
             self.get("test")
+
+    def test_normalized_feature_row_swap_is_detected(self):
+        self.get("train_pool")
+        path = cache_dir(self.cfg, self.cache_root) / "train_pool_features.npy"
+        values = np.load(path, allow_pickle=False)
+        values[[0, 1]] = values[[1, 0]]
+        np.save(path, values, allow_pickle=False)
+        with self.assertRaisesRegex(ConfigurationError, "features content hash"):
+            self.get("train_pool")
+
+    def test_model_id_and_dataset_version_invalidate_cache(self):
+        self.get("validation")
+        for overrides in ({"model": {**MODEL, "id": "different/clip"}}, {"version": "2"}):
+            with self.subTest(overrides=overrides), self.assertRaisesRegex(ConfigurationError, "identity"):
+                get_features(self.config(**{**{"model": MODEL}, **overrides}), "validation",
+                             cache_root=self.cache_root)
+
+    def test_encoder_model_id_must_match_before_extraction(self):
+        model = FakeClip()
+        model.model_id = "different/clip"
+        with self.assertRaisesRegex(ConfigurationError, "ID/revision"):
+            self.get("train_pool", model=model)
+        self.assertEqual(model.images_seen, 0)
+
+    def test_processor_change_is_rejected(self):
+        self.get("validation")
+        model = FakeClip()
+        model.preprocessing_metadata = lambda: {"image_processor": "different crop"}
+        with self.assertRaisesRegex(ConfigurationError, "preprocessing"):
+            self.get("validation", model=model)
+
+    def test_legacy_cache_requires_regeneration(self):
+        self.get("validation")
+        (cache_dir(self.cfg, self.cache_root) / "validation_manifest.json").unlink()
+        with self.assertRaisesRegex(ConfigurationError, "Legacy cache"):
+            self.get("validation")
 
     # --- command line ---
 
