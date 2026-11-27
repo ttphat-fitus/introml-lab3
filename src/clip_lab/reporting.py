@@ -13,7 +13,7 @@ import numpy as np
 from .config import ConfigurationError, repository_root
 
 
-def _read_final_result(path: str | Path) -> dict[str, Any]:
+def _read_final_result(path: str | Path) -> dict[str, Any]:  # ĐỌC FILE VÀ TỪ CHỐI NẾU NÓ KHÔNG LÀ KẾT QUẢ TRÊN TEST
     result_path = Path(path)
     if not result_path.is_absolute():
         result_path = repository_root() / result_path
@@ -26,7 +26,7 @@ def _read_final_result(path: str | Path) -> dict[str, Any]:
     return result
 
 
-def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Path | None = None) -> tuple[Path, Path]:
+def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Path | None = None) -> tuple[Path, Path]: # GÔM KẾT QUẢ THÀNH BẢNG VÀ BIỂU ĐÒ CỘT
     results = [_read_final_result(path) for path in result_paths]
     if not results:
         raise ConfigurationError("Pass at least one final test result JSON")

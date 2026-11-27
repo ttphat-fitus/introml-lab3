@@ -11,7 +11,8 @@ from typing import Any
 import numpy as np
 from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset
-from torchvision.datasets import CIFAR10, OxfordIIITPet
+from torchvision.datasets import CIFAR10, ImageFolder, OxfordIIITPet
+from torchvision.datasets.folder import default_loader
 
 from .config import ConfigurationError, configured_path
 
@@ -104,15 +105,22 @@ def load_benchmark(
 
     dataset_cfg = config
     cache_root = configured_path(dataset_cfg.get("data_dir", "data/cache/torchvision"))
+    is_image_folder = dataset_cfg.get("loader") == "image_folder"
     if name == "cifar10":
         source_split = "train" if split == "validation" else "test"
     elif name == "oxford_iiit_pet":
         source_split = "trainval" if split == "validation" else "test"
+    elif is_image_folder:
+        source_split = "train" if split == "validation" else "test"
     else:
         raise ConfigurationError(f"Unsupported dataset '{name}'")
 
     try:
-        dataset = _make_torchvision_dataset(name, cache_root, source_split, download)
+        if is_image_folder:
+            root_subdir = dataset_cfg.get("image_folder", {}).get("root_subdir", "")
+            dataset = make_cub_split(cache_root / root_subdir, source_split)
+        else:
+            dataset = _make_torchvision_dataset(name, cache_root, source_split, download)
     except Exception as exc:
         raise RuntimeError(
             f"Could not load {name} split '{source_split}' from {cache_root}. "
@@ -157,7 +165,9 @@ def load_benchmark(
 
     source_selected_targets = all_targets[selected]
     mapped_targets = np.asarray([source_target_map[int(label)] for label in source_selected_targets], dtype=np.int64)
-    if name == "oxford_iiit_pet":
+    if is_image_folder:
+        item_ids = [f"{name}:{dataset.item_ids[int(index)]}" for index in selected]
+    elif name == "oxford_iiit_pet":
         image_paths = getattr(dataset, "_images", None)
         if image_paths is None:
             raise ConfigurationError("Oxford-IIIT Pet loader did not expose stable image filenames")
@@ -185,3 +195,100 @@ def load_benchmark(
         usage_terms=str(dataset_cfg.get("usage_terms", "See the dataset source for usage terms.")),
         loader=loader,
     )
+
+
+
+def read_split_flags(dataset_root):
+    """Đọc danh sách chia train/test chính thức của CUB.
+
+    images.txt:           "<id> <đường dẫn tương đối>"
+    train_test_split.txt: "<id> <1 nếu train, 0 nếu test>"
+    Hai file được ghép theo cột id (không theo thứ tự dòng).
+    Trả về {đường dẫn tương đối: True nếu là ảnh train}.
+    """
+    id_to_path = {}
+    with open(f"{dataset_root}/images.txt") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            parts = line.split()
+            id_to_path[parts[0]] = parts[1]
+
+    id_to_flag = {}
+    with open(f"{dataset_root}/train_test_split.txt") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            parts = line.split()
+            id_to_flag[parts[0]] = parts[1]
+
+    result = {}
+    for image_id, path in id_to_path.items():
+        flag = id_to_flag[image_id]
+        result[path] = (flag == "1")
+    return result
+
+
+def build_samples(ds, flags, images_root, want_train):
+    """Lọc ds.samples, chỉ giữ ảnh của một split.
+
+    Trả về [(đường dẫn tuyệt đối, nhãn), ...]. Ảnh có trên đĩa nhưng không có
+    trong danh sách chính thức thì báo lỗi, không lặng lẽ bỏ qua.
+    """
+    images_root = Path(images_root)
+    result = []
+    for abs_path, label in ds.samples:
+        rel = Path(abs_path).relative_to(images_root).as_posix()
+        if rel not in flags:
+            raise ValueError(f"Ảnh không có trong danh sách chính thức: {rel}")
+        if flags[rel] == want_train:
+            result.append((abs_path, label))
+    return result
+
+
+class CubSplit(Dataset):
+    """Một split của CUB-200-2011, có cùng giao diện mà load_benchmark cần.
+
+    Chỉ lưu đường dẫn; ảnh được mở trong __getitem__ (nạp lười).
+    """
+
+    def __init__(self, images_root, samples, classes):
+        self.images_root = Path(images_root)
+        self.samples = samples
+        self.classes = classes
+        self.targets = [label for path, label in samples]
+        # Đường dẫn tương đối không đuôi, ví dụ "001.Black_footed_Albatross/Black_Footed_Albatross_0007_796138".
+        self.item_ids = [
+            Path(path).relative_to(self.images_root).with_suffix("").as_posix()
+            for path, label in samples
+        ]
+
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, index):
+        path, label = self.samples[index]
+        image = default_loader(path)  # luôn trả về RGB, kể cả ảnh xám
+        return image, label
+
+
+def clean_class_name(folder_name):
+    """'001.Black_footed_Albatross' -> 'Black footed Albatross'."""
+    m = re.fullmatch(r"^\d+\.(.+)$", folder_name)
+    if m is None:
+        raise ValueError(f"Tên thư mục lớp không đúng dạng 'NNN.Ten_lop': {folder_name!r}")
+    return m.group(1).replace("_", " ")
+
+
+def make_cub_split(dataset_root, split):
+    """Tạo split "train" hoặc "test" của CUB; .classes là tên lớp đã làm sạch."""
+    if split not in ("train", "test"):
+        raise ValueError(f"split phải là 'train' hoặc 'test', nhận được {split!r}")
+    dataset_root = Path(dataset_root)
+    images_root = dataset_root / "images"
+    ds = ImageFolder(str(images_root))
+    flags = read_split_flags(dataset_root)
+    want_train = (split == "train")
+    samples = build_samples(ds, flags, images_root, want_train)
+    labels = [clean_class_name(c) for c in ds.classes]
+    return CubSplit(images_root, samples, labels)

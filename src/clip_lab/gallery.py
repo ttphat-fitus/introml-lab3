@@ -96,7 +96,7 @@ def build_pet_gallery(
     return manifest_path
 
 
-class GalleryIndex:
+class GalleryIndex:  #nạp chỉ mục, kiểm tra revisionkhopws và đủ ảnh
     def __init__(self, manifest_path: str | Path, expected_model_revision: str) -> None:
         path = Path(manifest_path)
         if not path.is_absolute():
@@ -127,7 +127,7 @@ class GalleryIndex:
                 f"Gallery source images are missing for {len(missing)} indexed items; regenerate data or rebuild the index."
             )
 
-    def search(self, query_embedding: np.ndarray, top_k: int) -> list[tuple[dict[str, Any], float]]:
+    def search(self, query_embedding: np.ndarray, top_k: int) -> list[tuple[dict[str, Any], float]]: #embeddings @query ->[111] -> argsort --> top k
         if top_k < 1:
             raise ValueError("top_k must be at least 1")
         query = np.asarray(query_embedding, dtype=np.float32).reshape(-1)
