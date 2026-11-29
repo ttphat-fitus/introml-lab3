@@ -32,6 +32,22 @@ def _parser() -> argparse.ArgumentParser:
     report = subparsers.add_parser("report", help="Create comparison CSVs and a figure from final test results")
     report.add_argument("--results", nargs="+", required=True, help="Final comparison JSON files")
     report.add_argument("--output-dir", help="Output root; defaults to outputs/")
+
+    fewshot = subparsers.add_parser(
+        "fewshot", help="Frozen few-shot test grid (hyperparameters selected on validation only)",
+        description="Select on validation once per dataset, freeze, then score each test cell once. "
+                    "Filters only restrict test cells. k=0 adds one zero-shot cell per dataset regardless "
+                    "of --seeds/--methods; the init method emits two result rows (text/random init).")
+    fewshot.add_argument("--config", default="configs/experiments/fewshot.yaml")
+    fewshot.add_argument("--datasets", nargs="+")
+    fewshot.add_argument("--k", nargs="+", type=int)
+    fewshot.add_argument("--seeds", nargs="+", type=int)
+    fewshot.add_argument("--methods", nargs="+")
+    fewshot.add_argument("--dry-run", action="store_true", help="Print the grid and status; load nothing")
+    fewshot.add_argument("--force", action="store_true", help="Recompute cells that already have results")
+    fewshot.add_argument("--cache-root", help="R13 feature cache root")
+    fewshot.add_argument("--output-dir", help="Defaults to output_dir in the config")
+    fewshot.add_argument("--batch-size", type=int, default=64)
     return parser
 
 
@@ -44,6 +60,15 @@ def main(argv: list[str] | None = None) -> int:
             path = select_prompt_strategy(args.config, args.batch_size)
         elif args.command == "final":
             path = run_final_comparison(args.config, args.selection, args.batch_size)
+        elif args.command == "fewshot":
+            from .fewshot.runner import run_fewshot
+            path = run_fewshot(args.config, datasets=args.datasets, k=args.k, seeds=args.seeds,
+                               methods=args.methods, dry_run=args.dry_run, force=args.force,
+                               cache_root=args.cache_root, output_dir=args.output_dir,
+                               batch_size=args.batch_size, argv=sys.argv[1:] if argv is None else argv)
+            if path is not None:
+                print(path)
+            return 0
         else:
             summary_path, figure_path = create_report_artifacts(args.results, args.output_dir)
             print(summary_path)
