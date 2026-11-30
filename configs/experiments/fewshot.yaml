@@ -1,0 +1,24 @@
+# R18 frozen few-shot test grid. Values mirror configs/fewshot/protocol-v1.yaml; load_experiment
+# rejects any divergence. Hyperparameters are SELECTED on validation (never here, never on test).
+protocol: configs/fewshot/protocol-v1.yaml
+output_dir: outputs/metrics/fewshot
+datasets:
+  cifar10: configs/eval/cifar10.yaml
+  oxford_iiit_pet: configs/eval/oxford_iiit_pet.yaml
+  cub200: configs/eval/cub200.yaml   # real run fails until the R12 starting prompt (PR #18) is in the protocol
+k: [0, 1, 2, 4, 8, 16]               # 0 = zero-shot, one cell per dataset
+seeds: [0, 1, 2, 3, 4]
+methods: [baseline, init, mix]       # init emits two rows: text_init_sgd and random_init_sgd
+hyperparameters:
+  linear_probe:
+    c_values: [0.001, 0.01, 0.1, 1, 10, 100, 1000]
+    tolerance: 0.000001
+    max_iterations: 5000
+  initialization:
+    learning_rates: [0.01, 0.1, 1.0]
+    lambdas: [0.0, 0.001, 0.01, 0.1]
+    steps: 200
+    early_stopping: null             # R16 has no early stopping: fixed 200-update budget
+  logit_mix:
+    alpha_values: [0, 0.25, 0.5, 0.75, 1]
+    beta_values: [1, 10, 100]
