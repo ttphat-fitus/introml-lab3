@@ -1,0 +1,7 @@
+dataset,source_result,reference,other,metric,n,reference_value,other_value,delta,delta_low,delta_high,only_reference_correct,only_other_correct,prediction_agreement,mcnemar_p,reference_low,reference_high,other_low,other_high,paired_data_status,mcnemar_p_holm,significant_holm
+cifar10,r05_openai_reproduction_test_20261127T184014Z.json,openai_official,openai_weights_hf_preprocessing,top1_accuracy,10000,0.8983,0.8982,-9.999999999998899e-05,-0.0003,0.0,1,0,0.9998,1.0,0.8923,0.904,0.8922,0.9039,available,1.0,False
+cifar10,r05_openai_reproduction_test_20261127T184014Z.json,openai_official,st_weights_openai_preprocessing,top1_accuracy,10000,0.8983,0.8983,0.0,0.0,0.0,0,0,1.0,1.0,0.8923,0.904,0.8923,0.904,available,1.0,False
+cifar10,r05_openai_reproduction_test_20261127T184014Z.json,openai_official,project_pipeline,top1_accuracy,10000,0.8983,0.8982,-9.999999999998899e-05,-0.0003,0.0,1,0,0.9998,1.0,0.8923,0.904,0.8922,0.9039,available,1.0,False
+cifar10,final_test_20261120T174904Z.json,paper_release_cifar10,thumbnail,top1_accuracy,,,,,,,,,,,,,,,unavailable: historical aggregate-only result,,
+oxford_iiit_pet,final_test_20261120T171843Z.json,paper_release_oxford_iiit_pet,task_aware_ensemble,mean_per_class_accuracy,,,,,,,,,,,,,,,unavailable: historical aggregate-only result,,
+cub200,final_test_20261127T041938Z.json,paper_release_cub200,field_guide,top1_accuracy,,,,,,,,,,,,,,,unavailable: historical aggregate-only result,,

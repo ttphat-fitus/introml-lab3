@@ -35,7 +35,7 @@ uv run --locked python -m unittest discover -s tests -v
 uv run --locked python examples/fewshot_handoff.py --synthetic
 ```
 
-The example checks the complete handoff with explicitly synthetic inputs. Its scores are not CLIP benchmark results. R13 image caching is integrated: `python -m clip_lab.fewshot.cache` prepares a verified train/validation bundle for real runs; see the [handoff commands](docs/fewshot-handoff.md#reproduce-correctness-evidence). R18 adds `clip-eval fewshot` (see below). R19 statistics remains a teammate workstream. New zero-shot runs also save prediction JSONL sidecars; historical aggregate-only artifacts remain readable but cannot support paired statistics.
+The example checks the complete handoff with explicitly synthetic inputs. Its scores are not CLIP benchmark results. R13 image caching is integrated: `python -m clip_lab.fewshot.cache` prepares a verified train/validation bundle for real runs; see the [handoff commands](docs/fewshot-handoff.md#reproduce-correctness-evidence). R18 adds `clip-eval fewshot` (see below). R19 adds `clip-eval stats` (see below). New zero-shot runs also save prediction JSONL sidecars; historical aggregate-only artifacts remain readable but cannot support paired statistics.
 
 The first inference command downloads the pinned model revision to the Hugging Face cache. The first dataset command downloads the selected dataset into `data/cache/torchvision`. See [data/README.md](data/README.md) for source, split, attribution, and usage notes. Override the dataset root with `LAB3_DATA_DIR` if needed.
 
@@ -78,6 +78,16 @@ uv run clip-eval fewshot --cache-root data/cache/features-v2 --force # recompute
 ```
 
 `--datasets/--k/--seeds/--methods` only restrict the test cells. Selection always uses the full protocol. A cell that already has results is skipped unless `--force` is given. Results go to `outputs/metrics/fewshot/fewshot-test.csv`, with one JSON + predictions JSONL per row under `<dataset>/test/`, and run info goes in `runs/`.
+
+Statistics (R19). `clip-eval stats` reads saved result JSONs and their `.predictions.jsonl` sidecars; it loads no model or data. It reports percentile-bootstrap 95% CIs over test examples, paired bootstrap CIs of the metric difference, exact McNemar tests with Holm correction, and Student-t CIs over the five few-shot seeds. The metric is each dataset's primary metric from the protocol. Aggregate-only historical results are listed as unavailable.
+
+```bash
+uv run clip-eval stats fewshot                       # -> outputs/metrics/fewshot/fewshot-stats-{rows,per-seed,summary}.csv
+uv run clip-eval stats prompts --results outputs/metrics/*/final_test_*.json \
+    outputs/metrics/cifar10/r05_openai_reproduction_test_*.json   # -> outputs/metrics/prompt-stats.csv
+```
+
+Few-shot comparisons (delta = other − reference): text-init vs linear probe, logit mix vs linear probe, text-init vs random-init (initialization only), and each method vs zero-shot.
 
 - `k=0` is one zero-shot cell per dataset, regardless of seed or method. The full grid is 3 × (1 + 5 k × 5 seeds × 3 methods) = **228 cells**.
 - **Each `init` cell writes 2 rows**, `arm=text_init_sgd` and `arm=random_init_sgd` (the random-init control, same frozen SGD settings). So the CSV has **303 rows**. Filter on `method` + `arm`, not on `method` alone.
