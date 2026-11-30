@@ -5,7 +5,7 @@ output_dir: outputs/metrics/fewshot
 datasets:
   cifar10: configs/eval/cifar10.yaml
   oxford_iiit_pet: configs/eval/oxford_iiit_pet.yaml
-  cub200: configs/eval/cub200.yaml   # real run fails until the R12 starting prompt (PR #18) is in the protocol
+  cub200: configs/eval/cub200.yaml
 k: [0, 1, 2, 4, 8, 16]               # 0 = zero-shot, one cell per dataset
 seeds: [0, 1, 2, 3, 4]
 methods: [baseline, init, mix]       # init emits two rows: text_init_sgd and random_init_sgd

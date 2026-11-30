@@ -44,7 +44,7 @@ class PredictionTests(unittest.TestCase):
 
     def test_existing_aggregate_reports_remain_readable(self):
         paths = list(Path('outputs/metrics').glob('*/final_test_*.json'))
-        self.assertEqual(len(paths), 2)
+        self.assertEqual(len(paths), 3)   # cifar10, oxford_iiit_pet, cub200 (R12)
         with tempfile.TemporaryDirectory() as root:
             csv_path, fig = create_report_artifacts(paths, root)
             self.assertTrue(fig.is_file())

@@ -96,7 +96,11 @@ class SelectionTests(unittest.TestCase):
     def test_cub_requires_explicit_r12_prompt(self):
         metadata = copy.deepcopy(self.bundle.metadata); metadata.update(dataset='cub200', data_kind='benchmark')
         bundle = replace(self.bundle, metadata=metadata)
-        with self.assertRaisesRegex(ConfigurationError, 'R12'): validate_protocol(self.protocol, bundle)
+        protocol = copy.deepcopy(self.protocol); protocol['starting_prompts']['cub200']['strategy_id'] = None
+        with self.assertRaisesRegex(ConfigurationError, 'R12'): validate_protocol(protocol, bundle)
+        # The versioned R12 prompt must also match the bundle's text classifier.
+        with self.assertRaisesRegex(ConfigurationError, 'starting prompt differs'):
+            validate_protocol(self.protocol, bundle)
 
     def test_full_fixture_handoff_preserves_all_methods_and_freeze(self):
         old_threads = torch.get_num_threads(); torch.set_num_threads(1)
