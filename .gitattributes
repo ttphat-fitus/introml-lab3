@@ -1,0 +1,2 @@
+# Prediction sidecars are verified by the SHA-256 of their exact bytes; never convert line endings.
+*.predictions.jsonl -text

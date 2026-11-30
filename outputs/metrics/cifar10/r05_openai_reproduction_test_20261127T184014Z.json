@@ -1,0 +1,1449 @@
+{
+  "schema_version": 1,
+  "task": "R05",
+  "run_id": "cifar10_test_r05_openai_reproduction_20261127T184014Z",
+  "created_at_utc": "2026-11-27T18:40:15.369118+00:00",
+  "purpose": "Reproduce zero-shot ViT-B/32 with openai/CLIP and attribute the gap to the paper; no setting is selected from these results.",
+  "data_kind": "benchmark",
+  "dataset": {
+    "id": "cifar10",
+    "version": "cifar-10-python.tar.gz; MD5 c58f30108f718f92721af3b95e74349a",
+    "source": "https://www.cs.toronto.edu/~kriz/cifar.html",
+    "split": "test",
+    "count": 10000,
+    "class_names": [
+      "airplane",
+      "automobile",
+      "bird",
+      "cat",
+      "deer",
+      "dog",
+      "frog",
+      "horse",
+      "ship",
+      "truck"
+    ],
+    "split_indices_sha256": "1899ec16689e0477ac35484f5cacefc22e284a929c103400ef4f1638739aba08"
+  },
+  "models": {
+    "openai": {
+      "package": "https://github.com/openai/CLIP@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6",
+      "model": "ViT-B/32",
+      "weights_url": "https://openaipublic.azureedge.net/clip/models/40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af/ViT-B-32.pt",
+      "weights_sha256": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af",
+      "weights_sha256_note": "clip.load verifies the downloaded file against this SHA-256",
+      "dtype": "torch.float32",
+      "preprocessing": "Compose(\n    Resize(size=224, interpolation=bicubic, max_size=None, antialias=True)\n    CenterCrop(size=(224, 224))\n    <function _convert_image_to_rgb at 0x000001D41096BEC0>\n    ToTensor()\n    Normalize(mean=(0.48145466, 0.4578275, 0.40821073), std=(0.26862954, 0.26130258, 0.27577711))\n)"
+    },
+    "sentence_transformers": {
+      "id": "sentence-transformers/clip-ViT-B-32",
+      "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f",
+      "image_processor": {
+        "crop_size": {
+          "height": 224,
+          "width": 224
+        },
+        "do_center_crop": true,
+        "do_normalize": true,
+        "do_resize": true,
+        "image_mean": [
+          0.48145466,
+          0.4578275,
+          0.40821073
+        ],
+        "image_std": [
+          0.26862954,
+          0.26130258,
+          0.27577711
+        ],
+        "resample": 3,
+        "size": {
+          "shortest_edge": 224
+        },
+        "do_convert_rgb": true,
+        "do_rescale": true,
+        "rescale_factor": 0.00392156862745098,
+        "image_processor_type": "CLIPImageProcessor"
+      }
+    }
+  },
+  "prompts": {
+    "paper_ensemble": {
+      "id": "paper_release_cifar10",
+      "source": "https://github.com/openai/CLIP@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/data/prompts.md",
+      "templates": [
+        "a photo of a {}.",
+        "a blurry photo of a {}.",
+        "a black and white photo of a {}.",
+        "a low contrast photo of a {}.",
+        "a high contrast photo of a {}.",
+        "a bad photo of a {}.",
+        "a good photo of a {}.",
+        "a photo of a small {}.",
+        "a photo of a big {}.",
+        "a photo of the {}.",
+        "a blurry photo of the {}.",
+        "a black and white photo of the {}.",
+        "a low contrast photo of the {}.",
+        "a high contrast photo of the {}.",
+        "a bad photo of the {}.",
+        "a good photo of the {}.",
+        "a photo of the small {}.",
+        "a photo of the big {}."
+      ]
+    },
+    "single_prompt": {
+      "id": "single_a_photo_of",
+      "source": "CLIP paper Section 3.1.4",
+      "templates": [
+        "a photo of a {}."
+      ]
+    }
+  },
+  "arms": {
+    "openai_official": {
+      "image_and_text_weights": "openai",
+      "image_preprocessing": "openai",
+      "prompt_set": "paper_release_cifar10",
+      "template_count": 18,
+      "metrics": {
+        "top1_accuracy": 0.8983,
+        "mean_per_class_accuracy": 0.8983000000000001,
+        "macro_f1": 0.898134250909964,
+        "per_class_recall": {
+          "airplane": 0.915,
+          "automobile": 0.943,
+          "bird": 0.891,
+          "cat": 0.853,
+          "deer": 0.824,
+          "dog": 0.874,
+          "frog": 0.816,
+          "horse": 0.975,
+          "ship": 0.954,
+          "truck": 0.938
+        },
+        "confusion_matrix": [
+          [
+            915,
+            6,
+            52,
+            0,
+            0,
+            1,
+            1,
+            0,
+            20,
+            5
+          ],
+          [
+            2,
+            943,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            52
+          ],
+          [
+            10,
+            1,
+            891,
+            16,
+            35,
+            6,
+            10,
+            30,
+            1,
+            0
+          ],
+          [
+            2,
+            5,
+            21,
+            853,
+            12,
+            80,
+            11,
+            13,
+            3,
+            0
+          ],
+          [
+            3,
+            0,
+            21,
+            9,
+            824,
+            10,
+            9,
+            121,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            19,
+            63,
+            15,
+            874,
+            5,
+            20,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            49,
+            62,
+            28,
+            23,
+            816,
+            9,
+            9,
+            0
+          ],
+          [
+            4,
+            1,
+            5,
+            4,
+            7,
+            4,
+            0,
+            975,
+            0,
+            0
+          ],
+          [
+            28,
+            10,
+            2,
+            0,
+            1,
+            1,
+            0,
+            0,
+            954,
+            4
+          ],
+          [
+            0,
+            49,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            12,
+            938
+          ]
+        ]
+      },
+      "prediction_artifact": {
+        "schema_version": 1,
+        "path": "r05_openai_reproduction_test_20261127T184014Z_openai_official.predictions.jsonl",
+        "count": 10000,
+        "class_names": [
+          "airplane",
+          "automobile",
+          "bird",
+          "cat",
+          "deer",
+          "dog",
+          "frog",
+          "horse",
+          "ship",
+          "truck"
+        ],
+        "content_sha256": "3e24acf2558d708d008c95b1742499eb989d739158e4b67c2387b8ba35bf56e5",
+        "population_sha256": "f0365d50c2847e5f3a4eec0f674d9ad7f639e5a24ea030f0c5c5add711871855",
+        "order_sha256": "4ef151b961226b3b07834e5e742ef70997ca43357f0c282f0847a51af44937cf"
+      }
+    },
+    "openai_official__single_prompt": {
+      "image_and_text_weights": "openai",
+      "image_preprocessing": "openai",
+      "prompt_set": "single_a_photo_of",
+      "template_count": 1,
+      "metrics": {
+        "top1_accuracy": 0.883,
+        "mean_per_class_accuracy": 0.883,
+        "macro_f1": 0.882376720431067,
+        "per_class_recall": {
+          "airplane": 0.889,
+          "automobile": 0.933,
+          "bird": 0.897,
+          "cat": 0.857,
+          "deer": 0.769,
+          "dog": 0.89,
+          "frog": 0.716,
+          "horse": 0.971,
+          "ship": 0.959,
+          "truck": 0.949
+        },
+        "confusion_matrix": [
+          [
+            889,
+            7,
+            61,
+            0,
+            0,
+            1,
+            0,
+            0,
+            31,
+            11
+          ],
+          [
+            2,
+            933,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            3,
+            61
+          ],
+          [
+            10,
+            1,
+            897,
+            19,
+            22,
+            16,
+            3,
+            31,
+            1,
+            0
+          ],
+          [
+            2,
+            4,
+            24,
+            857,
+            7,
+            83,
+            6,
+            10,
+            6,
+            1
+          ],
+          [
+            2,
+            1,
+            36,
+            17,
+            769,
+            31,
+            4,
+            137,
+            3,
+            0
+          ],
+          [
+            0,
+            1,
+            22,
+            63,
+            7,
+            890,
+            1,
+            13,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            105,
+            84,
+            14,
+            56,
+            716,
+            8,
+            13,
+            0
+          ],
+          [
+            2,
+            1,
+            5,
+            4,
+            4,
+            10,
+            0,
+            971,
+            3,
+            0
+          ],
+          [
+            24,
+            8,
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            959,
+            5
+          ],
+          [
+            0,
+            38,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            13,
+            949
+          ]
+        ]
+      }
+    },
+    "openai_weights_hf_preprocessing": {
+      "image_and_text_weights": "openai",
+      "image_preprocessing": "hf",
+      "prompt_set": "paper_release_cifar10",
+      "template_count": 18,
+      "metrics": {
+        "top1_accuracy": 0.8982,
+        "mean_per_class_accuracy": 0.8982000000000001,
+        "macro_f1": 0.898033637377978,
+        "per_class_recall": {
+          "airplane": 0.915,
+          "automobile": 0.943,
+          "bird": 0.891,
+          "cat": 0.852,
+          "deer": 0.824,
+          "dog": 0.874,
+          "frog": 0.816,
+          "horse": 0.975,
+          "ship": 0.954,
+          "truck": 0.938
+        },
+        "confusion_matrix": [
+          [
+            915,
+            6,
+            52,
+            0,
+            0,
+            1,
+            1,
+            0,
+            20,
+            5
+          ],
+          [
+            2,
+            943,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            52
+          ],
+          [
+            10,
+            1,
+            891,
+            16,
+            35,
+            6,
+            10,
+            30,
+            1,
+            0
+          ],
+          [
+            2,
+            5,
+            21,
+            852,
+            12,
+            81,
+            11,
+            13,
+            3,
+            0
+          ],
+          [
+            3,
+            0,
+            21,
+            9,
+            824,
+            10,
+            9,
+            121,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            19,
+            63,
+            15,
+            874,
+            5,
+            20,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            50,
+            61,
+            28,
+            23,
+            816,
+            9,
+            9,
+            0
+          ],
+          [
+            4,
+            1,
+            5,
+            4,
+            7,
+            4,
+            0,
+            975,
+            0,
+            0
+          ],
+          [
+            28,
+            10,
+            2,
+            0,
+            1,
+            1,
+            0,
+            0,
+            954,
+            4
+          ],
+          [
+            0,
+            49,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            12,
+            938
+          ]
+        ]
+      },
+      "prediction_artifact": {
+        "schema_version": 1,
+        "path": "r05_openai_reproduction_test_20261127T184014Z_openai_weights_hf_preprocessing.predictions.jsonl",
+        "count": 10000,
+        "class_names": [
+          "airplane",
+          "automobile",
+          "bird",
+          "cat",
+          "deer",
+          "dog",
+          "frog",
+          "horse",
+          "ship",
+          "truck"
+        ],
+        "content_sha256": "61af921678920ee9fcddea1fc46c01f3e5b2e79e1afe0a0b551ff571b6502451",
+        "population_sha256": "f0365d50c2847e5f3a4eec0f674d9ad7f639e5a24ea030f0c5c5add711871855",
+        "order_sha256": "4ef151b961226b3b07834e5e742ef70997ca43357f0c282f0847a51af44937cf"
+      }
+    },
+    "openai_weights_hf_preprocessing__single_prompt": {
+      "image_and_text_weights": "openai",
+      "image_preprocessing": "hf",
+      "prompt_set": "single_a_photo_of",
+      "template_count": 1,
+      "metrics": {
+        "top1_accuracy": 0.8833,
+        "mean_per_class_accuracy": 0.8832999999999999,
+        "macro_f1": 0.8826459923584457,
+        "per_class_recall": {
+          "airplane": 0.89,
+          "automobile": 0.933,
+          "bird": 0.898,
+          "cat": 0.857,
+          "deer": 0.769,
+          "dog": 0.891,
+          "frog": 0.715,
+          "horse": 0.971,
+          "ship": 0.959,
+          "truck": 0.95
+        },
+        "confusion_matrix": [
+          [
+            890,
+            7,
+            60,
+            0,
+            0,
+            1,
+            0,
+            0,
+            31,
+            11
+          ],
+          [
+            2,
+            933,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            3,
+            61
+          ],
+          [
+            10,
+            1,
+            898,
+            19,
+            22,
+            16,
+            3,
+            30,
+            1,
+            0
+          ],
+          [
+            2,
+            4,
+            24,
+            857,
+            7,
+            83,
+            6,
+            10,
+            6,
+            1
+          ],
+          [
+            2,
+            1,
+            36,
+            17,
+            769,
+            31,
+            4,
+            137,
+            3,
+            0
+          ],
+          [
+            0,
+            1,
+            22,
+            63,
+            7,
+            891,
+            1,
+            12,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            104,
+            85,
+            14,
+            57,
+            715,
+            8,
+            13,
+            0
+          ],
+          [
+            2,
+            1,
+            5,
+            4,
+            5,
+            9,
+            0,
+            971,
+            3,
+            0
+          ],
+          [
+            24,
+            8,
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            959,
+            5
+          ],
+          [
+            0,
+            37,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            13,
+            950
+          ]
+        ]
+      }
+    },
+    "st_weights_openai_preprocessing": {
+      "image_and_text_weights": "st",
+      "image_preprocessing": "openai",
+      "prompt_set": "paper_release_cifar10",
+      "template_count": 18,
+      "metrics": {
+        "top1_accuracy": 0.8983,
+        "mean_per_class_accuracy": 0.8983000000000001,
+        "macro_f1": 0.898134250909964,
+        "per_class_recall": {
+          "airplane": 0.915,
+          "automobile": 0.943,
+          "bird": 0.891,
+          "cat": 0.853,
+          "deer": 0.824,
+          "dog": 0.874,
+          "frog": 0.816,
+          "horse": 0.975,
+          "ship": 0.954,
+          "truck": 0.938
+        },
+        "confusion_matrix": [
+          [
+            915,
+            6,
+            52,
+            0,
+            0,
+            1,
+            1,
+            0,
+            20,
+            5
+          ],
+          [
+            2,
+            943,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            52
+          ],
+          [
+            10,
+            1,
+            891,
+            16,
+            35,
+            6,
+            10,
+            30,
+            1,
+            0
+          ],
+          [
+            2,
+            5,
+            21,
+            853,
+            12,
+            80,
+            11,
+            13,
+            3,
+            0
+          ],
+          [
+            3,
+            0,
+            21,
+            9,
+            824,
+            10,
+            9,
+            121,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            19,
+            63,
+            15,
+            874,
+            5,
+            20,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            49,
+            62,
+            28,
+            23,
+            816,
+            9,
+            9,
+            0
+          ],
+          [
+            4,
+            1,
+            5,
+            4,
+            7,
+            4,
+            0,
+            975,
+            0,
+            0
+          ],
+          [
+            28,
+            10,
+            2,
+            0,
+            1,
+            1,
+            0,
+            0,
+            954,
+            4
+          ],
+          [
+            0,
+            49,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            12,
+            938
+          ]
+        ]
+      },
+      "prediction_artifact": {
+        "schema_version": 1,
+        "path": "r05_openai_reproduction_test_20261127T184014Z_st_weights_openai_preprocessing.predictions.jsonl",
+        "count": 10000,
+        "class_names": [
+          "airplane",
+          "automobile",
+          "bird",
+          "cat",
+          "deer",
+          "dog",
+          "frog",
+          "horse",
+          "ship",
+          "truck"
+        ],
+        "content_sha256": "3e24acf2558d708d008c95b1742499eb989d739158e4b67c2387b8ba35bf56e5",
+        "population_sha256": "f0365d50c2847e5f3a4eec0f674d9ad7f639e5a24ea030f0c5c5add711871855",
+        "order_sha256": "4ef151b961226b3b07834e5e742ef70997ca43357f0c282f0847a51af44937cf"
+      }
+    },
+    "st_weights_openai_preprocessing__single_prompt": {
+      "image_and_text_weights": "st",
+      "image_preprocessing": "openai",
+      "prompt_set": "single_a_photo_of",
+      "template_count": 1,
+      "metrics": {
+        "top1_accuracy": 0.883,
+        "mean_per_class_accuracy": 0.883,
+        "macro_f1": 0.882376720431067,
+        "per_class_recall": {
+          "airplane": 0.889,
+          "automobile": 0.933,
+          "bird": 0.897,
+          "cat": 0.857,
+          "deer": 0.769,
+          "dog": 0.89,
+          "frog": 0.716,
+          "horse": 0.971,
+          "ship": 0.959,
+          "truck": 0.949
+        },
+        "confusion_matrix": [
+          [
+            889,
+            7,
+            61,
+            0,
+            0,
+            1,
+            0,
+            0,
+            31,
+            11
+          ],
+          [
+            2,
+            933,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            3,
+            61
+          ],
+          [
+            10,
+            1,
+            897,
+            19,
+            22,
+            16,
+            3,
+            31,
+            1,
+            0
+          ],
+          [
+            2,
+            4,
+            24,
+            857,
+            7,
+            83,
+            6,
+            10,
+            6,
+            1
+          ],
+          [
+            2,
+            1,
+            36,
+            17,
+            769,
+            31,
+            4,
+            137,
+            3,
+            0
+          ],
+          [
+            0,
+            1,
+            22,
+            63,
+            7,
+            890,
+            1,
+            13,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            105,
+            84,
+            14,
+            56,
+            716,
+            8,
+            13,
+            0
+          ],
+          [
+            2,
+            1,
+            5,
+            4,
+            4,
+            10,
+            0,
+            971,
+            3,
+            0
+          ],
+          [
+            24,
+            8,
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            959,
+            5
+          ],
+          [
+            0,
+            38,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            13,
+            949
+          ]
+        ]
+      }
+    },
+    "project_pipeline": {
+      "image_and_text_weights": "st",
+      "image_preprocessing": "hf",
+      "prompt_set": "paper_release_cifar10",
+      "template_count": 18,
+      "metrics": {
+        "top1_accuracy": 0.8982,
+        "mean_per_class_accuracy": 0.8982000000000001,
+        "macro_f1": 0.898033637377978,
+        "per_class_recall": {
+          "airplane": 0.915,
+          "automobile": 0.943,
+          "bird": 0.891,
+          "cat": 0.852,
+          "deer": 0.824,
+          "dog": 0.874,
+          "frog": 0.816,
+          "horse": 0.975,
+          "ship": 0.954,
+          "truck": 0.938
+        },
+        "confusion_matrix": [
+          [
+            915,
+            6,
+            52,
+            0,
+            0,
+            1,
+            1,
+            0,
+            20,
+            5
+          ],
+          [
+            2,
+            943,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            52
+          ],
+          [
+            10,
+            1,
+            891,
+            16,
+            35,
+            6,
+            10,
+            30,
+            1,
+            0
+          ],
+          [
+            2,
+            5,
+            21,
+            852,
+            12,
+            81,
+            11,
+            13,
+            3,
+            0
+          ],
+          [
+            3,
+            0,
+            21,
+            9,
+            824,
+            10,
+            9,
+            121,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            19,
+            63,
+            15,
+            874,
+            5,
+            20,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            50,
+            61,
+            28,
+            23,
+            816,
+            9,
+            9,
+            0
+          ],
+          [
+            4,
+            1,
+            5,
+            4,
+            7,
+            4,
+            0,
+            975,
+            0,
+            0
+          ],
+          [
+            28,
+            10,
+            2,
+            0,
+            1,
+            1,
+            0,
+            0,
+            954,
+            4
+          ],
+          [
+            0,
+            49,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            12,
+            938
+          ]
+        ]
+      },
+      "prediction_artifact": {
+        "schema_version": 1,
+        "path": "r05_openai_reproduction_test_20261127T184014Z_project_pipeline.predictions.jsonl",
+        "count": 10000,
+        "class_names": [
+          "airplane",
+          "automobile",
+          "bird",
+          "cat",
+          "deer",
+          "dog",
+          "frog",
+          "horse",
+          "ship",
+          "truck"
+        ],
+        "content_sha256": "61af921678920ee9fcddea1fc46c01f3e5b2e79e1afe0a0b551ff571b6502451",
+        "population_sha256": "f0365d50c2847e5f3a4eec0f674d9ad7f639e5a24ea030f0c5c5add711871855",
+        "order_sha256": "4ef151b961226b3b07834e5e742ef70997ca43357f0c282f0847a51af44937cf"
+      }
+    },
+    "project_pipeline__single_prompt": {
+      "image_and_text_weights": "st",
+      "image_preprocessing": "hf",
+      "prompt_set": "single_a_photo_of",
+      "template_count": 1,
+      "metrics": {
+        "top1_accuracy": 0.8833,
+        "mean_per_class_accuracy": 0.8832999999999999,
+        "macro_f1": 0.8826459923584457,
+        "per_class_recall": {
+          "airplane": 0.89,
+          "automobile": 0.933,
+          "bird": 0.898,
+          "cat": 0.857,
+          "deer": 0.769,
+          "dog": 0.891,
+          "frog": 0.715,
+          "horse": 0.971,
+          "ship": 0.959,
+          "truck": 0.95
+        },
+        "confusion_matrix": [
+          [
+            890,
+            7,
+            60,
+            0,
+            0,
+            1,
+            0,
+            0,
+            31,
+            11
+          ],
+          [
+            2,
+            933,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            3,
+            61
+          ],
+          [
+            10,
+            1,
+            898,
+            19,
+            22,
+            16,
+            3,
+            30,
+            1,
+            0
+          ],
+          [
+            2,
+            4,
+            24,
+            857,
+            7,
+            83,
+            6,
+            10,
+            6,
+            1
+          ],
+          [
+            2,
+            1,
+            36,
+            17,
+            769,
+            31,
+            4,
+            137,
+            3,
+            0
+          ],
+          [
+            0,
+            1,
+            22,
+            63,
+            7,
+            891,
+            1,
+            12,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            104,
+            85,
+            14,
+            57,
+            715,
+            8,
+            13,
+            0
+          ],
+          [
+            2,
+            1,
+            5,
+            4,
+            5,
+            9,
+            0,
+            971,
+            3,
+            0
+          ],
+          [
+            24,
+            8,
+            2,
+            0,
+            0,
+            2,
+            0,
+            0,
+            959,
+            5
+          ],
+          [
+            0,
+            37,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            13,
+            950
+          ]
+        ]
+      }
+    }
+  },
+  "diagnostics": {
+    "pixel_difference_openai_vs_hf_preprocessing": {
+      "max_abs": 0.03001570701599121,
+      "mean_abs": 1.0280120455348458e-05
+    },
+    "min_image_embedding_cosine_openai_vs_st_weights": {
+      "openai": 0.9999996423721313,
+      "hf": 0.9999996423721313
+    },
+    "min_class_text_embedding_cosine_openai_vs_st_weights": {
+      "paper_ensemble": 0.9999998211860657,
+      "single_prompt": 1.0
+    },
+    "project_pipeline_equals_clip_eval_encoder": {
+      "images_checked": 64,
+      "max_abs_embedding_difference": 1.1920928955078125e-07
+    },
+    "paired_vs_openai_official": {
+      "openai_official__single_prompt": {
+        "n": 10000,
+        "prediction_agreement": 0.9647,
+        "only_reference_correct": 215,
+        "only_other_correct": 62,
+        "accuracy_delta_other_minus_reference": -0.0153,
+        "exact_mcnemar_p_two_sided": 6.0910932655436114e-21
+      },
+      "openai_weights_hf_preprocessing": {
+        "n": 10000,
+        "prediction_agreement": 0.9998,
+        "only_reference_correct": 1,
+        "only_other_correct": 0,
+        "accuracy_delta_other_minus_reference": -0.0001,
+        "exact_mcnemar_p_two_sided": 1.0
+      },
+      "openai_weights_hf_preprocessing__single_prompt": {
+        "n": 10000,
+        "prediction_agreement": 0.9648,
+        "only_reference_correct": 214,
+        "only_other_correct": 64,
+        "accuracy_delta_other_minus_reference": -0.015,
+        "exact_mcnemar_p_two_sided": 4.581858247149552e-20
+      },
+      "st_weights_openai_preprocessing": {
+        "n": 10000,
+        "prediction_agreement": 1.0,
+        "only_reference_correct": 0,
+        "only_other_correct": 0,
+        "accuracy_delta_other_minus_reference": 0.0,
+        "exact_mcnemar_p_two_sided": 1.0
+      },
+      "st_weights_openai_preprocessing__single_prompt": {
+        "n": 10000,
+        "prediction_agreement": 0.9647,
+        "only_reference_correct": 215,
+        "only_other_correct": 62,
+        "accuracy_delta_other_minus_reference": -0.0153,
+        "exact_mcnemar_p_two_sided": 6.0910932655436114e-21
+      },
+      "project_pipeline": {
+        "n": 10000,
+        "prediction_agreement": 0.9998,
+        "only_reference_correct": 1,
+        "only_other_correct": 0,
+        "accuracy_delta_other_minus_reference": -0.0001,
+        "exact_mcnemar_p_two_sided": 1.0
+      },
+      "project_pipeline__single_prompt": {
+        "n": 10000,
+        "prediction_agreement": 0.9648,
+        "only_reference_correct": 214,
+        "only_other_correct": 64,
+        "accuracy_delta_other_minus_reference": -0.015,
+        "exact_mcnemar_p_two_sided": 4.581858247149552e-20
+      }
+    }
+  },
+  "references": {
+    "paper_zero_shot_top1": {
+      "value": 0.913,
+      "source": "Radford et al. 2021, arXiv 2103.00020v1 Table 11"
+    },
+    "historical_project_baseline_top1": {
+      "value": 0.8982,
+      "run_id": "cifar10_final_test_20261120T174904Z"
+    }
+  },
+  "runtime_seconds": 7000.08,
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "device": "cpu",
+    "torch_threads": 12,
+    "packages": {
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "sentence-transformers": "5.7.0",
+      "transformers": "5.22.2",
+      "pillow": "12.3.0",
+      "numpy": "2.4.6",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1",
+      "clip": "1.0"
+    }
+  }
+}
