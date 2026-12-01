@@ -43,8 +43,9 @@ class PredictionTests(unittest.TestCase):
                                    expected_metrics={'top1_accuracy':0.5})
 
     def test_existing_aggregate_reports_remain_readable(self):
-        paths = list(Path('outputs/metrics').glob('*/final_test_*.json'))
-        self.assertEqual(len(paths), 3)   # cifar10, oxford_iiit_pet, cub200 (R12)
+        paths = sorted(path for path in Path('outputs/metrics').glob('*/final_test_*.json')
+                       if 'prediction_artifact' not in json.loads(path.read_text())['baseline'])
+        self.assertEqual(len(paths), 3)   # historical cifar10, oxford_iiit_pet, cub200 (before R19 reruns)
         with tempfile.TemporaryDirectory() as root:
             csv_path, fig = create_report_artifacts(paths, root)
             self.assertTrue(fig.is_file())
