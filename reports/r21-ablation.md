@@ -20,10 +20,10 @@ All runs reuse the R18 runner (`clip-eval fewshot`) and the R20 protocol: `sente
 | Component removed | Full method | Ablation | Source of the ablation |
 |---|---|---|---|
 | Text initialization | `text_init_sgd` | `random_init_sgd` (same optimizer, budget and selected lr/λ) | R20 grid |
-| Mixing → few-shot only (α = 1) | `logit_mix` | `linear_probe` | R20 grid |
-| Mixing → zero-shot only (α = 0) | `logit_mix` | `zero_shot` (k = 0) | R20 grid |
+| Mixing reduced to few-shot only (α = 1) | `logit_mix` | `linear_probe` | R20 grid |
+| Mixing reduced to zero-shot only (α = 0) | `logit_mix` | `zero_shot` (k = 0) | R20 grid |
 | Selecting α on validation | `logit_mix` | `logit_mix` with α = 0.5 fixed, β still selected in {1, 10, 100} | new run, `configs/experiments/ablation-fixed-alpha.yaml` |
-| Starting prompt → single prompt `"a photo of a {}."` | `zero_shot`, `text_init_sgd`, `logit_mix` | same arms, hyperparameters re-selected on validation | new run, `configs/experiments/ablation-single-prompt.yaml` |
+| Starting prompt replaced by the single prompt `"a photo of a {}."` | `zero_shot`, `text_init_sgd`, `logit_mix` | same arms, hyperparameters re-selected on validation | new run, `configs/experiments/ablation-single-prompt.yaml` |
 
 The two new protocols (`configs/fewshot/ablation-*.yaml`) are copies of `protocol-v1.yaml` that differ in exactly one key (plus `protocol_id`); a unit test checks this. The single-prompt run also re-runs `linear_probe` as a control: the probe does not use the prompt, so its predictions must equal R20's.
 
