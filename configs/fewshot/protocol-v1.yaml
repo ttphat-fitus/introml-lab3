@@ -47,6 +47,8 @@ starting_prompts:
     selection_evidence: outputs/metrics/oxford_iiit_pet/selection_validation_20261107T173816Z.json
     validation_top1: 0.8641304347826086
   cub200:
-    required_from: R12
-    strategy_id: null
+    strategy_id: field_guide
+    candidate_config: configs/experiments/prompt-strategies.yaml
+    selection_evidence: outputs/metrics/cub200/selection_validation_20261127T041014Z.json
+    validation_top1: 0.5283333333333333
 canonical_grid_order: listed_order_outer_to_inner

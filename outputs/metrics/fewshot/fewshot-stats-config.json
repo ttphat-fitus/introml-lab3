@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-11-30T19:29:16.686742+00:00",
+  "n_resamples": 10000,
+  "confidence": 0.95,
+  "bootstrap_seed": 0,
+  "alpha": 0.05,
+  "interval": "percentile bootstrap over test examples (sample uncertainty, one fitted model)",
+  "paired_interval": "paired percentile bootstrap of metric(other) - metric(reference), shared resamples",
+  "test": "exact two-sided McNemar (binomial on discordant pairs of top-1 correctness)",
+  "multiple_comparisons": "Holm-Bonferroni within each output table (per dataset for few-shot)",
+  "seed_interval": "Student-t CI of the mean over few-shot seeds (training-sample variation)",
+  "datasets": [
+    "cifar10",
+    "oxford_iiit_pet",
+    "cub200"
+  ],
+  "primary_metrics": {
+    "cifar10": "top1_accuracy",
+    "oxford_iiit_pet": "mean_per_class_accuracy",
+    "cub200": "top1_accuracy"
+  },
+  "comparisons": [
+    [
+      "linear_probe",
+      "text_init_sgd"
+    ],
+    [
+      "linear_probe",
+      "logit_mix"
+    ],
+    [
+      "random_init_sgd",
+      "text_init_sgd"
+    ],
+    [
+      "zero_shot",
+      "linear_probe"
+    ],
+    [
+      "zero_shot",
+      "text_init_sgd"
+    ],
+    [
+      "zero_shot",
+      "random_init_sgd"
+    ],
+    [
+      "zero_shot",
+      "logit_mix"
+    ]
+  ]
+}
