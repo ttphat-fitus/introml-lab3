@@ -33,7 +33,7 @@ import numpy as np
 
 from .config import ConfigurationError, load_yaml, repository_root
 from .datasets import load_benchmark
-from .metrics import classification_metrics
+from .metrics import classification_metrics, mcnemar_test
 from .model import normalize_rows
 from .predictions import write_predictions
 from .prompts import PromptSet, load_baseline, render_prompts
@@ -68,21 +68,13 @@ def ensemble_class_weights(encode: Callable[[list[str]], np.ndarray], rendered: 
 
 
 def paired_comparison(targets: np.ndarray, reference: np.ndarray, other: np.ndarray) -> dict[str, Any]:
-    """Descriptive paired counts plus an exact two-sided McNemar test (binomial on discordant pairs)."""
-    from scipy.stats import binomtest
-
-    targets, reference, other = (np.asarray(value) for value in (targets, reference, other))
-    if not (targets.shape == reference.shape == other.shape) or targets.ndim != 1:
-        raise ConfigurationError("Paired comparison needs aligned 1-D label arrays")
-    reference_correct, other_correct = reference == targets, other == targets
-    only_reference = int(np.sum(reference_correct & ~other_correct))
-    only_other = int(np.sum(~reference_correct & other_correct))
-    discordant = only_reference + only_other
-    p_value = 1.0 if discordant == 0 else float(binomtest(only_reference, discordant, 0.5).pvalue)
-    return {"n": int(targets.size), "prediction_agreement": float(np.mean(reference == other)),
-            "only_reference_correct": only_reference, "only_other_correct": only_other,
-            "accuracy_delta_other_minus_reference": (only_other - only_reference) / targets.size,
-            "exact_mcnemar_p_two_sided": p_value}
+    """Descriptive paired counts plus an exact two-sided McNemar test (see metrics.mcnemar_test)."""
+    try:
+        result = mcnemar_test(targets, reference, other)
+    except ValueError as exc:
+        raise ConfigurationError(f"Paired comparison needs aligned 1-D label arrays: {exc}") from exc
+    result.pop("method")
+    return result
 
 
 class _RunningDifference:
