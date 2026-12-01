@@ -60,7 +60,16 @@ def _parser() -> argparse.ArgumentParser:
     stats_prompts = stats_kind.add_parser("prompts", help="Paired prompt comparisons (clip-eval final / R05 results)")
     stats_prompts.add_argument("--results", nargs="+", required=True, help="Result JSON files")
     stats_prompts.add_argument("--output", default="outputs/metrics/prompt-stats.csv")
-    for sub in (stats_fewshot, stats_prompts):
+    stats_ablation = stats_kind.add_parser(
+        "ablation", help="R21: remove one component of the few-shot improvement at a time",
+        description="Paired comparisons of the full method (R20 grid) against each ablation. Delta = ablated - full. "
+                    "Variants whose directory is missing are skipped and noted in the outputs.")
+    stats_ablation.add_argument("--full-dir", default="outputs/metrics/fewshot", help="R20 few-shot results")
+    stats_ablation.add_argument("--variant", action="append", default=[], metavar="NAME=DIR",
+                                help="Ablation rerun directory, e.g. single_prompt=outputs/metrics/ablation/single_prompt")
+    stats_ablation.add_argument("--datasets", nargs="+")
+    stats_ablation.add_argument("--output-dir", default="outputs/metrics/ablation")
+    for sub in (stats_fewshot, stats_prompts, stats_ablation):
         sub.add_argument("--n-resamples", type=int, default=10_000)
         sub.add_argument("--confidence", type=float, default=0.95)
         sub.add_argument("--seed", type=int, default=0, help="Bootstrap RNG seed")
@@ -89,10 +98,20 @@ def main(argv: list[str] | None = None) -> int:
                 print(path)
             return 0
         elif args.command == "stats":
-            from .statistics import fewshot_statistics, prompt_statistics
+            from .statistics import ablation_statistics, fewshot_statistics, prompt_statistics
             common = {"protocol_path": args.protocol, "n_resamples": args.n_resamples,
                       "confidence": args.confidence, "seed": args.seed, "alpha": args.alpha}
-            if args.stats_kind == "fewshot":
+            if args.stats_kind == "ablation":
+                variants = {}
+                for item in args.variant:
+                    name, sep, directory = item.partition("=")
+                    if not sep or not name or not directory or name in variants:
+                        raise ConfigurationError(f"--variant expects a unique NAME=DIR, got {item!r}")
+                    variants[name] = directory
+                for written in ablation_statistics(args.full_dir, variants, datasets=args.datasets,
+                                                   output_dir=args.output_dir, **common).values():
+                    print(written)
+            elif args.stats_kind == "fewshot":
                 for written in fewshot_statistics(args.results_dir, datasets=args.datasets,
                                                   output_dir=args.output_dir, **common).values():
                     print(written)

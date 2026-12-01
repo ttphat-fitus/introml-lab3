@@ -1,0 +1,26 @@
+# R21 ablation: frozen few-shot test grid with the single CLIP default prompt "a photo of a {}." as the
+# starting prompt. Same grid as fewshot.yaml; only the protocol (and output folder) differ. Hyperparameters
+# are re-SELECTED on validation with this text classifier. `baseline` is a control: the linear probe does
+# not use the prompt, so its results must match R20 exactly.
+protocol: configs/fewshot/ablation-single-prompt.yaml
+output_dir: outputs/metrics/ablation/single_prompt
+datasets:
+  cifar10: configs/eval/cifar10.yaml
+  oxford_iiit_pet: configs/eval/oxford_iiit_pet.yaml
+  cub200: configs/eval/cub200.yaml
+k: [0, 1, 2, 4, 8, 16]               # 0 = zero-shot with the single prompt, one cell per dataset
+seeds: [0, 1, 2, 3, 4]
+methods: [baseline, init, mix]
+hyperparameters:
+  linear_probe:
+    c_values: [0.001, 0.01, 0.1, 1, 10, 100, 1000]
+    tolerance: 0.000001
+    max_iterations: 5000
+  initialization:
+    learning_rates: [0.01, 0.1, 1.0]
+    lambdas: [0.0, 0.001, 0.01, 0.1]
+    steps: 200
+    early_stopping: null
+  logit_mix:
+    alpha_values: [0, 0.25, 0.5, 0.75, 1]
+    beta_values: [1, 10, 100]

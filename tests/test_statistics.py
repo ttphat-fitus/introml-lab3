@@ -11,7 +11,7 @@ from clip_lab.config import ConfigurationError
 from clip_lab.metrics import (bootstrap_ci, holm_bonferroni, mcnemar_test, metric_from_predictions,
                               paired_bootstrap_delta, seed_mean_ci)
 from clip_lab.predictions import write_predictions
-from clip_lab.statistics import fewshot_statistics, prompt_statistics
+from clip_lab.statistics import ablation_statistics, fewshot_statistics, prompt_statistics
 
 CLASSES = [f"c{i}" for i in range(10)]
 
@@ -152,6 +152,59 @@ class StatisticsPipelineTests(unittest.TestCase):
         self.assertLess(float(new["mcnemar_p"]), 0.05)
         self.assertTrue(old["paired_data_status"].startswith("unavailable"))
         self.assertEqual(old["mcnemar_p"], "")
+
+    def test_ablation_statistics_on_synthetic_grid(self):
+        truth = labels(300, 11); ids = [f"cifar10:test:{i:05d}" for i in range(truth.size)]
+        full_accuracy = {"linear_probe": 0.55, "text_init_sgd": 0.75, "random_init_sgd": 0.6, "logit_mix": 0.8}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            full = root / "full" / "cifar10" / "test"; full.mkdir(parents=True)
+            fixed = root / "fixed" / "cifar10" / "test"; fixed.mkdir(parents=True)
+            write_result(full, "zero_shot_k0", ids, truth, noisy(truth, 0.7, 0), arm="zero_shot", k=0, seed=None)
+            for k in (1, 2):
+                for seed in range(3):
+                    for index, (arm, acc) in enumerate(full_accuracy.items()):
+                        write_result(full, f"{arm}_k{k}_s{seed}", ids, truth,
+                                     noisy(truth, acc, 100 * k + 10 * seed + index), arm=arm, k=k, seed=seed)
+                    write_result(fixed, f"logit_mix_k{k}_s{seed}", ids, truth,
+                                 noisy(truth, 0.6, 1000 + 10 * k + seed), arm="logit_mix", k=k, seed=seed)
+            paths = ablation_statistics(root / "full", {"fixed_alpha": root / "fixed",
+                                                        "single_prompt": root / "absent"},
+                                        datasets=["cifar10"], n_resamples=300, output_dir=root / "out")
+            per_seed = read_csv(paths["per_seed"])
+            summary = read_csv(paths["summary"])
+            table = paths["table"].read_text(encoding="utf-8")
+            config = json.loads(paths["config"].read_text(encoding="utf-8"))
+        # 3 R20 ablations + fixed alpha, each 2 k x 3 seeds; single_prompt is skipped
+        self.assertEqual(len(per_seed), 4 * 2 * 3)
+        self.assertEqual({row["ablated_source"] for row in per_seed}, {"r20", "fixed_alpha"})
+        self.assertTrue(all(float(row["mcnemar_p_holm"]) >= float(row["mcnemar_p"]) for row in per_seed))
+        for component in ("text_initialization", "mixing_to_few_shot_only", "alpha_selection"):
+            row = next(r for r in summary if r["component"] == component and r["k"] == "2")
+            self.assertLess(float(row["mean_delta"]), -0.1)            # removing a helpful part hurts
+            self.assertEqual(row["seeds_full_better"], "3")
+            self.assertAlmostEqual(float(row["mean_delta"]),
+                                   float(row["mean_ablated"]) - float(row["mean_full"]))
+        self.assertIn("single_prompt", " ".join(config["notes"]))
+        self.assertIn("| text_initialization | text_init_sgd | random_init_sgd (r20) | 1 |", table)
+        self.assertIn("single_prompt", table)
+
+    def test_ablation_control_has_identical_predictions(self):
+        truth = labels(200, 12); ids = [f"cifar10:test:{i:05d}" for i in range(truth.size)]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("full", "single"):
+                test = root / name / "cifar10" / "test"; test.mkdir(parents=True)
+                write_result(test, "linear_probe_k1_s0", ids, truth, noisy(truth, 0.6, 5),
+                             arm="linear_probe", k=1, seed=0)
+            paths = ablation_statistics(root / "full", {"single_prompt": root / "single"}, datasets=["cifar10"],
+                                        n_resamples=100, output_dir=root / "out")
+            (row,) = read_csv(paths["per_seed"])
+        self.assertEqual(row["component"], "starting_prompt_control")
+        self.assertEqual((float(row["delta"]), float(row["prediction_agreement"]), float(row["mcnemar_p"])),
+                         (0.0, 1.0, 1.0))
+        with self.assertRaises(ConfigurationError):
+            ablation_statistics(root / "full", {"bogus": root})
 
     def test_missing_results_fail_clearly(self):
         with tempfile.TemporaryDirectory() as tmp:

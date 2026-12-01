@@ -92,7 +92,7 @@ Trạng thái: ⬜ chưa làm · 🔄 đang làm · 👀 đang review · ✅ xon
 | Mã | Task | Phụ trách | Review | Hạn | Trạng thái |
 |---|---|---|---|---|---|
 | R20 | Chạy toàn bộ thí nghiệm few-shot | Thông | Phát | 04/12 | ⬜ đường găng |
-| R21 | Ablation | Thông | Phát | 05/12 | ⬜ |
+| R21 | Ablation | Thông | Phát | 05/12 | 👀 code + config + notebook Kaggle, chờ chạy rồi viết `reports/r21-ablation.md` |
 | R22 | Biểu đồ và bảng tổng hợp | Đức | Hiếu | 05/12 | ⬜ |
 | R23 | Phân tích lỗi trên dataset mới | Đức | Phát | 06/12 | ⬜ |
 | R24 | Viết Results & Discussion | Hiếu + Phát | Khoa | 07/12 | ⬜ |

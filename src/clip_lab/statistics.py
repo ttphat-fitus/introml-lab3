@@ -183,7 +183,215 @@ def fewshot_statistics(results_dir: str | Path = "outputs/metrics/fewshot", *, d
     return paths
 
 
-# --- prompt studies (clip-eval final, R05) ---------------------------------------------------------------------
+# --- R21 ablation of the few-shot improvement --------------------------------------------------------------------
+
+# (component removed, full arm, ablated arm, source of the ablated arm). Source None = the R20 grid itself;
+# otherwise the name of a variant directory passed as `variants` (a rerun of the grid under one changed setting).
+# delta = ablated - full: negative means the removed component helped.
+ABLATIONS = (
+    ("text_initialization", "text_init_sgd", "random_init_sgd", None),
+    ("mixing_to_few_shot_only", "logit_mix", "linear_probe", None),
+    ("mixing_to_zero_shot_only", "logit_mix", "zero_shot", None),
+    ("alpha_selection", "logit_mix", "logit_mix", "fixed_alpha"),
+    ("starting_prompt", "zero_shot", "zero_shot", "single_prompt"),
+    ("starting_prompt", "text_init_sgd", "text_init_sgd", "single_prompt"),
+    ("starting_prompt", "logit_mix", "logit_mix", "single_prompt"),
+    ("starting_prompt_control", "linear_probe", "linear_probe", "single_prompt"),   # must be identical
+)
+
+
+def _resolve(path: str | Path) -> Path:
+    value = Path(path)
+    return value if value.is_absolute() else repository_root() / value
+
+
+def _sensitivity_rows(full_root: Path, dataset: str) -> list[dict[str, Any]]:
+    """alpha x beta validation grid of the full method (seed-mean primary metric), from R20 selection."""
+    path = full_root / dataset / "selection" / "selection.json"
+    if not path.is_file():
+        return []
+    selection = json.loads(path.read_text(encoding="utf-8"))
+    metric = selection["primary_metric"]
+    rows = []
+    for k, entry in sorted(selection["by_k"].items(), key=lambda item: int(item[0])):
+        chosen = entry["selected"]["logit_mix"]["settings"]
+        for candidate in entry["candidates"]["logit_mix"]:
+            values = [row["metrics"][metric] for row in candidate["rows"]]
+            if not values:
+                continue
+            settings = candidate["settings"]
+            rows.append({"dataset": dataset, "k": int(k), "alpha": settings["alpha"], "beta": settings["beta"],
+                         "metric": metric, "validation_mean": float(np.mean(values)),
+                         "validation_seed_std": float(np.std(values, ddof=1)) if len(values) > 1 else None,
+                         "selected": settings == chosen})
+    return rows
+
+
+def _pct(value: Any) -> str:
+    return "" if value in (None, "") else f"{100 * float(value):.2f}"
+
+
+def _ablation_markdown(summary: list[dict[str, Any]], sensitivity: list[dict[str, Any]],
+                       notes: list[str], confidence: float) -> str:
+    level = f"{100 * confidence:g}%"
+    lines = ["# R21 ablation of the few-shot improvement", "",
+             "Primary metric per dataset (CIFAR-10, CUB-200: top-1 accuracy; Oxford-IIIT Pet: mean per-class "
+             "accuracy), in %, mean ± std over the 5 few-shot seeds on the official test split. "
+             "Δ = ablated − full (negative ⇒ the removed component helps); "
+             f"{level} CI is a Student-t interval over seeds. "
+             "\"better\" = seeds where the full method beats the ablation; \"sig.\" = seeds whose exact "
+             "McNemar test is significant after Holm correction within the dataset.", ""]
+    for note in notes:
+        lines.append(f"> {note}")
+    if notes:
+        lines.append("")
+    for dataset in dict.fromkeys(row["dataset"] for row in summary):
+        lines += [f"## {dataset}", "",
+                  "| Removed component | Full arm | Ablated arm | k | Full | Ablated | Δ | "
+                  f"{level} CI of Δ | better | sig. |",
+                  "|---|---|---|---|---|---|---|---|---|---|"]
+        for row in (r for r in summary if r["dataset"] == dataset):
+            full = f"{_pct(row['mean_full'])} ± {_pct(row['full_seed_std']) or '0.00'}"
+            ablated = f"{_pct(row['mean_ablated'])} ± {_pct(row['ablated_seed_std']) or '0.00'}"
+            ci = "" if row["delta_seed_ci_low"] is None else \
+                f"[{_pct(row['delta_seed_ci_low'])}, {_pct(row['delta_seed_ci_high'])}]"
+            lines.append(f"| {row['component']} | {row['full_arm']} | {row['ablated_arm']} ({row['ablated_source']}) "
+                         f"| {row['k']} | {full} | {ablated} | {100 * row['mean_delta']:+.2f} | {ci} "
+                         f"| {row['seeds_full_better']}/{row['n_seeds']} "
+                         f"| {row['seeds_significant_holm']}/{row['n_seeds']} |")
+        lines.append("")
+    if sensitivity:
+        lines += ["## Validation sensitivity of logit mixing (α × β)", "",
+                  "Seed-mean primary metric (%) on the validation partition from the R20 selection run; "
+                  "**bold** = the setting selected for that k. These numbers are selection evidence, not test results.",
+                  ""]
+        for dataset in dict.fromkeys(row["dataset"] for row in sensitivity):
+            items = [row for row in sensitivity if row["dataset"] == dataset]
+            betas = list(dict.fromkeys(row["beta"] for row in items))
+            lines += [f"### {dataset}", "", "| k | α | " + " | ".join(f"β={b:g}" for b in betas) + " |",
+                      "|---|---|" + "---|" * len(betas)]
+            for k in dict.fromkeys(row["k"] for row in items):
+                for alpha in dict.fromkeys(row["alpha"] for row in items if row["k"] == k):
+                    cells = []
+                    for beta in betas:
+                        match = next((r for r in items if r["k"] == k and r["alpha"] == alpha and r["beta"] == beta), None)
+                        text = "" if match is None else _pct(match["validation_mean"])
+                        cells.append(f"**{text}**" if match and match["selected"] else text)
+                    lines.append(f"| {k} | {alpha:g} | " + " | ".join(cells) + " |")
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def ablation_statistics(full_dir: str | Path = "outputs/metrics/fewshot",
+                        variants: dict[str, str | Path] | None = None, *, datasets: Sequence[str] | None = None,
+                        protocol_path: str | Path = DEFAULT_PROTOCOL, n_resamples: int = 10_000,
+                        confidence: float = 0.95, seed: int = 0, alpha: float = 0.05,
+                        output_dir: str | Path = "outputs/metrics/ablation") -> dict[str, Path]:
+    """R21: remove one component of the few-shot improvement at a time and compare to the full method.
+
+    Every comparison is paired per (dataset, k, seed) on the same test examples; for zero-shot (k=0, no seed)
+    the full and ablated rows are single runs. Variants whose directory is missing are skipped and noted.
+    """
+    full_root = _resolve(full_dir)
+    out = _resolve(output_dir)
+    settings = _settings(n_resamples, confidence, seed, alpha)
+    metrics = _primary_metrics(protocol_path)
+    variant_roots = {name: _resolve(path) for name, path in (variants or {}).items()}
+    unknown = set(variant_roots) - {source for *_, source in ABLATIONS if source}
+    if unknown:
+        raise ConfigurationError(f"Unknown ablation variants {sorted(unknown)}; expected names used in ABLATIONS")
+    names = list(datasets) if datasets else [name for name in metrics if (full_root / name / "test").is_dir()]
+    if not names:
+        raise ConfigurationError(f"No few-shot test results under {full_root}")
+    notes: list[str] = []
+    missing = sorted({source for *_, source in ABLATIONS if source and source not in variant_roots})
+    for source in missing:
+        notes.append(f"Variant `{source}` was not given; its ablations are skipped.")
+    for source, root in variant_roots.items():
+        if not root.is_dir():
+            notes.append(f"Variant `{source}` has no results at {root}; its ablations are skipped.")
+    seed_rows: list[dict[str, Any]] = []
+    summary: list[dict[str, Any]] = []
+    sensitivity: list[dict[str, Any]] = []
+    for dataset in names:
+        if dataset not in metrics:
+            raise ConfigurationError(f"{dataset} has no primary metric in the protocol")
+        full_test = full_root / dataset / "test"
+        if not full_test.is_dir():
+            raise ConfigurationError(f"Missing {full_test}")
+        metric = metrics[dataset]
+        full = _fewshot_records(full_test)
+        sources: dict[str | None, tuple[Path, dict]] = {None: (full_test, full)}
+        for source, root in variant_roots.items():
+            test_dir = root / dataset / "test"
+            if test_dir.is_dir():
+                sources[source] = (test_dir, _fewshot_records(test_dir))
+            elif root.is_dir():
+                notes.append(f"Variant `{source}` has no {dataset} results; skipped for {dataset}.")
+        dataset_rows = []
+        for component, full_arm, ablated_arm, source in ABLATIONS:
+            if source not in sources:
+                continue
+            ablated_dir, ablated = sources[source]
+            for (arm, k, run_seed), left in sorted(full.items(), key=lambda item: (item[0][1], str(item[0][2]))):
+                if arm != full_arm:
+                    continue
+                right = ablated.get((ablated_arm, 0, None) if ablated_arm == "zero_shot" else (ablated_arm, k, run_seed))
+                if right is None:
+                    continue
+                stats = _compare(pair_predictions(left, right, full_test, ablated_dir), metric,
+                                 n_resamples, confidence, seed)
+                renamed = {"full_value": stats.pop("reference_value"), "ablated_value": stats.pop("other_value"),
+                           "only_full_correct": stats.pop("only_reference_correct"),
+                           "only_ablated_correct": stats.pop("only_other_correct")}
+                dataset_rows.append({"dataset": dataset, "component": component, "full_arm": full_arm,
+                                     "ablated_arm": ablated_arm, "ablated_source": source or "r20",
+                                     "k": k, "seed": "" if run_seed is None else run_seed, **renamed, **stats})
+        # The prompt-independent linear-probe control is a sanity check, not a hypothesis: own Holm family.
+        _add_holm([row for row in dataset_rows if row["component"] != "starting_prompt_control"], alpha)
+        _add_holm([row for row in dataset_rows if row["component"] == "starting_prompt_control"], alpha)
+        seed_rows.extend(dataset_rows)
+        groups: dict[tuple, list[dict[str, Any]]] = {}
+        for row in dataset_rows:
+            groups.setdefault((row["component"], row["full_arm"], row["ablated_arm"], row["ablated_source"],
+                               row["k"]), []).append(row)
+        for (component, full_arm, ablated_arm, source, k), items in groups.items():
+            deltas = seed_mean_ci([row["delta"] for row in items], confidence=confidence)
+            full_values = seed_mean_ci([row["full_value"] for row in items], confidence=confidence)
+            ablated_values = seed_mean_ci([row["ablated_value"] for row in items], confidence=confidence)
+            summary.append({"dataset": dataset, "component": component, "full_arm": full_arm,
+                            "ablated_arm": ablated_arm, "ablated_source": source, "k": k, "metric": metric,
+                            "n_seeds": len(items),
+                            "mean_full": full_values["mean"], "full_seed_std": full_values["std"],
+                            "mean_ablated": ablated_values["mean"], "ablated_seed_std": ablated_values["std"],
+                            "mean_delta": deltas["mean"], "delta_seed_std": deltas["std"],
+                            "delta_seed_ci_low": deltas["low"], "delta_seed_ci_high": deltas["high"],
+                            "seeds_full_better": sum(row["delta"] < 0 for row in items),
+                            "seeds_significant_holm": sum(row["significant_holm"] for row in items),
+                            "seeds_significant_full_better": sum(row["significant_holm"] and row["delta"] < 0
+                                                                 for row in items),
+                            "min_prediction_agreement": min(row["prediction_agreement"] for row in items)})
+        sensitivity.extend(_sensitivity_rows(full_root, dataset))
+    if not summary:
+        raise ConfigurationError("No ablation pairs found: check the full and variant result directories")
+    order = {(component, full_arm, ablated_arm): index for index, (component, full_arm, ablated_arm, _)
+             in enumerate(ABLATIONS)}
+    summary.sort(key=lambda r: (names.index(r["dataset"]), order[(r["component"], r["full_arm"], r["ablated_arm"])],
+                                r["k"]))
+    paths = {"per_seed": _write_csv(out / "ablation-per-seed.csv", seed_rows),
+             "summary": _write_csv(out / "ablation-summary.csv", summary),
+             "table": out / "ablation-table.md", "config": out / "ablation-config.json"}
+    paths["table"].write_text(_ablation_markdown(summary, sensitivity, list(dict.fromkeys(notes)), confidence),
+                              encoding="utf-8")
+    _write_config(paths["config"], settings,
+                  {"full_dir": str(full_dir), "variants": {name: str(path) for name, path in (variants or {}).items()},
+                   "datasets": names, "primary_metrics": metrics, "ablations": ABLATIONS,
+                   "delta": "ablated - full (negative means the removed component helps)",
+                   "notes": list(dict.fromkeys(notes))})
+    return paths
+
+
+# --- prompt studies (clip-eval final, R05)---------------------------------------------------------------------
 
 def _prompt_pairs(result: dict[str, Any]) -> list[tuple[str, dict[str, Any], str, dict[str, Any]]]:
     if "arms" in result:   # R05 reproduction: every arm with predictions vs the official OpenAI arm
