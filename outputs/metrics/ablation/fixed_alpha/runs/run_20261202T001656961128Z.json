@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "run_id": "20261202T001656961128Z",
+  "argv": [
+    "fewshot",
+    "--config",
+    "configs/experiments/ablation-fixed-alpha.yaml",
+    "--datasets",
+    "oxford_iiit_pet",
+    "--cache-root",
+    "/kaggle/working/features",
+    "--output-dir",
+    "/kaggle/working/r21-ablation/fixed_alpha"
+  ],
+  "config": "/kaggle/working/introml-lab3/configs/experiments/ablation-fixed-alpha.yaml",
+  "git": {
+    "commit": "ed4d2e633702ce033662b2cf0a5c206afba323e3",
+    "dirty": false
+  },
+  "model": {
+    "id": "sentence-transformers/clip-ViT-B-32",
+    "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f"
+  },
+  "protocol_path": "configs/fewshot/ablation-fixed-alpha.yaml",
+  "protocol_sha256": "2fd9af41fcbfb3ee545640aa46975e4105ab822f652da7d9f591704d7c4c10d1",
+  "freeze_sha256": {
+    "oxford_iiit_pet": "62c854db7e1c3eb3a0c0642764a625cfcce6bf8922adc274f32f3cfb1f9f9cc3"
+  },
+  "force": false,
+  "split": "test",
+  "effective_grid": {
+    "datasets": [
+      "oxford_iiit_pet"
+    ],
+    "k": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "methods": [
+      "mix"
+    ],
+    "cell_count": 25,
+    "row_count": 25,
+    "cells": [
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 1,
+        "seed": 0
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 1,
+        "seed": 1
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 1,
+        "seed": 2
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 1,
+        "seed": 3
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 1,
+        "seed": 4
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 2,
+        "seed": 0
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 2,
+        "seed": 1
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 2,
+        "seed": 2
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 2,
+        "seed": 3
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 2,
+        "seed": 4
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 4,
+        "seed": 0
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 4,
+        "seed": 1
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 4,
+        "seed": 2
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 4,
+        "seed": 3
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 4,
+        "seed": 4
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 8,
+        "seed": 0
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 8,
+        "seed": 1
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 8,
+        "seed": 2
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 8,
+        "seed": 3
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 8,
+        "seed": 4
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 16,
+        "seed": 0
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 16,
+        "seed": 1
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 16,
+        "seed": 2
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 16,
+        "seed": 3
+      },
+      {
+        "dataset": "oxford_iiit_pet",
+        "method": "mix",
+        "k": 16,
+        "seed": 4
+      }
+    ]
+  },
+  "ran_cells": [
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 1,
+      "seed": 0
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 1,
+      "seed": 1
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 1,
+      "seed": 2
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 1,
+      "seed": 3
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 1,
+      "seed": 4
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 2,
+      "seed": 0
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 2,
+      "seed": 1
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 2,
+      "seed": 2
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 2,
+      "seed": 3
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 2,
+      "seed": 4
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 4,
+      "seed": 0
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 4,
+      "seed": 1
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 4,
+      "seed": 2
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 4,
+      "seed": 3
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 4,
+      "seed": 4
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 8,
+      "seed": 0
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 8,
+      "seed": 1
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 8,
+      "seed": 2
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 8,
+      "seed": 3
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 8,
+      "seed": 4
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 16,
+      "seed": 0
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 16,
+      "seed": 1
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 16,
+      "seed": 2
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 16,
+      "seed": 3
+    },
+    {
+      "dataset": "oxford_iiit_pet",
+      "method": "mix",
+      "k": 16,
+      "seed": 4
+    }
+  ],
+  "skipped_cells": [],
+  "results_csv": "/kaggle/working/r21-ablation/fixed_alpha/fewshot-test.csv",
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3",
+      "scikit-learn": "1.6.1",
+      "sentence-transformers": "5.7.0",
+      "torchvision": "0.26.0+cu130"
+    },
+    "head_device": "cpu"
+  },
+  "started_at_utc": "2026-12-02T00:16:56.961128+00:00",
+  "finished_at_utc": "2026-12-02T00:31:33.342208+00:00",
+  "runtime_seconds": 876.388
+}
