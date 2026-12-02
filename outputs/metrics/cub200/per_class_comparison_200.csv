@@ -1,201 +1,201 @@
 rank,class_index,species,test_count,baseline_acc_pct,mix_acc_pct,delta_pp
-1,45,Northern Fulmar,30,50.0,80.0,30.0
-2,143,Caspian Tern,30,50.0,76.67,26.67
-3,29,American Crow,30,40.0,66.67,26.67
-4,91,Mockingbird,30,26.67,50.0,23.33
-5,8,Rhinoceros Auklet,18,55.56,77.78,22.22
-6,37,Acadian Flycatcher,29,41.38,62.07,20.69
-7,150,Sage Thrasher,30,70.0,90.0,20.0
-8,104,American Pipit,30,53.33,73.33,20.0
-9,58,Pigeon Guillemot,28,60.71,78.57,17.86
-10,78,Gray Kingbird,29,75.86,93.1,17.24
-11,96,Hooded Oriole,30,66.67,83.33,16.67
-12,131,Vesper Sparrow,30,36.67,53.33,16.67
-13,123,Henslow Sparrow,30,60.0,76.67,16.67
-14,59,California Gull,30,33.33,50.0,16.67
-15,116,Chipping Sparrow,30,26.67,43.33,16.67
-16,1,Black footed Albatross,30,56.67,73.33,16.67
-17,162,Canada Warbler,30,46.67,63.33,16.67
-18,175,Pine Warbler,30,43.33,60.0,16.67
-19,174,Palm Warbler,30,43.33,60.0,16.67
-20,19,Gray Catbird,29,79.31,93.1,13.79
-21,197,Marsh Wren,30,66.67,80.0,13.33
-22,56,Pine Grosbeak,30,73.33,86.67,13.33
-23,163,Cape May Warbler,30,70.0,83.33,13.33
-24,182,Yellow Warbler,30,76.67,90.0,13.33
-25,69,Rufous Hummingbird,30,60.0,73.33,13.33
-26,63,Ivory Gull,30,80.0,93.33,13.33
-27,149,Brown Thrasher,29,79.31,89.66,10.34
-28,55,Evening Grosbeak,30,73.33,83.33,10.0
-29,136,Barn Swallow,30,70.0,80.0,10.0
-30,187,American Three toed Woodpecker,20,80.0,90.0,10.0
-31,138,Tree Swallow,30,70.0,80.0,10.0
-32,133,White throated Sparrow,30,63.33,73.33,10.0
-33,106,Horned Puffin,30,90.0,100.0,10.0
-34,77,Tropical Kingbird,30,80.0,90.0,10.0
-35,92,Nighthawk,30,80.0,90.0,10.0
-36,27,Shiny Cowbird,30,43.33,53.33,10.0
-37,11,Rusty Blackbird,30,50.0,60.0,10.0
-38,67,Anna Hummingbird,30,63.33,73.33,10.0
-39,177,Prothonotary Warbler,30,80.0,90.0,10.0
-40,142,Black Tern,30,50.0,60.0,10.0
-41,79,Belted Kingfisher,30,80.0,90.0,10.0
-42,101,White Pelican,20,90.0,100.0,10.0
-43,46,Gadwall,30,83.33,93.33,10.0
-44,14,Indigo Bunting,30,83.33,93.33,10.0
-45,84,Red legged Kittiwake,23,65.22,73.91,8.7
-46,16,Painted Bunting,28,85.71,92.86,7.14
-47,166,Golden winged Warbler,29,72.41,79.31,6.9
-48,119,Field Sparrow,29,55.17,62.07,6.9
-49,115,Brewer Sparrow,29,48.28,55.17,6.9
-50,176,Prairie Warbler,30,70.0,76.67,6.67
-51,200,Common Yellowthroat,30,76.67,83.33,6.67
-52,185,Bohemian Waxwing,30,76.67,83.33,6.67
-53,199,Winter Wren,30,76.67,83.33,6.67
-54,88,Western Meadowlark,30,90.0,96.67,6.67
-55,95,Baltimore Oriole,30,73.33,80.0,6.67
-56,99,Ovenbird,30,76.67,83.33,6.67
-57,36,Northern Flicker,30,93.33,100.0,6.67
-58,53,Western Grebe,30,93.33,100.0,6.67
-59,21,Eastern Towhee,30,73.33,80.0,6.67
-60,2,Laysan Albatross,30,70.0,76.67,6.67
-61,102,Western Wood Pewee,30,36.67,43.33,6.67
-62,152,Blue headed Vireo,30,56.67,63.33,6.67
-63,49,Boat tailed Grackle,30,53.33,60.0,6.67
-64,71,Long tailed Jaeger,30,40.0,46.67,6.67
-65,155,Warbling Vireo,30,50.0,56.67,6.67
-66,41,Scissor tailed Flycatcher,30,83.33,90.0,6.67
-67,148,Green tailed Towhee,30,83.33,90.0,6.67
-68,127,Savannah Sparrow,30,60.0,66.67,6.67
-69,118,House Sparrow,30,60.0,66.67,6.67
-70,129,Song Sparrow,30,60.0,66.67,6.67
-71,151,Black capped Vireo,21,80.95,85.71,4.76
-72,7,Parakeet Auklet,23,78.26,82.61,4.35
-73,32,Mangrove Cuckoo,23,78.26,82.61,4.35
-74,12,Yellow headed Blackbird,26,96.15,100.0,3.85
-75,17,Cardinal,27,92.59,96.3,3.7
-76,75,Green Jay,27,85.19,88.89,3.7
-77,15,Lazuli Bunting,28,85.71,89.29,3.57
-78,160,Black throated Blue Warbler,29,93.1,96.55,3.45
-79,33,Yellow billed Cuckoo,29,65.52,68.97,3.45
-80,124,Le Conte Sparrow,29,55.17,58.62,3.45
-81,169,Magnolia Warbler,29,82.76,86.21,3.45
-82,81,Pied Kingfisher,30,93.33,96.67,3.33
-83,86,Pacific Loon,30,80.0,83.33,3.33
-84,139,Scarlet Tanager,30,80.0,83.33,3.33
-85,108,White necked Raven,30,73.33,76.67,3.33
-86,13,Bobolink,30,80.0,83.33,3.33
-87,42,Vermilion Flycatcher,30,80.0,83.33,3.33
-88,31,Black billed Cuckoo,30,66.67,70.0,3.33
-89,89,Hooded Merganser,30,80.0,83.33,3.33
-90,62,Herring Gull,30,23.33,26.67,3.33
-91,130,Tree Sparrow,30,36.67,40.0,3.33
-92,144,Common Tern,30,23.33,26.67,3.33
-93,121,Grasshopper Sparrow,30,40.0,43.33,3.33
-94,51,Horned Grebe,30,76.67,80.0,3.33
-95,68,Ruby throated Hummingbird,30,70.0,73.33,3.33
-96,76,Dark eyed Junco,30,86.67,90.0,3.33
-97,93,Clark Nutcracker,30,96.67,100.0,3.33
-98,44,Frigatebird,30,86.67,90.0,3.33
-99,35,Purple Finch,30,86.67,90.0,3.33
-100,48,European Goldfinch,30,96.67,100.0,3.33
-101,73,Blue Jay,30,90.0,93.33,3.33
-102,85,Horned Lark,30,86.67,90.0,3.33
-103,98,Scott Oriole,30,76.67,80.0,3.33
-104,100,Brown Pelican,30,96.67,100.0,3.33
-105,198,Rock Wren,30,86.67,90.0,3.33
-106,165,Chestnut sided Warbler,30,60.0,63.33,3.33
-107,186,Cedar Waxwing,30,90.0,93.33,3.33
-108,172,Nashville Warbler,30,63.33,66.67,3.33
-109,194,Cactus Wren,30,90.0,93.33,3.33
-110,192,Downy Woodpecker,30,76.67,80.0,3.33
-111,191,Red headed Woodpecker,30,80.0,80.0,0.0
-112,196,House Wren,30,56.67,56.67,0.0
-113,195,Carolina Wren,30,73.33,73.33,0.0
-114,50,Eared Grebe,30,50.0,50.0,0.0
-115,64,Ring billed Gull,30,33.33,33.33,0.0
-116,54,Blue Grosbeak,30,80.0,80.0,0.0
-117,4,Groove billed Ani,30,90.0,90.0,0.0
-118,25,Pelagic Cormorant,30,46.67,46.67,0.0
-119,3,Sooty Albatross,28,71.43,71.43,0.0
-120,10,Red winged Blackbird,30,83.33,83.33,0.0
-121,83,White breasted Kingfisher,30,93.33,93.33,0.0
-122,87,Mallard,30,90.0,90.0,0.0
-123,90,Red breasted Merganser,30,80.0,80.0,0.0
-124,188,Pileated Woodpecker,30,96.67,96.67,0.0
-125,178,Swainson Warbler,26,65.38,65.38,0.0
-126,179,Tennessee Warbler,29,31.03,31.03,0.0
-127,171,Myrtle Warbler,30,66.67,66.67,0.0
-128,164,Cerulean Warbler,30,90.0,90.0,0.0
-129,153,Philadelphia Vireo,29,44.83,44.83,0.0
-130,147,Least Tern,30,76.67,76.67,0.0
-131,134,Cape Glossy Starling,30,90.0,90.0,0.0
-132,132,White crowned Sparrow,30,83.33,83.33,0.0
-133,137,Cliff Swallow,30,63.33,63.33,0.0
+1,45,Northern Fulmar,30,46.67,76.67,30.0
+2,187,American Three toed Woodpecker,20,75.0,95.0,20.0
+3,37,Acadian Flycatcher,29,34.48,51.72,17.24
+4,142,Black Tern,30,60.0,76.67,16.67
+5,58,Pigeon Guillemot,28,67.86,82.14,14.29
+6,78,Gray Kingbird,29,75.86,89.66,13.79
+7,19,Gray Catbird,29,65.52,79.31,13.79
+8,115,Brewer Sparrow,29,44.83,58.62,13.79
+9,199,Winter Wren,30,70.0,83.33,13.33
+10,197,Marsh Wren,30,63.33,76.67,13.33
+11,131,Vesper Sparrow,30,26.67,40.0,13.33
+12,62,Herring Gull,30,23.33,36.67,13.33
+13,104,American Pipit,30,50.0,63.33,13.33
+14,143,Caspian Tern,30,53.33,66.67,13.33
+15,179,Tennessee Warbler,29,31.03,41.38,10.34
+16,166,Golden winged Warbler,29,68.97,79.31,10.34
+17,2,Laysan Albatross,30,66.67,76.67,10.0
+18,82,Ringed Kingfisher,30,66.67,76.67,10.0
+19,14,Indigo Bunting,30,73.33,83.33,10.0
+20,133,White throated Sparrow,30,60.0,70.0,10.0
+21,91,Mockingbird,30,36.67,46.67,10.0
+22,144,Common Tern,30,20.0,30.0,10.0
+23,150,Sage Thrasher,30,70.0,80.0,10.0
+24,175,Pine Warbler,30,46.67,56.67,10.0
+25,118,House Sparrow,30,50.0,60.0,10.0
+26,116,Chipping Sparrow,30,40.0,50.0,10.0
+27,77,Tropical Kingbird,30,76.67,86.67,10.0
+28,99,Ovenbird,30,70.0,80.0,10.0
+29,29,American Crow,30,30.0,40.0,10.0
+30,63,Ivory Gull,30,80.0,90.0,10.0
+31,76,Dark eyed Junco,30,80.0,90.0,10.0
+32,51,Horned Grebe,30,76.67,86.67,10.0
+33,46,Gadwall,30,80.0,90.0,10.0
+34,55,Evening Grosbeak,30,70.0,80.0,10.0
+35,59,California Gull,30,36.67,46.67,10.0
+36,21,Eastern Towhee,30,70.0,80.0,10.0
+37,174,Palm Warbler,30,53.33,63.33,10.0
+38,31,Black billed Cuckoo,30,53.33,63.33,10.0
+39,32,Mangrove Cuckoo,23,73.91,82.61,8.7
+40,20,Yellow breasted Chat,29,62.07,68.97,6.9
+41,53,Western Grebe,30,90.0,96.67,6.67
+42,47,American Goldfinch,30,90.0,96.67,6.67
+43,56,Pine Grosbeak,30,73.33,80.0,6.67
+44,48,European Goldfinch,30,93.33,100.0,6.67
+45,106,Horned Puffin,30,93.33,100.0,6.67
+46,171,Myrtle Warbler,30,73.33,80.0,6.67
+47,184,Louisiana Waterthrush,30,76.67,83.33,6.67
+48,136,Barn Swallow,30,73.33,80.0,6.67
+49,182,Yellow Warbler,30,76.67,83.33,6.67
+50,13,Bobolink,30,76.67,83.33,6.67
+51,1,Black footed Albatross,30,63.33,70.0,6.67
+52,162,Canada Warbler,30,56.67,63.33,6.67
+53,123,Henslow Sparrow,30,56.67,63.33,6.67
+54,30,Fish Crow,30,30.0,36.67,6.67
+55,167,Hooded Warbler,30,56.67,63.33,6.67
+56,49,Boat tailed Grackle,30,53.33,60.0,6.67
+57,11,Rusty Blackbird,30,53.33,60.0,6.67
+58,69,Rufous Hummingbird,30,60.0,66.67,6.67
+59,42,Vermilion Flycatcher,30,83.33,90.0,6.67
+60,73,Blue Jay,30,86.67,93.33,6.67
+61,92,Nighthawk,30,83.33,90.0,6.67
+62,112,Great Grey Shrike,30,60.0,66.67,6.67
+63,101,White Pelican,20,95.0,100.0,5.0
+64,24,Red faced Cormorant,22,81.82,86.36,4.55
+65,84,Red legged Kittiwake,23,65.22,69.57,4.35
+66,178,Swainson Warbler,26,65.38,69.23,3.85
+67,75,Green Jay,27,88.89,92.59,3.7
+68,15,Lazuli Bunting,28,85.71,89.29,3.57
+69,16,Painted Bunting,28,89.29,92.86,3.57
+70,3,Sooty Albatross,28,71.43,75.0,3.57
+71,23,Brandt Cormorant,29,58.62,62.07,3.45
+72,160,Black throated Blue Warbler,29,93.1,96.55,3.45
+73,28,Brown Creeper,29,93.1,96.55,3.45
+74,34,Gray crowned Rosy Finch,29,75.86,79.31,3.45
+75,157,Yellow throated Vireo,29,37.93,41.38,3.45
+76,33,Yellow billed Cuckoo,29,62.07,65.52,3.45
+77,119,Field Sparrow,29,55.17,58.62,3.45
+78,168,Kentucky Warbler,29,44.83,48.28,3.45
+79,97,Orchard Oriole,29,68.97,72.41,3.45
+80,147,Least Tern,30,73.33,76.67,3.33
+81,10,Red winged Blackbird,30,80.0,83.33,3.33
+82,96,Hooded Oriole,30,66.67,70.0,3.33
+83,67,Anna Hummingbird,30,73.33,76.67,3.33
+84,81,Pied Kingfisher,30,93.33,96.67,3.33
+85,154,Red eyed Vireo,30,56.67,60.0,3.33
+86,129,Song Sparrow,30,56.67,60.0,3.33
+87,155,Warbling Vireo,30,50.0,53.33,3.33
+88,173,Orange crowned Warbler,30,56.67,60.0,3.33
+89,102,Western Wood Pewee,30,33.33,36.67,3.33
+90,107,Common Raven,30,46.67,50.0,3.33
+91,27,Shiny Cowbird,30,46.67,50.0,3.33
+92,196,House Wren,30,46.67,50.0,3.33
+93,111,Loggerhead Shrike,30,70.0,73.33,3.33
+94,100,Brown Pelican,30,96.67,100.0,3.33
+95,109,American Redstart,30,86.67,90.0,3.33
+96,54,Blue Grosbeak,30,76.67,80.0,3.33
+97,50,Eared Grebe,30,53.33,56.67,3.33
+98,86,Pacific Loon,30,83.33,86.67,3.33
+99,200,Common Yellowthroat,30,76.67,80.0,3.33
+100,93,Clark Nutcracker,30,96.67,100.0,3.33
+101,88,Western Meadowlark,30,83.33,86.67,3.33
+102,26,Bronzed Cowbird,30,60.0,63.33,3.33
+103,36,Northern Flicker,30,96.67,100.0,3.33
+104,177,Prothonotary Warbler,30,86.67,90.0,3.33
+105,185,Bohemian Waxwing,30,76.67,80.0,3.33
+106,186,Cedar Waxwing,30,86.67,90.0,3.33
+107,192,Downy Woodpecker,30,76.67,80.0,3.33
+108,163,Cape May Warbler,30,76.67,80.0,3.33
+109,164,Cerulean Warbler,30,86.67,90.0,3.33
+110,172,Nashville Warbler,30,60.0,63.33,3.33
+111,194,Cactus Wren,30,90.0,93.33,3.33
+112,138,Tree Swallow,30,70.0,73.33,3.33
+113,198,Rock Wren,30,83.33,86.67,3.33
+114,195,Carolina Wren,30,70.0,73.33,3.33
+115,139,Scarlet Tanager,30,83.33,86.67,3.33
+116,87,Mallard,30,86.67,90.0,3.33
+117,132,White crowned Sparrow,30,83.33,86.67,3.33
+118,134,Cape Glossy Starling,30,86.67,90.0,3.33
+119,41,Scissor tailed Flycatcher,30,83.33,83.33,0.0
+120,44,Frigatebird,30,90.0,90.0,0.0
+121,165,Chestnut sided Warbler,30,56.67,56.67,0.0
+122,161,Blue winged Warbler,30,66.67,66.67,0.0
+123,151,Black capped Vireo,21,80.95,80.95,0.0
+124,152,Blue headed Vireo,30,70.0,70.0,0.0
+125,191,Red headed Woodpecker,30,80.0,80.0,0.0
+126,188,Pileated Woodpecker,30,96.67,96.67,0.0
+127,183,Northern Waterthrush,30,86.67,86.67,0.0
+128,176,Prairie Warbler,30,83.33,83.33,0.0
+129,145,Elegant Tern,30,23.33,23.33,0.0
+130,158,Bay breasted Warbler,30,86.67,86.67,0.0
+131,153,Philadelphia Vireo,29,44.83,44.83,0.0
+132,130,Tree Sparrow,30,40.0,40.0,0.0
+133,149,Brown Thrasher,29,86.21,86.21,0.0
 134,140,Summer Tanager,30,93.33,93.33,0.0
-135,154,Red eyed Vireo,30,63.33,63.33,0.0
-136,167,Hooded Warbler,30,56.67,56.67,0.0
-137,40,Olive sided Flycatcher,30,56.67,56.67,0.0
+135,137,Cliff Swallow,30,66.67,66.67,0.0
+136,148,Green tailed Towhee,30,83.33,83.33,0.0
+137,4,Groove billed Ani,30,90.0,90.0,0.0
 138,6,Least Auklet,11,90.91,90.91,0.0
-139,18,Spotted Catbird,15,100.0,100.0,0.0
-140,57,Rose breasted Grosbeak,30,96.67,96.67,0.0
-141,109,American Redstart,30,90.0,90.0,0.0
-142,111,Loggerhead Shrike,30,76.67,76.67,0.0
-143,70,Green Violetear,30,100.0,100.0,0.0
-144,65,Slaty backed Gull,20,25.0,25.0,0.0
-145,28,Brown Creeper,29,96.55,96.55,0.0
-146,183,Northern Waterthrush,30,93.33,90.0,-3.33
-147,159,Black and white Warbler,30,100.0,96.67,-3.33
-148,184,Louisiana Waterthrush,30,86.67,83.33,-3.33
-149,52,Pied billed Grebe,30,90.0,86.67,-3.33
-150,94,White breasted Nuthatch,30,93.33,90.0,-3.33
-151,120,Fox Sparrow,30,80.0,76.67,-3.33
-152,82,Ringed Kingfisher,30,73.33,70.0,-3.33
-153,30,Fish Crow,30,30.0,26.67,-3.33
-154,107,Common Raven,30,50.0,46.67,-3.33
-155,47,American Goldfinch,30,96.67,93.33,-3.33
-156,128,Seaside Sparrow,30,70.0,66.67,-3.33
-157,189,Red bellied Woodpecker,30,96.67,93.33,-3.33
-158,157,Yellow throated Vireo,29,48.28,44.83,-3.45
-159,39,Least Flycatcher,29,41.38,37.93,-3.45
-160,34,Gray crowned Rosy Finch,29,75.86,72.41,-3.45
-161,9,Brewer Blackbird,29,41.38,37.93,-3.45
-162,24,Red faced Cormorant,22,86.36,81.82,-4.55
-163,122,Harris Sparrow,30,66.67,60.0,-6.67
-164,61,Heermann Gull,30,93.33,86.67,-6.67
-165,80,Green Kingfisher,30,60.0,53.33,-6.67
-166,66,Western Gull,30,63.33,56.67,-6.67
-167,145,Elegant Tern,30,30.0,23.33,-6.67
-168,170,Mourning Warbler,30,70.0,63.33,-6.67
-169,112,Great Grey Shrike,30,70.0,63.33,-6.67
-170,173,Orange crowned Warbler,30,53.33,46.67,-6.67
-171,168,Kentucky Warbler,29,58.62,51.72,-6.9
-172,60,Glaucous winged Gull,29,37.93,31.03,-6.9
-173,141,Artic Tern,29,79.31,72.41,-6.9
-174,97,Orchard Oriole,29,65.52,58.62,-6.9
-175,23,Brandt Cormorant,29,65.52,58.62,-6.9
-176,22,Chuck will Widow,26,65.38,57.69,-7.69
-177,180,Wilson Warbler,30,66.67,56.67,-10.0
-178,146,Forsters Tern,30,36.67,26.67,-10.0
-179,135,Bank Swallow,30,53.33,43.33,-10.0
-180,126,Nelson Sharp tailed Sparrow,30,46.67,36.67,-10.0
-181,158,Bay breasted Warbler,30,83.33,73.33,-10.0
-182,20,Yellow breasted Chat,29,55.17,44.83,-10.34
-183,43,Yellow bellied Flycatcher,29,37.93,27.59,-10.34
-184,181,Worm eating Warbler,29,82.76,72.41,-10.34
-185,38,Great Crested Flycatcher,30,53.33,40.0,-13.33
-186,114,Black throated Sparrow,30,83.33,70.0,-13.33
-187,5,Crested Auklet,14,92.86,78.57,-14.29
-188,26,Bronzed Cowbird,30,66.67,50.0,-16.67
-189,161,Blue winged Warbler,30,56.67,40.0,-16.67
-190,156,White eyed Vireo,30,63.33,46.67,-16.67
-191,110,Geococcyx,30,90.0,70.0,-20.0
-192,72,Pomarine Jaeger,30,56.67,36.67,-20.0
-193,74,Florida Jay,30,93.33,73.33,-20.0
-194,193,Bewick Wren,30,63.33,40.0,-23.33
-195,117,Clay colored Sparrow,29,44.83,20.69,-24.14
-196,113,Baird Sparrow,20,75.0,45.0,-30.0
-197,125,Lincoln Sparrow,29,55.17,24.14,-31.03
-198,103,Sayornis,30,56.67,20.0,-36.67
-199,190,Red cockaded Woodpecker,29,79.31,31.03,-48.28
-200,105,Whip poor Will,19,68.42,5.26,-63.16
+139,7,Parakeet Auklet,23,82.61,82.61,0.0
+140,8,Rhinoceros Auklet,18,66.67,66.67,0.0
+141,18,Spotted Catbird,15,100.0,100.0,0.0
+142,12,Yellow headed Blackbird,26,96.15,96.15,0.0
+143,17,Cardinal,27,96.3,96.3,0.0
+144,38,Great Crested Flycatcher,30,63.33,63.33,0.0
+145,35,Purple Finch,30,86.67,86.67,0.0
+146,89,Hooded Merganser,30,80.0,80.0,0.0
+147,95,Baltimore Oriole,30,80.0,80.0,0.0
+148,90,Red breasted Merganser,30,86.67,86.67,0.0
+149,64,Ring billed Gull,30,40.0,40.0,0.0
+150,43,Yellow bellied Flycatcher,29,31.03,31.03,0.0
+151,71,Long tailed Jaeger,30,40.0,40.0,0.0
+152,57,Rose breasted Grosbeak,30,96.67,96.67,0.0
+153,126,Nelson Sharp tailed Sparrow,30,43.33,43.33,0.0
+154,121,Grasshopper Sparrow,30,56.67,56.67,0.0
+155,127,Savannah Sparrow,30,63.33,63.33,0.0
+156,108,White necked Raven,30,73.33,73.33,0.0
+157,98,Scott Oriole,30,76.67,76.67,0.0
+158,120,Fox Sparrow,30,76.67,76.67,0.0
+159,68,Ruby throated Hummingbird,30,66.67,66.67,0.0
+160,65,Slaty backed Gull,20,35.0,35.0,0.0
+161,79,Belted Kingfisher,30,86.67,86.67,0.0
+162,66,Western Gull,30,50.0,50.0,0.0
+163,83,White breasted Kingfisher,30,93.33,93.33,0.0
+164,70,Green Violetear,30,100.0,100.0,0.0
+165,85,Horned Lark,30,86.67,86.67,0.0
+166,94,White breasted Nuthatch,30,93.33,90.0,-3.33
+167,52,Pied billed Grebe,30,93.33,90.0,-3.33
+168,159,Black and white Warbler,30,100.0,96.67,-3.33
+169,122,Harris Sparrow,30,80.0,76.67,-3.33
+170,61,Heermann Gull,30,93.33,90.0,-3.33
+171,146,Forsters Tern,30,36.67,33.33,-3.33
+172,156,White eyed Vireo,30,60.0,56.67,-3.33
+173,189,Red bellied Woodpecker,30,96.67,93.33,-3.33
+174,39,Least Flycatcher,29,37.93,34.48,-3.45
+175,124,Le Conte Sparrow,29,55.17,51.72,-3.45
+176,181,Worm eating Warbler,29,79.31,75.86,-3.45
+177,9,Brewer Blackbird,29,44.83,41.38,-3.45
+178,169,Magnolia Warbler,29,89.66,86.21,-3.45
+179,72,Pomarine Jaeger,30,60.0,53.33,-6.67
+180,25,Pelagic Cormorant,30,60.0,53.33,-6.67
+181,40,Olive sided Flycatcher,30,53.33,46.67,-6.67
+182,170,Mourning Warbler,30,70.0,63.33,-6.67
+183,114,Black throated Sparrow,30,83.33,76.67,-6.67
+184,141,Artic Tern,29,75.86,68.97,-6.9
+185,60,Glaucous winged Gull,29,44.83,37.93,-6.9
+186,5,Crested Auklet,14,92.86,85.71,-7.14
+187,22,Chuck will Widow,26,73.08,65.38,-7.69
+188,74,Florida Jay,30,93.33,83.33,-10.0
+189,80,Green Kingfisher,30,66.67,56.67,-10.0
+190,113,Baird Sparrow,20,75.0,65.0,-10.0
+191,128,Seaside Sparrow,30,80.0,70.0,-10.0
+192,180,Wilson Warbler,30,70.0,60.0,-10.0
+193,117,Clay colored Sparrow,29,44.83,34.48,-10.34
+194,125,Lincoln Sparrow,29,62.07,51.72,-10.34
+195,135,Bank Swallow,30,60.0,46.67,-13.33
+196,103,Sayornis,30,66.67,50.0,-16.67
+197,193,Bewick Wren,30,63.33,46.67,-16.67
+198,110,Geococcyx,30,90.0,73.33,-16.67
+199,105,Whip poor Will,19,68.42,42.11,-26.32
+200,190,Red cockaded Woodpecker,29,89.66,58.62,-31.03

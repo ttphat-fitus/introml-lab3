@@ -71,6 +71,15 @@ The CIFAR-10 baseline is therefore about 1.5 points below the paper, while the O
 - CIFAR-10’s largest selected-run confusion was deer predicted as horse (117 images); cat/dog confusions were also frequent. This is consistent with visually similar classes remaining difficult under zero-shot prompts.
 - Oxford-IIIT Pet errors remained concentrated among visually similar cat breeds; the selected run most often confused Birman with Ragdoll (46 images) and British Shorthair with Russian Blue (33 images).
 - Full per-class precision/recall/F1 and confusion matrices are in the final test JSONs and [per-class-comparison.csv](../outputs/metrics/per-class-comparison.csv).
+- On CUB-200-2011 ($k = 16$, seed 42; using R20's validation-selected hyperparameters $C = 100$, $\alpha = 0.25$, $\beta = 10$), the adapted `Mix` classifier improved per-class accuracy on **118 / 200** species (59.0%), left **47 / 200** (23.5%) unchanged, and degraded on **35 / 200** (17.5%) relative to the Linear Probe baseline:
+  - *Largest gains:* Species with distinctive silhouettes or bold plumage contrasts improved sharply, led by Northern Fulmar (46.7% → 76.7%, +30.0 pp), American Three-toed Woodpecker (75.0% → 95.0%, +20.0 pp), and Acadian Flycatcher (34.5% → 51.7%, +17.2 pp).
+  - *Persistent fine-grained failures:* Closely related congeners (e.g., Elegant Tern at 23.3%, Common Tern at 30.0%, Yellow-bellied Flycatcher at 31.0%, and Clay-colored Sparrow dropping 44.8% → 34.5%) remained limited by `clip-ViT-B-32`'s 224×224 (32×32 patch) spatial resolution blurring subtle bill and wing-bar cues.
+  - *Qualitative error modes:* Inspecting 16 representative errors shows four recurring patterns: intra-genus sibling confusion (Downy Woodpecker → American Three-toed Woodpecker, Bohemian Waxwing → Cedar Waxwing), background/habitat bias in cluttered frames (Bank Swallow in dense leaves, Black-throated Sparrow on desert rock), scale/occlusion ambiguity (Common Raven ↔ Fish Crow), and low-shot overfitting recovered by `Mix` (Blue Grosbeak, White-throated Sparrow, American Goldfinch).
+- Full CUB-200-2011 per-class deltas and 16-panel error visualizations are documented in [error_analysis_summary.md](../outputs/metrics/cub200/error_analysis_summary.md) and [per_class_comparison_200.csv](../outputs/metrics/cub200/per_class_comparison_200.csv).
+
+![CUB-200-2011 per-class gains and failures](../outputs/figures/cub200_per_class_gains_and_failures.png)
+
+![CUB-200-2011 qualitative error analysis grid](../outputs/figures/cub200_error_analysis_grid.png)
 
 ## 7. Application demonstration
 
@@ -93,3 +102,5 @@ The results support a dataset-dependent effect rather than a general prompt impr
 - CIFAR-10 final run: `cifar10_final_test_20261120T174904Z`
 - Oxford-IIIT Pet final run: `oxford_iiit_pet_final_test_20261120T171843Z`
 - Selection JSONs and full run JSONs are under `outputs/metrics/<dataset>/`.
+- [CUB-200-2011 error analysis summary & 200-species table](../outputs/metrics/cub200/error_analysis_summary.md) ([CSV](../outputs/metrics/cub200/per_class_comparison_200.csv))
+- CUB-200-2011 error figures: [per-class gains](../outputs/figures/cub200_per_class_gains_and_failures.png) and [16-image error grid](../outputs/figures/cub200_error_analysis_grid.png)

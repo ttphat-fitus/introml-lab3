@@ -17,28 +17,19 @@ from .model import ClipModel
 
 def _fit_linear_probe(X_sup: np.ndarray, y_sup: np.ndarray, X_test: np.ndarray, num_classes: int, seed: int) -> np.ndarray:
     try:
-        from sklearn.linear_model import LogisticRegression
-        clf = LogisticRegression(C=10.0, max_iter=1000, random_state=seed)
-        clf.fit(X_sup, y_sup)
-        return clf.predict_proba(X_test)
-    except ImportError:
-        torch.manual_seed(seed)
-        x_tr = torch.from_numpy(X_sup).float()
-        y_tr = torch.from_numpy(y_sup).long()
-        x_te = torch.from_numpy(X_test).float()
-        head = torch.nn.Linear(x_tr.shape[1], num_classes)
-        opt = torch.optim.LBFGS(head.parameters(), lr=0.5, max_iter=150)
-
-        def closure() -> torch.Tensor:
-            opt.zero_grad()
-            logits = head(x_tr)
-            loss = F.cross_entropy(logits, y_tr) + 0.05 * (head.weight.pow(2).sum())
-            loss.backward()
-            return loss
-
-        opt.step(closure)
-        with torch.no_grad():
-            return torch.softmax(head(x_te), dim=-1).numpy()
+        f    from sklearn.linear_model import LogisticRegression
+    clf = LogisticRegression(
+        C=100.0,
+        solver="lbfgs",
+        fit_intercept=True,
+        tol=1e-6,
+        max_iter=5000,
+        random_state=seed,
+    )
+    clf.fit(X_sup.astype(np.float64), y_sup)
+    weights = clf.coef_.astype(np.float64)
+    bias = clf.intercept_.astype(np.float64)
+    return X_test.astype(np.float64) @ weights.T + bias
 
 
 def get_or_compute_cub_features(config: dict) -> dict[str, np.ndarray]:
@@ -141,17 +132,12 @@ def run_cub200_error_analysis(shots: int = 16, seed: int = 42) -> None:
     zs_logits = X_test @ text_emb.T
     zs_preds = np.argmax(zs_logits, axis=1)
 
-    lp_probs = _fit_linear_probe(X_train[support_idx], y_train[support_idx], X_test, num_classes, seed)
-    base_preds = np.argmax(lp_probs, axis=1)
-
-    zs_scaled = zs_logits / max(float(np.std(zs_logits)), 1e-6)
-    lp_logp = np.log(np.clip(lp_probs, 1e-8, 1.0))
-    lp_scaled = lp_logp / max(float(np.std(lp_logp)), 1e-6)
-    mix_preds = np.argmax(0.5 * lp_scaled + 0.5 * zs_scaled, axis=1)
-
-    print(
-        f"Test Top-1 Acc — Zero-Shot: {(zs_preds == y_test).mean()*100:.2f}% | "
-        f"Baseline LP (k={shots}): {(base_preds == y_test).mean()*100:.2f}% | "
+    from .fewshot.classifiers import mix_logits
+    lp_logits = _fit_linear_probe(X_train[support_idx], y_train[support_idx], X_test, num_classes, seed)
+    base_preds = np.argmax(lp_logits, axis=1)
+    mix_scores = mix_logits(zs_logits.astype(np.float64), lp_logits, alpha=0.25, beta=10.0)
+    mix_preds = np.argmax(mix_scores, axis=1)
+).mean()*100:.2f}% | "
         f"Improved Mix (k={shots}): {(mix_preds == y_test).mean()*100:.2f}%"
     )
 
@@ -162,6 +148,9 @@ def run_cub200_error_analysis(shots: int = 16, seed: int = 42) -> None:
 
     top_gain_idx = np.argsort(deltas)[::-1][:8]
     top_fail_idx = np.lexsort((deltas, mix_acc))[:8]
+
+    # 1. Per-class gains vs failures plot
+    fig, (ax1, ax2) = plt.subplots(    top_fail_idx = np.lexsort((mix_acc, deltas))[:8]
 
     # 1. Per-class gains vs failures plot
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.2))
@@ -184,16 +173,25 @@ def run_cub200_error_analysis(shots: int = 16, seed: int = 42) -> None:
     ax1.set_xlim(0, max(gain_vals) * 1.38)
 
     fail_names = [class_names[i] for i in top_fail_idx][::-1]
-    ax2.barh(np.arange(8) - 0.18, base_acc[top_fail_idx][::-1], height=0.34, color="#6c757d", label="Baseline")
-    ax2.barh(np.arange(8) + 0.18, mix_acc[top_fail_idx][::-1], height=0.34, color="#d62728", label="Improved (Mix)")
+    loss_vals = np.maximum(-deltas[top_fail_idx][::-1], 0.0)
+    ax2.barh(np.arange(8), loss_vals, color="#d62728", alpha=0.88)
     ax2.set_yticks(np.arange(8))
     ax2.set_yticklabels(fail_names, fontsize=9)
-    ax2.set_xlabel("Per-Class Test Accuracy (%)")
-    ax2.set_title("Top-8 Hardest / Unimproved Species After Adaptation", fontweight="bold")
-    ax2.legend(loc="lower right", fontsize=8.5)
+    ax2.set_xlabel("Accuracy Loss vs. Baseline (-pp)")
+    ax2.set_title("Top-8 Most Degraded Bird Species (Mix vs. Baseline)", fontweight="bold")
     ax2.grid(True, axis="x", linestyle=":", alpha=0.6)
-    ax2.set_xlim(0, max(max(mix_acc[top_fail_idx]), max(base_acc[top_fail_idx]), 25.0) * 1.25)
-
+    max_loss = max(float(np.max(loss_vals)), 10.0)
+    ax2.set_xlim(0, max_loss * 1.45)
+    for bar_i, c_idx in enumerate(top_fail_idx[::-1]):
+        loss_pp = max(-float(deltas[c_idx]), 0.0)
+        ax2.text(
+            loss_pp + max_loss * 0.02,
+            bar_i,
+            f"-{loss_pp:.1f} pp ({base_acc[c_idx]:.0f}%\u2192{mix_acc[c_idx]:.0f}%)",
+            va="center",
+            ha="left",
+            fontsize=8,
+        )
     fig.tight_layout()
     gains_path = figures_dir / "cub200_per_class_gains_and_failures.png"
     fig.savefig(gains_path, dpi=300, bbox_inches="tight")
@@ -286,10 +284,8 @@ def run_cub200_error_analysis(shots: int = 16, seed: int = 42) -> None:
 
     lines.extend([
         "",
-        "## Top-8 Hardest / Unimproved Species",
-        "| Species | Test N | Baseline Acc | Improved (Mix) Acc | Delta |",
-        "| :--- | :---: | :---: | :---: | :---: |",
-    ])
+        "## Top-8 Most Degraded Species",
+])
     for i in top_fail_idx:
         lines.append(
             f"| {class_names[i]} | {counts[i]} | {base_acc[i]:.1f}% | {mix_acc[i]:.1f}% | {deltas[i]:+.1f} pp |"
