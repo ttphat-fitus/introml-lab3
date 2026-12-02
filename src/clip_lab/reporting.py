@@ -134,3 +134,6 @@ def create_report_artifacts(result_paths: list[str | Path], output_dir: str | Pa
     figure.savefig(figure_path, dpi=180, bbox_inches="tight")
     plt.close(figure)
     return summary_path, figure_path
+
+from .fewshot_reporting import generate_r22_artifacts as generate_r22_artifacts
+
