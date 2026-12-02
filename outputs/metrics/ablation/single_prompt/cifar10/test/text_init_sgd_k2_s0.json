@@ -1,0 +1,430 @@
+{
+  "schema_version": 1,
+  "run_id": "20261201T184213379972Z",
+  "created_at_utc": "2026-12-01T18:51:46.200510+00:00",
+  "dataset": "cifar10",
+  "data_kind": "benchmark",
+  "split": "test",
+  "method": "init",
+  "arm": "text_init_sgd",
+  "k": 2,
+  "seed": 0,
+  "settings": {
+    "learning_rate": 0.1,
+    "lambda": 0.0,
+    "steps": 200
+  },
+  "freeze_sha256": "d244a2c3c1f5415f32f9034af19fe5b0dc6e26155555ee4a07f25e2b64900b17",
+  "protocol_sha256": "4811307c90372e16e0ab8a1da0cb93ab166026d4b21650f5c3d03c954af03c55",
+  "input_identities": {
+    "bundle": "15159d5b0e27f5e11233cbcf3dc9e4700b031b87b56c6ffd4596c63366562817",
+    "metadata": {
+      "dataset": "cifar10",
+      "version": "cifar-10-python.tar.gz; MD5 c58f30108f718f92721af3b95e74349a",
+      "class_names": [
+        "airplane",
+        "automobile",
+        "bird",
+        "cat",
+        "deer",
+        "dog",
+        "frog",
+        "horse",
+        "ship",
+        "truck"
+      ],
+      "model": {
+        "id": "sentence-transformers/clip-ViT-B-32",
+        "revision": "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f"
+      },
+      "preprocessing_sha256": "3fc483fedd1c069ead5162d0b0bbd55a337307922c848c7c285ca7815578bd4b",
+      "preprocessing": {
+        "feature_space": "projected_l2_512",
+        "image_processor": {
+          "crop_size": {
+            "height": 224,
+            "width": 224
+          },
+          "do_center_crop": true,
+          "do_convert_rgb": true,
+          "do_normalize": true,
+          "do_rescale": true,
+          "do_resize": true,
+          "image_mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "image_processor_type": "CLIPImageProcessor",
+          "image_std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "resample": 3,
+          "rescale_factor": 0.00392156862745098,
+          "size": {
+            "shortest_edge": 224
+          }
+        },
+        "implementation": "clip_lab.model.ClipModel/v1",
+        "input_mode": "RGB",
+        "libraries": {
+          "pillow": "12.3.0",
+          "sentence-transformers": "5.7.0",
+          "torch": "2.11.0+cu130",
+          "transformers": "5.20.2"
+        },
+        "normalize_embeddings": true,
+        "output_dtype": "float32"
+      },
+      "feature_space": "projected_l2_512",
+      "split_seed": 42,
+      "validation_fraction": 0.1,
+      "source_splits": {
+        "train_pool": "train",
+        "validation": "train",
+        "test": "test"
+      },
+      "data_kind": "benchmark"
+    },
+    "train_pool": "6603b9c187590182f31ca8a0393bbb43bad14b29b3e6fa92edd141fa7a18b7fc",
+    "validation": "e82170723f48836666e9a55a99fc7c357ad93287be2aaeceecf03798dd8ed096",
+    "text": "9429c8a431d152d25da979f18f129a0bb901ad79973cff812d443fb0c0f9f2c9",
+    "test": "ef2794b14f2bdab13275fc04ff0d7be0f490e292d9bcf97a47a660efe2adf4ef"
+  },
+  "sample": {
+    "k": 2,
+    "seed": 0,
+    "sample_ids": [
+      "cifar10:train:35195",
+      "cifar10:train:31591",
+      "cifar10:train:36485",
+      "cifar10:train:35068",
+      "cifar10:train:23519",
+      "cifar10:train:36408",
+      "cifar10:train:02696",
+      "cifar10:train:36664",
+      "cifar10:train:12489",
+      "cifar10:train:44171",
+      "cifar10:train:16931",
+      "cifar10:train:19491",
+      "cifar10:train:21463",
+      "cifar10:train:36788",
+      "cifar10:train:17649",
+      "cifar10:train:07682",
+      "cifar10:train:42583",
+      "cifar10:train:45537",
+      "cifar10:train:23427",
+      "cifar10:train:49750"
+    ],
+    "partition_identity": "6603b9c187590182f31ca8a0393bbb43bad14b29b3e6fa92edd141fa7a18b7fc"
+  },
+  "classifier": {
+    "identity": "d7660a3ac545efd15a252cbdc751b6e847aaf27f5df1b901b7409b2a4f1942e5",
+    "method": "text_init_sgd",
+    "class_names": [
+      "airplane",
+      "automobile",
+      "bird",
+      "cat",
+      "deer",
+      "dog",
+      "frog",
+      "horse",
+      "ship",
+      "truck"
+    ],
+    "settings": {
+      "initialization": "text",
+      "learning_rate": 0.1,
+      "lambda": 0.0,
+      "steps": 200,
+      "momentum": 0,
+      "fit_intercept": true,
+      "regularize_bias": false,
+      "dtype": "float64",
+      "device": "cpu",
+      "sample_identity": "e0b4c62e027f6346242e5411c204b41d1f54c43f72adab40837193fb4699fe7b",
+      "seed": 0
+    },
+    "diagnostics": {
+      "finite_budget_complete": true,
+      "initial_weights_sha256": "d0ed6156f9bb0c96e241054dbf8aa181a866d6daa4e088941ec6fe08ada66816",
+      "initial_bias_sha256": "c383457cb0e40516c3894d91521ad18f275aebe901eb9d21ac3f2c6c0669d1e8",
+      "loss_trace": [
+        {
+          "step": 0,
+          "loss": 2.249049155588021
+        },
+        {
+          "step": 20,
+          "loss": 2.220008381807212
+        },
+        {
+          "step": 40,
+          "loss": 2.1912582353244243
+        },
+        {
+          "step": 60,
+          "loss": 2.1627951446094533
+        },
+        {
+          "step": 80,
+          "loss": 2.1346184020538987
+        },
+        {
+          "step": 100,
+          "loss": 2.1067286497013127
+        },
+        {
+          "step": 120,
+          "loss": 2.0791271314516626
+        },
+        {
+          "step": 140,
+          "loss": 2.0518153243401125
+        },
+        {
+          "step": 160,
+          "loss": 2.024794756376667
+        },
+        {
+          "step": 180,
+          "loss": 1.998066915869345
+        },
+        {
+          "step": 200,
+          "loss": 1.9716332055059116
+        }
+      ],
+      "text_identity": "9429c8a431d152d25da979f18f129a0bb901ad79973cff812d443fb0c0f9f2c9"
+    }
+  },
+  "metrics": {
+    "top1_accuracy": 0.853,
+    "mean_per_class_accuracy": 0.853,
+    "macro_f1": 0.854854487449456,
+    "per_class": {
+      "airplane": {
+        "precision": 0.8959365708622399,
+        "recall": 0.904,
+        "f1": 0.8999502239920358,
+        "support": 1000
+      },
+      "automobile": {
+        "precision": 0.9570990806945863,
+        "recall": 0.937,
+        "f1": 0.9469429004547751,
+        "support": 1000
+      },
+      "bird": {
+        "precision": 0.5972434915773354,
+        "recall": 0.78,
+        "f1": 0.6764960971379012,
+        "support": 1000
+      },
+      "cat": {
+        "precision": 0.8317152103559871,
+        "recall": 0.771,
+        "f1": 0.8002075765438506,
+        "support": 1000
+      },
+      "deer": {
+        "precision": 0.8514644351464435,
+        "recall": 0.814,
+        "f1": 0.8323108384458078,
+        "support": 1000
+      },
+      "dog": {
+        "precision": 0.871319520174482,
+        "recall": 0.799,
+        "f1": 0.8335941575378195,
+        "support": 1000
+      },
+      "frog": {
+        "precision": 0.8262857142857143,
+        "recall": 0.723,
+        "f1": 0.7712,
+        "support": 1000
+      },
+      "horse": {
+        "precision": 0.9073359073359073,
+        "recall": 0.94,
+        "f1": 0.9233791748526523,
+        "support": 1000
+      },
+      "ship": {
+        "precision": 0.9678456591639871,
+        "recall": 0.903,
+        "f1": 0.934299017071909,
+        "support": 1000
+      },
+      "truck": {
+        "precision": 0.9030131826741996,
+        "recall": 0.959,
+        "f1": 0.930164888457808,
+        "support": 1000
+      }
+    },
+    "confusion_matrix": [
+      [
+        904,
+        4,
+        47,
+        0,
+        0,
+        0,
+        10,
+        0,
+        16,
+        19
+      ],
+      [
+        9,
+        937,
+        0,
+        2,
+        0,
+        0,
+        0,
+        1,
+        1,
+        50
+      ],
+      [
+        36,
+        0,
+        780,
+        16,
+        95,
+        3,
+        47,
+        17,
+        6,
+        0
+      ],
+      [
+        0,
+        4,
+        81,
+        771,
+        9,
+        94,
+        30,
+        9,
+        1,
+        1
+      ],
+      [
+        4,
+        0,
+        87,
+        11,
+        814,
+        7,
+        32,
+        42,
+        2,
+        1
+      ],
+      [
+        1,
+        1,
+        47,
+        93,
+        10,
+        799,
+        21,
+        27,
+        0,
+        1
+      ],
+      [
+        3,
+        0,
+        229,
+        27,
+        12,
+        6,
+        723,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        2,
+        19,
+        7,
+        16,
+        8,
+        2,
+        940,
+        2,
+        1
+      ],
+      [
+        45,
+        4,
+        10,
+        0,
+        0,
+        0,
+        8,
+        0,
+        903,
+        30
+      ],
+      [
+        4,
+        27,
+        6,
+        0,
+        0,
+        0,
+        2,
+        0,
+        2,
+        959
+      ]
+    ]
+  },
+  "prediction_artifact": {
+    "schema_version": 1,
+    "path": "text_init_sgd_k2_s0.predictions.jsonl",
+    "count": 10000,
+    "class_names": [
+      "airplane",
+      "automobile",
+      "bird",
+      "cat",
+      "deer",
+      "dog",
+      "frog",
+      "horse",
+      "ship",
+      "truck"
+    ],
+    "content_sha256": "edf5853b1dda488a2aadcc0596be22930551769abc2523df17e1570257b88c3a",
+    "population_sha256": "f0365d50c2847e5f3a4eec0f674d9ad7f639e5a24ea030f0c5c5add711871855",
+    "order_sha256": "4ef151b961226b3b07834e5e742ef70997ca43357f0c282f0847a51af44937cf"
+  },
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "numpy": "2.1.3",
+      "scikit-learn": "1.6.1",
+      "sentence-transformers": "5.7.0",
+      "torchvision": "0.26.0+cu130"
+    },
+    "head_device": "cpu"
+  },
+  "git": {
+    "commit": "ed4d2e633702ce033662b2cf0a5c206afba323e3",
+    "dirty": false
+  },
+  "warning": "Official TEST-split result from frozen validation-selected settings; never used for selection. Synthetic inputs are not benchmark measurements."
+}
