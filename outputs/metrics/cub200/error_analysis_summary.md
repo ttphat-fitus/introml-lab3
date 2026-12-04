@@ -1,8 +1,10 @@
 # CUB-200-2011 Error Analysis Summary (R23)
 
-- **Classes improved ($\Delta > 0$):** 118 / 200
-- **Classes unchanged ($\Delta = 0$):** 47 / 200
-- **Classes degraded ($\Delta < 0$):** 35 / 200
+> **Hyperparameter Note:** Evaluated across all 5,794 test images (200 species) at `k = 16`, `seed = 42` using R20's validation-selected hyperparameters: `C = 100.0` (L-BFGS Linear Probe) and `logit_mix` (`interior_mixture` with `alpha = 0.25`, `beta = 10.0`).
+
+- **Classes improved ($\Delta > 0$):** 118 / 200 (59.0%)
+- **Classes unchanged ($\Delta = 0$):** 47 / 200 (23.5%)
+- **Classes degraded ($\Delta < 0$):** 35 / 200 (17.5%)
 
 ## Top-8 Most Improved Species
 | Species | Test N | Baseline Acc | Improved (Mix) Acc | Gain |
@@ -256,3 +258,21 @@
 | 200 | Red cockaded Woodpecker | 29 | 89.7% | 58.6% | -31.0 pp |
 
 </details>
+
+## Analytical Commentary & Evidence (Lab 03 Section 3.3.3)
+
+![Per-Class Gains and Failures](../../figures/cub200_per_class_gains_and_failures.png)
+
+### 1. Which Classes Benefit vs. Struggle Across All 200 Species
+Evaluating `clip-ViT-B-32` on the 5,794-image `CUB-200-2011` test split ($k = 16$, `seed = 42`, `C = 100.0`, `alpha = 0.25`, `beta = 10.0`) shows that blending few-shot linear probe logits with scaled zero-shot cosine priors (`Mix`) improved accuracy on **118 / 200 species (59.0%)**, left **47 / 200 (23.5%)** unchanged, and degraded on **35 / 200 (17.5%)** relative to the Linear Probe baseline:
+
+- **Classes helped most by adaptation:** Species with distinctive silhouettes or bold plumage contrasts gained between `+13.8 pp` and `+30.0 pp`, led by *Northern Fulmar* (`46.7% -> 76.7%`, `+30.0 pp`), *American Three-toed Woodpecker* (`75.0% -> 95.0%`, `+20.0 pp`), *Acadian Flycatcher* (`34.5% -> 51.7%`, `+17.2 pp`), *Black Tern* (`60.0% -> 76.7%`, `+16.7 pp`), and *Pigeon Guillemot* (`67.9% -> 82.1%`, `+14.3 pp`).
+- **Persistent fine-grained failures & negative transfer:** Closely related sibling species within dense genera—such as *Elegant Tern* (`23.3%`), *Common Tern* (`30.0%`), *Yellow-bellied Flycatcher* (`31.0%`), and *Clay-colored Sparrow* (`44.8% -> 34.5%`, `-10.3 pp`)—remain constrained by `clip-ViT-B-32`'s $224 \times 224$ ($32 \times 32$ patch) spatial resolution blurring subtle bill proportions and wing-bar markings, while archaic/Latin names such as *Whip-poor-Will* and *Sayornis* still incur moderate regressions when noisy zero-shot priors override strong linear-probe boundaries.
+
+![Qualitative Error Grid](../../figures/cub200_error_analysis_grid.png)
+
+### 2. Qualitative Error Taxonomy (16 Representative Test Cases)
+1. **Fine-grained intra-genus confusion (Row 1):** Both models identify the correct avian family but confuse morphologically close congeners—for example, *Downy Woodpecker* (`192.Downy_Woodpecker/Downy_Woodpecker_0098_184567`) predicted as *American Three-toed Woodpecker*, *Ring-billed Gull* (`064.Ring_billed_Gull/Ring_Billed_Gull_0013_50180`) predicted as *California Gull*, *Heermann Gull* (`061.Heermann_Gull/Heermann_Gull_0034_45693`) predicted as *California Gull* by `Mix`, and *Bohemian Waxwing* (`185.Bohemian_Waxwing/Bohemian_Waxwing_0101_796653`) confused with *Cedar Waxwing*.
+2. **Background and habitat spurious correlations (Row 2):** Small subjects surrounded by dominant scenery trigger habitat-driven errors—such as *Bank Swallow* (`135.Bank_Swallow/Bank_Swallow_0034_129496`) perched in sunlit leaves misclassified as *Sayornis* (Baseline) / *Least Flycatcher* (`Mix`), *Black-throated Sparrow* (`114.Black_throated_Sparrow/Black_Throated_Sparrow_0051_107217`) on rocky desert ground predicted as *Rock Wren* by `Mix`, and *Horned Grebe* (`051.Horned_Grebe/Horned_Grebe_0014_34968`) in flight over water predicted as *Pomarine Jaeger* / *Hooded Merganser*.
+3. **Occlusion, extreme pose, and plumage/size ambiguity (Row 3):** Distant or non-canonical viewpoints cause consensus errors across both models: *Common Raven* (`107.Common_Raven/Common_Raven_0077_101349`) and *Fish Crow* (`030.Fish_Crow/Fish_Crow_0071_25155`) are mutually confused when scale cues are absent; *Tropical Kingbird* (`077.Tropical_Kingbird/Tropical_Kingbird_0027_69735`) partially obscured behind twigs is predicted as *Canada Warbler*; and *Seaside Sparrow* (`128.Seaside_Sparrow/Seaside_Sparrow_0037_796531`) crouched in dark marsh debris is misclassified as *Rhinoceros Auklet*.
+4. **Baseline errors recovered by `Mix` (Row 4):** Blending zero-shot text priors with few-shot visual prototypes regularizes low-shot overfitting on *Blue Grosbeak* (`054.Blue_Grosbeak/Blue_Grosbeak_0027_36703`, Baseline: *Orchard Oriole*), *Ring-billed Gull* (`064.Ring_billed_Gull/Ring_Billed_Gull_0104_52614`, Baseline: *White Pelican*), *White-throated Sparrow* (`133.White_throated_Sparrow/White_Throated_Sparrow_0038_128853`, Baseline: *White-crowned Sparrow*), and *American Goldfinch* (`047.American_Goldfinch/American_Goldfinch_0131_32911`, Baseline: *Magnolia Warbler*).
