@@ -38,6 +38,17 @@ def read_csv(root, path):
         return list(csv.DictReader(stream))
 
 
+def read_stats_csv(root, path, primary_metrics):
+    rows = read_csv(root, path)
+    for row in rows:
+        dataset = row.get("dataset")
+        metric = row.get("metric")
+        expected = primary_metrics.get(dataset)
+        if expected is None or metric != expected:
+            raise ValueError(f"{path.as_posix()}: dataset {dataset!r} has metric {metric!r}, expected {expected!r}")
+    return rows
+
+
 def read_json(root, path):
     return json.loads((root / path).read_text(encoding="utf-8"))
 
@@ -104,6 +115,15 @@ def sourced(caption, sources, *tables):
     return "\n\n".join((caption, *tables, f"Source: {source_list}."))
 
 
+def delta_metric_note(primary_metrics):
+    datasets_by_metric = defaultdict(list)
+    for dataset, metric in primary_metrics.items():
+        datasets_by_metric[metric].append(DATASETS[dataset])
+    clauses = [f"{METRICS[metric]} for {' and '.join(datasets)}"
+               for metric, datasets in datasets_by_metric.items()]
+    return f"Δ uses {' and '.join(clauses)} (primary metrics in `configs/fewshot/protocol-v1.yaml`)."
+
+
 def main_table(dataset, metric, ks, seeds, scores, bootstrap, summary):
     zero = scores[dataset, "zero_shot", "0"]
     zero_score, = checked_values(zero, ("",))
@@ -126,13 +146,13 @@ def main_table(dataset, metric, ks, seeds, scores, bootstrap, summary):
 
 
 def comparison_tables(metrics, ks, seeds, summary, per_seed, confidence):
-    headers = ["Dataset", "k", "Contrast", "Mean Δ", f"Seed {confidence} CI",
+    headers = ["Dataset", "Metric", "k", "Contrast", "Mean Δ", f"Seed {confidence} CI",
                "Seeds other better", "Seeds Holm-significant in favour", "Max Holm p"]
     h1_rows, h2_rows, verdict_rows, gap_rows = [], [], [], []
     for dataset, metric in metrics.items():
-        label = DATASETS[dataset]
+        labels = [DATASETS[dataset], METRICS[metric]]
         for k in ks:
-            verdict_row = [label, k]
+            verdict_row = [*labels, k]
             for reference, other in (H1, *H2):
                 key = (dataset, k, reference, other, metric)
                 stats = summary[key]
@@ -143,16 +163,17 @@ def comparison_tables(metrics, ks, seeds, summary, per_seed, confidence):
                 n = stats["n_seeds"]
                 contrast = f"{ARMS[other]} − {ARMS[reference]}"
                 rows = h1_rows if (reference, other) == H1 else h2_rows
-                rows.append([label, k, contrast, pp(stats["mean_delta"]), delta_interval(stats),
+                rows.append([*labels, k, contrast, pp(stats["mean_delta"]), delta_interval(stats),
                              f"{stats['seeds_other_better']}/{n}", f"{better}/{n}", f"{max_p:.2e}"])
                 verdict_row.append(verdict(float(stats["delta_seed_ci_low"]),
                                            float(stats["delta_seed_ci_high"]), better, against))
             verdict_rows.append(verdict_row)
-            gap_rows.append([label, k, *(pp(summary[dataset, k, "zero_shot", arm, metric]["mean_delta"])
-                                         for arm in ("linear_probe", "logit_mix"))])
+            gap_rows.append([*labels, k, *(pp(summary[dataset, k, "zero_shot", arm, metric]["mean_delta"])
+                                            for arm in ("linear_probe", "logit_mix"))])
 
     pair_sources = (SUMMARY, PER_SEED, STATS_CONFIG)
-    pair_note = ("Δ is other − reference on the dataset’s primary metric. Seed CIs are Student-t intervals. "
+    metric_note = delta_metric_note(metrics)
+    pair_note = (f"Δ is other − reference. {metric_note} Seed CIs are Student-t intervals. "
                  "Exact two-sided McNemar tests use paired per-image top-1 correctness, with Holm correction "
                  "within each dataset. Direction uses the primary-metric Δ. "
                  "A displayed zero p-value reflects numerical underflow in the source.")
@@ -162,20 +183,22 @@ def comparison_tables(metrics, ks, seeds, summary, per_seed, confidence):
         "h2": sourced(f"**H2. Mix vs linear probe and zero-shot.** {pair_note}", pair_sources,
                       markdown_table(headers, h2_rows)),
         "verdict": sourced(
-            f"**Verdict by dataset and shot count.** Helps requires a seed {confidence} CI strictly above "
+            f"**Verdict by dataset and shot count.** {metric_note} Helps requires a seed {confidence} CI strictly above "
             "zero and at least 4/5 Holm-significant seeds with positive Δ. Hurts requires a CI strictly "
             "below zero and at least 4/5 Holm-significant seeds with negative Δ. All other cells are "
             "classified as no clear effect.", pair_sources,
-            markdown_table(["Dataset", "k", "Text-init vs random-init", "Mix vs linear probe",
+            markdown_table(["Dataset", "Metric", "k", "Text-init vs random-init", "Mix vs linear probe",
                             "Mix vs zero-shot"], verdict_rows)),
-        "gap": sourced("**Low-shot gap.** Mean primary-metric differences from the zero-shot endpoint.", (SUMMARY,),
-                       markdown_table(["Dataset", "k", "Linear probe − zero-shot", "Mix − zero-shot"], gap_rows)),
+        "gap": sourced(f"**Low-shot gap.** Mean differences from the zero-shot endpoint. {metric_note}", (SUMMARY,),
+                       markdown_table(["Dataset", "Metric", "k", "Linear probe − zero-shot", "Mix − zero-shot"],
+                                      gap_rows)),
     }
 
 
 def ablation_table(root, metrics, ks):
     config = read_json(root, ABLATION_CONFIG)
-    stats = index_rows(read_csv(root, ABLATION), "dataset", "component", "full_arm", "ablated_arm", "k", "metric")
+    stats = index_rows(read_stats_csv(root, ABLATION, metrics),
+                       "dataset", "component", "full_arm", "ablated_arm", "k", "metric")
     confidence = f"{config['confidence']:.0%}"
     rows = []
     for dataset, metric in metrics.items():
@@ -183,15 +206,15 @@ def ablation_table(root, metrics, ks):
             for k in ("0",) if full == "zero_shot" else ks:
                 row = stats[dataset, component, full, ablated, k, metric]
                 n = row["n_seeds"]
-                rows.append([DATASETS[dataset], f"`{component}`", ARMS[full], k, pp(row["mean_delta"]),
+                rows.append([DATASETS[dataset], METRICS[metric], f"`{component}`", ARMS[full], k, pp(row["mean_delta"]),
                              delta_interval(row), f"{row['seeds_full_better']}/{n}",
                              f"{row['seeds_significant_holm']}/{n}"])
     return sourced(
-        "**R21 ablation.** Δ is ablated − full on the primary metric. The zero-shot prompt comparison "
+        f"**R21 ablation.** Δ is ablated − full. {delta_metric_note(metrics)} The zero-shot prompt comparison "
         "has one paired run and no seed CI. R21 applies Holm within each dataset across the ablation "
         "comparisons, with a separate family for the linear-probe control. R19 uses the few-shot "
         "method comparisons as its family within each dataset.", (ABLATION, ABLATION_CONFIG),
-        markdown_table(["Dataset", "Component", "Full arm", "k", "Mean Δ", f"Seed {confidence} CI",
+        markdown_table(["Dataset", "Metric", "Component", "Full arm", "k", "Mean Δ", f"Seed {confidence} CI",
                         "Runs full better", "Runs Holm-significant"], rows))
 
 
@@ -208,13 +231,14 @@ def species_tables(root):
         for label, group in (("Gain", gains), ("Loss", losses)) for row in group[:5]
     ]
     source = f"`{SPECIES.as_posix()}`."
+    metric_note = "Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw."
     return "\n\n".join((
-        "**R23 CUB-200-2011 species outcomes.** Mix relative to the linear probe on the separate support draw.",
+        f"**R23 CUB-200-2011 species outcomes.** {metric_note} Mix relative to the linear probe.",
         markdown_table(["Outcome", "Species", "Share"],
                        [[label, count, percent(count / len(rows))]
                         for label, count in zip(("Improved", "Unchanged", "Degraded"), counts)]),
         f"Source: {source}",
-        "**R23 largest species gains and losses.**",
+        f"**R23 largest species gains and losses.** {metric_note}",
         markdown_table(["Group", "Species", "Test count", "Linear probe", "Mix", "Δ"], extremes),
         f"Source: {source}",
     ))
@@ -234,10 +258,10 @@ def render_tables(root):
     ks, seeds = (tuple(map(str, protocol[field])) for field in ("k_values", "seeds"))
     confidence = f"{config['confidence']:.0%}"
     scores = group_scores(read_csv(root, TEST), metrics)
-    bootstrap = index_rows(read_csv(root, BOOTSTRAP), "dataset", "arm", "k", "seed", "metric")
+    bootstrap = index_rows(read_stats_csv(root, BOOTSTRAP, metrics), "dataset", "arm", "k", "seed", "metric")
     keys = ("dataset", "k", "reference", "other", "metric")
-    summary = index_rows(read_csv(root, SUMMARY), *keys)
-    per_seed = index_rows(read_csv(root, PER_SEED), *keys, "seed")
+    summary = index_rows(read_stats_csv(root, SUMMARY, metrics), *keys)
+    per_seed = index_rows(read_stats_csv(root, PER_SEED, metrics), *keys, "seed")
     tables = {}
     for (dataset, metric), freeze in zip(metrics.items(), freezes):
         tables[f"main-{dataset}"] = sourced(

@@ -36,225 +36,225 @@ Source: `outputs/metrics/fewshot/fewshot-test.csv`, `outputs/metrics/fewshot/few
 
 Source: `outputs/metrics/fewshot/fewshot-test.csv`, `outputs/metrics/fewshot/fewshot-stats-rows.csv`, `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fewshot/fewshot-stats-config.json`, `outputs/metrics/fewshot/cub200/selection/freeze.json`.
 
-**H1. Text-init vs random-init.** Δ is other − reference on the dataset’s primary metric. Seed CIs are Student-t intervals. Exact two-sided McNemar tests use paired per-image top-1 correctness, with Holm correction within each dataset. Direction uses the primary-metric Δ. A displayed zero p-value reflects numerical underflow in the source.
+**H1. Text-init vs random-init.** Δ is other − reference. Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). Seed CIs are Student-t intervals. Exact two-sided McNemar tests use paired per-image top-1 correctness, with Holm correction within each dataset. Direction uses the primary-metric Δ. A displayed zero p-value reflects numerical underflow in the source.
 
-| Dataset | k | Contrast | Mean Δ | Seed 95% CI | Seeds other better | Seeds Holm-significant in favour | Max Holm p |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CIFAR-10 | 1 | Text-init SGD − Random-init SGD | +13.80 pp | [+11.52 pp, +16.08 pp] | 5/5 | 5/5 | 1.50e-264 |
-| CIFAR-10 | 2 | Text-init SGD − Random-init SGD | +10.37 pp | [+6.73 pp, +14.00 pp] | 5/5 | 5/5 | 1.25e-151 |
-| CIFAR-10 | 4 | Text-init SGD − Random-init SGD | +0.92 pp | [+0.70 pp, +1.14 pp] | 5/5 | 5/5 | 4.79e-11 |
-| CIFAR-10 | 8 | Text-init SGD − Random-init SGD | +0.52 pp | [+0.47 pp, +0.58 pp] | 5/5 | 5/5 | 1.09e-05 |
-| CIFAR-10 | 16 | Text-init SGD − Random-init SGD | +0.40 pp | [+0.26 pp, +0.54 pp] | 5/5 | 5/5 | 1.17e-02 |
-| Oxford-IIIT Pet | 1 | Text-init SGD − Random-init SGD | +54.19 pp | [+50.64 pp, +57.75 pp] | 5/5 | 5/5 | 0.00e+00 |
-| Oxford-IIIT Pet | 2 | Text-init SGD − Random-init SGD | +10.24 pp | [+9.32 pp, +11.16 pp] | 5/5 | 5/5 | 3.09e-71 |
-| Oxford-IIIT Pet | 4 | Text-init SGD − Random-init SGD | +10.73 pp | [+9.75 pp, +11.71 pp] | 5/5 | 5/5 | 9.03e-69 |
-| Oxford-IIIT Pet | 8 | Text-init SGD − Random-init SGD | +9.38 pp | [+8.51 pp, +10.25 pp] | 5/5 | 5/5 | 1.32e-54 |
-| Oxford-IIIT Pet | 16 | Text-init SGD − Random-init SGD | +8.49 pp | [+6.94 pp, +10.04 pp] | 5/5 | 5/5 | 9.04e-43 |
-| CUB-200-2011 | 1 | Text-init SGD − Random-init SGD | +20.46 pp | [+19.15 pp, +21.76 pp] | 5/5 | 5/5 | 1.70e-194 |
-| CUB-200-2011 | 2 | Text-init SGD − Random-init SGD | +22.62 pp | [+21.85 pp, +23.38 pp] | 5/5 | 5/5 | 7.88e-216 |
-| CUB-200-2011 | 4 | Text-init SGD − Random-init SGD | +9.50 pp | [+8.21 pp, +10.79 pp] | 5/5 | 5/5 | 2.11e-52 |
-| CUB-200-2011 | 8 | Text-init SGD − Random-init SGD | +9.41 pp | [+8.16 pp, +10.66 pp] | 5/5 | 5/5 | 3.21e-40 |
-| CUB-200-2011 | 16 | Text-init SGD − Random-init SGD | +9.05 pp | [+7.80 pp, +10.30 pp] | 5/5 | 5/5 | 1.14e-38 |
-
-Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fewshot/fewshot-stats-per-seed.csv`, `outputs/metrics/fewshot/fewshot-stats-config.json`.
-
-**H2. Mix vs linear probe and zero-shot.** Δ is other − reference on the dataset’s primary metric. Seed CIs are Student-t intervals. Exact two-sided McNemar tests use paired per-image top-1 correctness, with Holm correction within each dataset. Direction uses the primary-metric Δ. A displayed zero p-value reflects numerical underflow in the source.
-
-| Dataset | k | Contrast | Mean Δ | Seed 95% CI | Seeds other better | Seeds Holm-significant in favour | Max Holm p |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CIFAR-10 | 1 | Logit mix − Linear probe | +25.12 pp | [+17.09 pp, +33.14 pp] | 5/5 | 5/5 | 0.00e+00 |
-| CIFAR-10 | 1 | Logit mix − Zero-shot | +0.40 pp | [-0.07 pp, +0.88 pp] | 5/5 | 1/5 | 1.00e+00 |
-| CIFAR-10 | 2 | Logit mix − Linear probe | +14.49 pp | [+9.00 pp, +19.97 pp] | 5/5 | 5/5 | 1.50e-142 |
-| CIFAR-10 | 2 | Logit mix − Zero-shot | +0.69 pp | [+0.39 pp, +1.00 pp] | 5/5 | 4/5 | 6.80e-02 |
-| CIFAR-10 | 4 | Logit mix − Linear probe | +6.70 pp | [+4.47 pp, +8.94 pp] | 5/5 | 5/5 | 6.68e-44 |
-| CIFAR-10 | 4 | Logit mix − Zero-shot | +0.88 pp | [+0.53 pp, +1.23 pp] | 5/5 | 5/5 | 5.87e-03 |
-| CIFAR-10 | 8 | Logit mix − Linear probe | +3.38 pp | [+1.93 pp, +4.83 pp] | 5/5 | 5/5 | 1.94e-14 |
-| CIFAR-10 | 8 | Logit mix − Zero-shot | +1.47 pp | [+0.97 pp, +1.96 pp] | 5/5 | 5/5 | 3.23e-04 |
-| CIFAR-10 | 16 | Logit mix − Linear probe | +1.75 pp | [+0.93 pp, +2.57 pp] | 5/5 | 5/5 | 4.77e-03 |
-| CIFAR-10 | 16 | Logit mix − Zero-shot | +1.83 pp | [+1.41 pp, +2.25 pp] | 5/5 | 5/5 | 1.12e-07 |
-| Oxford-IIIT Pet | 1 | Logit mix − Linear probe | +50.84 pp | [+45.69 pp, +55.98 pp] | 5/5 | 5/5 | 0.00e+00 |
-| Oxford-IIIT Pet | 1 | Logit mix − Zero-shot | +0.24 pp | [-0.17 pp, +0.66 pp] | 4/5 | 0/5 | 1.00e+00 |
-| Oxford-IIIT Pet | 2 | Logit mix − Linear probe | +39.34 pp | [+37.30 pp, +41.38 pp] | 5/5 | 5/5 | 0.00e+00 |
-| Oxford-IIIT Pet | 2 | Logit mix − Zero-shot | +0.55 pp | [+0.20 pp, +0.89 pp] | 5/5 | 1/5 | 1.00e+00 |
-| Oxford-IIIT Pet | 4 | Logit mix − Linear probe | +24.90 pp | [+23.52 pp, +26.28 pp] | 5/5 | 5/5 | 1.62e-177 |
-| Oxford-IIIT Pet | 4 | Logit mix − Zero-shot | +1.12 pp | [+0.22 pp, +2.02 pp] | 5/5 | 1/5 | 1.00e+00 |
-| Oxford-IIIT Pet | 8 | Logit mix − Linear probe | +15.87 pp | [+14.76 pp, +16.97 pp] | 5/5 | 5/5 | 5.01e-96 |
-| Oxford-IIIT Pet | 8 | Logit mix − Zero-shot | +1.75 pp | [+1.32 pp, +2.17 pp] | 5/5 | 5/5 | 2.39e-02 |
-| Oxford-IIIT Pet | 16 | Logit mix − Linear probe | +9.72 pp | [+8.83 pp, +10.61 pp] | 5/5 | 5/5 | 6.55e-59 |
-| Oxford-IIIT Pet | 16 | Logit mix − Zero-shot | +2.00 pp | [+1.58 pp, +2.43 pp] | 5/5 | 5/5 | 2.91e-02 |
-| CUB-200-2011 | 1 | Logit mix − Linear probe | +27.08 pp | [+25.77 pp, +28.38 pp] | 5/5 | 5/5 | 6.80e-231 |
-| CUB-200-2011 | 1 | Logit mix − Zero-shot | +1.87 pp | [+1.18 pp, +2.57 pp] | 5/5 | 5/5 | 3.28e-03 |
-| CUB-200-2011 | 2 | Logit mix − Linear probe | +17.69 pp | [+16.41 pp, +18.97 pp] | 5/5 | 5/5 | 8.56e-104 |
-| CUB-200-2011 | 2 | Logit mix − Zero-shot | +3.98 pp | [+3.45 pp, +4.51 pp] | 5/5 | 5/5 | 1.10e-16 |
-| CUB-200-2011 | 4 | Logit mix − Linear probe | +9.68 pp | [+9.32 pp, +10.04 pp] | 5/5 | 5/5 | 2.04e-47 |
-| CUB-200-2011 | 4 | Logit mix − Zero-shot | +8.58 pp | [+8.09 pp, +9.08 pp] | 5/5 | 5/5 | 3.41e-47 |
-| CUB-200-2011 | 8 | Logit mix − Linear probe | +4.58 pp | [+4.11 pp, +5.06 pp] | 5/5 | 5/5 | 2.51e-22 |
-| CUB-200-2011 | 8 | Logit mix − Zero-shot | +13.93 pp | [+13.47 pp, +14.39 pp] | 5/5 | 5/5 | 3.05e-86 |
-| CUB-200-2011 | 16 | Logit mix − Linear probe | +2.43 pp | [+2.22 pp, +2.64 pp] | 5/5 | 5/5 | 2.23e-09 |
-| CUB-200-2011 | 16 | Logit mix − Zero-shot | +19.13 pp | [+18.84 pp, +19.42 pp] | 5/5 | 5/5 | 4.73e-162 |
+| Dataset | Metric | k | Contrast | Mean Δ | Seed 95% CI | Seeds other better | Seeds Holm-significant in favour | Max Holm p |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CIFAR-10 | top-1 accuracy | 1 | Text-init SGD − Random-init SGD | +13.80 pp | [+11.52 pp, +16.08 pp] | 5/5 | 5/5 | 1.50e-264 |
+| CIFAR-10 | top-1 accuracy | 2 | Text-init SGD − Random-init SGD | +10.37 pp | [+6.73 pp, +14.00 pp] | 5/5 | 5/5 | 1.25e-151 |
+| CIFAR-10 | top-1 accuracy | 4 | Text-init SGD − Random-init SGD | +0.92 pp | [+0.70 pp, +1.14 pp] | 5/5 | 5/5 | 4.79e-11 |
+| CIFAR-10 | top-1 accuracy | 8 | Text-init SGD − Random-init SGD | +0.52 pp | [+0.47 pp, +0.58 pp] | 5/5 | 5/5 | 1.09e-05 |
+| CIFAR-10 | top-1 accuracy | 16 | Text-init SGD − Random-init SGD | +0.40 pp | [+0.26 pp, +0.54 pp] | 5/5 | 5/5 | 1.17e-02 |
+| Oxford-IIIT Pet | mean per-class accuracy | 1 | Text-init SGD − Random-init SGD | +54.19 pp | [+50.64 pp, +57.75 pp] | 5/5 | 5/5 | 0.00e+00 |
+| Oxford-IIIT Pet | mean per-class accuracy | 2 | Text-init SGD − Random-init SGD | +10.24 pp | [+9.32 pp, +11.16 pp] | 5/5 | 5/5 | 3.09e-71 |
+| Oxford-IIIT Pet | mean per-class accuracy | 4 | Text-init SGD − Random-init SGD | +10.73 pp | [+9.75 pp, +11.71 pp] | 5/5 | 5/5 | 9.03e-69 |
+| Oxford-IIIT Pet | mean per-class accuracy | 8 | Text-init SGD − Random-init SGD | +9.38 pp | [+8.51 pp, +10.25 pp] | 5/5 | 5/5 | 1.32e-54 |
+| Oxford-IIIT Pet | mean per-class accuracy | 16 | Text-init SGD − Random-init SGD | +8.49 pp | [+6.94 pp, +10.04 pp] | 5/5 | 5/5 | 9.04e-43 |
+| CUB-200-2011 | top-1 accuracy | 1 | Text-init SGD − Random-init SGD | +20.46 pp | [+19.15 pp, +21.76 pp] | 5/5 | 5/5 | 1.70e-194 |
+| CUB-200-2011 | top-1 accuracy | 2 | Text-init SGD − Random-init SGD | +22.62 pp | [+21.85 pp, +23.38 pp] | 5/5 | 5/5 | 7.88e-216 |
+| CUB-200-2011 | top-1 accuracy | 4 | Text-init SGD − Random-init SGD | +9.50 pp | [+8.21 pp, +10.79 pp] | 5/5 | 5/5 | 2.11e-52 |
+| CUB-200-2011 | top-1 accuracy | 8 | Text-init SGD − Random-init SGD | +9.41 pp | [+8.16 pp, +10.66 pp] | 5/5 | 5/5 | 3.21e-40 |
+| CUB-200-2011 | top-1 accuracy | 16 | Text-init SGD − Random-init SGD | +9.05 pp | [+7.80 pp, +10.30 pp] | 5/5 | 5/5 | 1.14e-38 |
 
 Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fewshot/fewshot-stats-per-seed.csv`, `outputs/metrics/fewshot/fewshot-stats-config.json`.
 
-**Verdict by dataset and shot count.** Helps requires a seed 95% CI strictly above zero and at least 4/5 Holm-significant seeds with positive Δ. Hurts requires a CI strictly below zero and at least 4/5 Holm-significant seeds with negative Δ. All other cells are classified as no clear effect.
+**H2. Mix vs linear probe and zero-shot.** Δ is other − reference. Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). Seed CIs are Student-t intervals. Exact two-sided McNemar tests use paired per-image top-1 correctness, with Holm correction within each dataset. Direction uses the primary-metric Δ. A displayed zero p-value reflects numerical underflow in the source.
 
-| Dataset | k | Text-init vs random-init | Mix vs linear probe | Mix vs zero-shot |
+| Dataset | Metric | k | Contrast | Mean Δ | Seed 95% CI | Seeds other better | Seeds Holm-significant in favour | Max Holm p |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CIFAR-10 | top-1 accuracy | 1 | Logit mix − Linear probe | +25.12 pp | [+17.09 pp, +33.14 pp] | 5/5 | 5/5 | 0.00e+00 |
+| CIFAR-10 | top-1 accuracy | 1 | Logit mix − Zero-shot | +0.40 pp | [-0.07 pp, +0.88 pp] | 5/5 | 1/5 | 1.00e+00 |
+| CIFAR-10 | top-1 accuracy | 2 | Logit mix − Linear probe | +14.49 pp | [+9.00 pp, +19.97 pp] | 5/5 | 5/5 | 1.50e-142 |
+| CIFAR-10 | top-1 accuracy | 2 | Logit mix − Zero-shot | +0.69 pp | [+0.39 pp, +1.00 pp] | 5/5 | 4/5 | 6.80e-02 |
+| CIFAR-10 | top-1 accuracy | 4 | Logit mix − Linear probe | +6.70 pp | [+4.47 pp, +8.94 pp] | 5/5 | 5/5 | 6.68e-44 |
+| CIFAR-10 | top-1 accuracy | 4 | Logit mix − Zero-shot | +0.88 pp | [+0.53 pp, +1.23 pp] | 5/5 | 5/5 | 5.87e-03 |
+| CIFAR-10 | top-1 accuracy | 8 | Logit mix − Linear probe | +3.38 pp | [+1.93 pp, +4.83 pp] | 5/5 | 5/5 | 1.94e-14 |
+| CIFAR-10 | top-1 accuracy | 8 | Logit mix − Zero-shot | +1.47 pp | [+0.97 pp, +1.96 pp] | 5/5 | 5/5 | 3.23e-04 |
+| CIFAR-10 | top-1 accuracy | 16 | Logit mix − Linear probe | +1.75 pp | [+0.93 pp, +2.57 pp] | 5/5 | 5/5 | 4.77e-03 |
+| CIFAR-10 | top-1 accuracy | 16 | Logit mix − Zero-shot | +1.83 pp | [+1.41 pp, +2.25 pp] | 5/5 | 5/5 | 1.12e-07 |
+| Oxford-IIIT Pet | mean per-class accuracy | 1 | Logit mix − Linear probe | +50.84 pp | [+45.69 pp, +55.98 pp] | 5/5 | 5/5 | 0.00e+00 |
+| Oxford-IIIT Pet | mean per-class accuracy | 1 | Logit mix − Zero-shot | +0.24 pp | [-0.17 pp, +0.66 pp] | 4/5 | 0/5 | 1.00e+00 |
+| Oxford-IIIT Pet | mean per-class accuracy | 2 | Logit mix − Linear probe | +39.34 pp | [+37.30 pp, +41.38 pp] | 5/5 | 5/5 | 0.00e+00 |
+| Oxford-IIIT Pet | mean per-class accuracy | 2 | Logit mix − Zero-shot | +0.55 pp | [+0.20 pp, +0.89 pp] | 5/5 | 1/5 | 1.00e+00 |
+| Oxford-IIIT Pet | mean per-class accuracy | 4 | Logit mix − Linear probe | +24.90 pp | [+23.52 pp, +26.28 pp] | 5/5 | 5/5 | 1.62e-177 |
+| Oxford-IIIT Pet | mean per-class accuracy | 4 | Logit mix − Zero-shot | +1.12 pp | [+0.22 pp, +2.02 pp] | 5/5 | 1/5 | 1.00e+00 |
+| Oxford-IIIT Pet | mean per-class accuracy | 8 | Logit mix − Linear probe | +15.87 pp | [+14.76 pp, +16.97 pp] | 5/5 | 5/5 | 5.01e-96 |
+| Oxford-IIIT Pet | mean per-class accuracy | 8 | Logit mix − Zero-shot | +1.75 pp | [+1.32 pp, +2.17 pp] | 5/5 | 5/5 | 2.39e-02 |
+| Oxford-IIIT Pet | mean per-class accuracy | 16 | Logit mix − Linear probe | +9.72 pp | [+8.83 pp, +10.61 pp] | 5/5 | 5/5 | 6.55e-59 |
+| Oxford-IIIT Pet | mean per-class accuracy | 16 | Logit mix − Zero-shot | +2.00 pp | [+1.58 pp, +2.43 pp] | 5/5 | 5/5 | 2.91e-02 |
+| CUB-200-2011 | top-1 accuracy | 1 | Logit mix − Linear probe | +27.08 pp | [+25.77 pp, +28.38 pp] | 5/5 | 5/5 | 6.80e-231 |
+| CUB-200-2011 | top-1 accuracy | 1 | Logit mix − Zero-shot | +1.87 pp | [+1.18 pp, +2.57 pp] | 5/5 | 5/5 | 3.28e-03 |
+| CUB-200-2011 | top-1 accuracy | 2 | Logit mix − Linear probe | +17.69 pp | [+16.41 pp, +18.97 pp] | 5/5 | 5/5 | 8.56e-104 |
+| CUB-200-2011 | top-1 accuracy | 2 | Logit mix − Zero-shot | +3.98 pp | [+3.45 pp, +4.51 pp] | 5/5 | 5/5 | 1.10e-16 |
+| CUB-200-2011 | top-1 accuracy | 4 | Logit mix − Linear probe | +9.68 pp | [+9.32 pp, +10.04 pp] | 5/5 | 5/5 | 2.04e-47 |
+| CUB-200-2011 | top-1 accuracy | 4 | Logit mix − Zero-shot | +8.58 pp | [+8.09 pp, +9.08 pp] | 5/5 | 5/5 | 3.41e-47 |
+| CUB-200-2011 | top-1 accuracy | 8 | Logit mix − Linear probe | +4.58 pp | [+4.11 pp, +5.06 pp] | 5/5 | 5/5 | 2.51e-22 |
+| CUB-200-2011 | top-1 accuracy | 8 | Logit mix − Zero-shot | +13.93 pp | [+13.47 pp, +14.39 pp] | 5/5 | 5/5 | 3.05e-86 |
+| CUB-200-2011 | top-1 accuracy | 16 | Logit mix − Linear probe | +2.43 pp | [+2.22 pp, +2.64 pp] | 5/5 | 5/5 | 2.23e-09 |
+| CUB-200-2011 | top-1 accuracy | 16 | Logit mix − Zero-shot | +19.13 pp | [+18.84 pp, +19.42 pp] | 5/5 | 5/5 | 4.73e-162 |
+
+Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fewshot/fewshot-stats-per-seed.csv`, `outputs/metrics/fewshot/fewshot-stats-config.json`.
+
+**Verdict by dataset and shot count.** Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). Helps requires a seed 95% CI strictly above zero and at least 4/5 Holm-significant seeds with positive Δ. Hurts requires a CI strictly below zero and at least 4/5 Holm-significant seeds with negative Δ. All other cells are classified as no clear effect.
+
+| Dataset | Metric | k | Text-init vs random-init | Mix vs linear probe | Mix vs zero-shot |
+| --- | --- | --- | --- | --- | --- |
+| CIFAR-10 | top-1 accuracy | 1 | helps | helps | no clear effect |
+| CIFAR-10 | top-1 accuracy | 2 | helps | helps | helps |
+| CIFAR-10 | top-1 accuracy | 4 | helps | helps | helps |
+| CIFAR-10 | top-1 accuracy | 8 | helps | helps | helps |
+| CIFAR-10 | top-1 accuracy | 16 | helps | helps | helps |
+| Oxford-IIIT Pet | mean per-class accuracy | 1 | helps | helps | no clear effect |
+| Oxford-IIIT Pet | mean per-class accuracy | 2 | helps | helps | no clear effect |
+| Oxford-IIIT Pet | mean per-class accuracy | 4 | helps | helps | no clear effect |
+| Oxford-IIIT Pet | mean per-class accuracy | 8 | helps | helps | helps |
+| Oxford-IIIT Pet | mean per-class accuracy | 16 | helps | helps | helps |
+| CUB-200-2011 | top-1 accuracy | 1 | helps | helps | helps |
+| CUB-200-2011 | top-1 accuracy | 2 | helps | helps | helps |
+| CUB-200-2011 | top-1 accuracy | 4 | helps | helps | helps |
+| CUB-200-2011 | top-1 accuracy | 8 | helps | helps | helps |
+| CUB-200-2011 | top-1 accuracy | 16 | helps | helps | helps |
+
+Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fewshot/fewshot-stats-per-seed.csv`, `outputs/metrics/fewshot/fewshot-stats-config.json`.
+
+**Low-shot gap.** Mean differences from the zero-shot endpoint. Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`).
+
+| Dataset | Metric | k | Linear probe − zero-shot | Mix − zero-shot |
 | --- | --- | --- | --- | --- |
-| CIFAR-10 | 1 | helps | helps | no clear effect |
-| CIFAR-10 | 2 | helps | helps | helps |
-| CIFAR-10 | 4 | helps | helps | helps |
-| CIFAR-10 | 8 | helps | helps | helps |
-| CIFAR-10 | 16 | helps | helps | helps |
-| Oxford-IIIT Pet | 1 | helps | helps | no clear effect |
-| Oxford-IIIT Pet | 2 | helps | helps | no clear effect |
-| Oxford-IIIT Pet | 4 | helps | helps | no clear effect |
-| Oxford-IIIT Pet | 8 | helps | helps | helps |
-| Oxford-IIIT Pet | 16 | helps | helps | helps |
-| CUB-200-2011 | 1 | helps | helps | helps |
-| CUB-200-2011 | 2 | helps | helps | helps |
-| CUB-200-2011 | 4 | helps | helps | helps |
-| CUB-200-2011 | 8 | helps | helps | helps |
-| CUB-200-2011 | 16 | helps | helps | helps |
-
-Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fewshot/fewshot-stats-per-seed.csv`, `outputs/metrics/fewshot/fewshot-stats-config.json`.
-
-**Low-shot gap.** Mean primary-metric differences from the zero-shot endpoint.
-
-| Dataset | k | Linear probe − zero-shot | Mix − zero-shot |
-| --- | --- | --- | --- |
-| CIFAR-10 | 1 | -24.71 pp | +0.40 pp |
-| CIFAR-10 | 2 | -13.79 pp | +0.69 pp |
-| CIFAR-10 | 4 | -5.83 pp | +0.88 pp |
-| CIFAR-10 | 8 | -1.91 pp | +1.47 pp |
-| CIFAR-10 | 16 | +0.08 pp | +1.83 pp |
-| Oxford-IIIT Pet | 1 | -50.60 pp | +0.24 pp |
-| Oxford-IIIT Pet | 2 | -38.80 pp | +0.55 pp |
-| Oxford-IIIT Pet | 4 | -23.78 pp | +1.12 pp |
-| Oxford-IIIT Pet | 8 | -14.12 pp | +1.75 pp |
-| Oxford-IIIT Pet | 16 | -7.72 pp | +2.00 pp |
-| CUB-200-2011 | 1 | -25.20 pp | +1.87 pp |
-| CUB-200-2011 | 2 | -13.71 pp | +3.98 pp |
-| CUB-200-2011 | 4 | -1.09 pp | +8.58 pp |
-| CUB-200-2011 | 8 | +9.34 pp | +13.93 pp |
-| CUB-200-2011 | 16 | +16.70 pp | +19.13 pp |
+| CIFAR-10 | top-1 accuracy | 1 | -24.71 pp | +0.40 pp |
+| CIFAR-10 | top-1 accuracy | 2 | -13.79 pp | +0.69 pp |
+| CIFAR-10 | top-1 accuracy | 4 | -5.83 pp | +0.88 pp |
+| CIFAR-10 | top-1 accuracy | 8 | -1.91 pp | +1.47 pp |
+| CIFAR-10 | top-1 accuracy | 16 | +0.08 pp | +1.83 pp |
+| Oxford-IIIT Pet | mean per-class accuracy | 1 | -50.60 pp | +0.24 pp |
+| Oxford-IIIT Pet | mean per-class accuracy | 2 | -38.80 pp | +0.55 pp |
+| Oxford-IIIT Pet | mean per-class accuracy | 4 | -23.78 pp | +1.12 pp |
+| Oxford-IIIT Pet | mean per-class accuracy | 8 | -14.12 pp | +1.75 pp |
+| Oxford-IIIT Pet | mean per-class accuracy | 16 | -7.72 pp | +2.00 pp |
+| CUB-200-2011 | top-1 accuracy | 1 | -25.20 pp | +1.87 pp |
+| CUB-200-2011 | top-1 accuracy | 2 | -13.71 pp | +3.98 pp |
+| CUB-200-2011 | top-1 accuracy | 4 | -1.09 pp | +8.58 pp |
+| CUB-200-2011 | top-1 accuracy | 8 | +9.34 pp | +13.93 pp |
+| CUB-200-2011 | top-1 accuracy | 16 | +16.70 pp | +19.13 pp |
 
 Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`.
 
-**R21 ablation.** Δ is ablated − full on the primary metric. The zero-shot prompt comparison has one paired run and no seed CI. R21 applies Holm within each dataset across the ablation comparisons, with a separate family for the linear-probe control. R19 uses the few-shot method comparisons as its family within each dataset.
+**R21 ablation.** Δ is ablated − full. Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). The zero-shot prompt comparison has one paired run and no seed CI. R21 applies Holm within each dataset across the ablation comparisons, with a separate family for the linear-probe control. R19 uses the few-shot method comparisons as its family within each dataset.
 
-| Dataset | Component | Full arm | k | Mean Δ | Seed 95% CI | Runs full better | Runs Holm-significant |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CIFAR-10 | `text_initialization` | Text-init SGD | 1 | -13.80 pp | [-16.08 pp, -11.52 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `text_initialization` | Text-init SGD | 2 | -10.37 pp | [-14.00 pp, -6.73 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `text_initialization` | Text-init SGD | 4 | -0.92 pp | [-1.14 pp, -0.70 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `text_initialization` | Text-init SGD | 8 | -0.52 pp | [-0.58 pp, -0.47 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `text_initialization` | Text-init SGD | 16 | -0.40 pp | [-0.54 pp, -0.26 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `mixing_to_few_shot_only` | Logit mix | 1 | -25.12 pp | [-33.14 pp, -17.09 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `mixing_to_few_shot_only` | Logit mix | 2 | -14.49 pp | [-19.97 pp, -9.00 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `mixing_to_few_shot_only` | Logit mix | 4 | -6.70 pp | [-8.94 pp, -4.47 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `mixing_to_few_shot_only` | Logit mix | 8 | -3.38 pp | [-4.83 pp, -1.93 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `mixing_to_few_shot_only` | Logit mix | 16 | -1.75 pp | [-2.57 pp, -0.93 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `mixing_to_zero_shot_only` | Logit mix | 1 | -0.40 pp | [-0.88 pp, +0.07 pp] | 5/5 | 1/5 |
-| CIFAR-10 | `mixing_to_zero_shot_only` | Logit mix | 2 | -0.69 pp | [-1.00 pp, -0.39 pp] | 5/5 | 4/5 |
-| CIFAR-10 | `mixing_to_zero_shot_only` | Logit mix | 4 | -0.88 pp | [-1.23 pp, -0.53 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `mixing_to_zero_shot_only` | Logit mix | 8 | -1.47 pp | [-1.96 pp, -0.97 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `mixing_to_zero_shot_only` | Logit mix | 16 | -1.83 pp | [-2.25 pp, -1.41 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `alpha_selection` | Logit mix | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CIFAR-10 | `alpha_selection` | Logit mix | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CIFAR-10 | `alpha_selection` | Logit mix | 4 | -0.29 pp | [-0.71 pp, +0.13 pp] | 3/5 | 2/5 |
-| CIFAR-10 | `alpha_selection` | Logit mix | 8 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CIFAR-10 | `alpha_selection` | Logit mix | 16 | -0.16 pp | [-0.57 pp, +0.24 pp] | 4/5 | 1/5 |
-| CIFAR-10 | `starting_prompt` | Zero-shot | 0 | -1.49 pp | — | 1/1 | 1/1 |
-| CIFAR-10 | `starting_prompt` | Text-init SGD | 1 | -0.46 pp | [-0.83 pp, -0.09 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `starting_prompt` | Text-init SGD | 2 | +0.28 pp | [-0.01 pp, +0.57 pp] | 0/5 | 1/5 |
-| CIFAR-10 | `starting_prompt` | Text-init SGD | 4 | -0.08 pp | [-0.14 pp, -0.02 pp] | 4/5 | 0/5 |
-| CIFAR-10 | `starting_prompt` | Text-init SGD | 8 | -0.01 pp | [-0.03 pp, +0.00 pp] | 4/5 | 0/5 |
-| CIFAR-10 | `starting_prompt` | Text-init SGD | 16 | -0.04 pp | [-0.06 pp, -0.01 pp] | 5/5 | 0/5 |
-| CIFAR-10 | `starting_prompt` | Logit mix | 1 | -1.19 pp | [-1.33 pp, -1.05 pp] | 5/5 | 5/5 |
-| CIFAR-10 | `starting_prompt` | Logit mix | 2 | -1.19 pp | [-2.27 pp, -0.11 pp] | 5/5 | 4/5 |
-| CIFAR-10 | `starting_prompt` | Logit mix | 4 | -0.78 pp | [-1.40 pp, -0.16 pp] | 5/5 | 3/5 |
-| CIFAR-10 | `starting_prompt` | Logit mix | 8 | -0.50 pp | [-0.67 pp, -0.33 pp] | 5/5 | 4/5 |
-| CIFAR-10 | `starting_prompt` | Logit mix | 16 | -0.22 pp | [-0.44 pp, +0.00 pp] | 4/5 | 1/5 |
-| CIFAR-10 | `starting_prompt_control` | Linear probe | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CIFAR-10 | `starting_prompt_control` | Linear probe | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CIFAR-10 | `starting_prompt_control` | Linear probe | 4 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CIFAR-10 | `starting_prompt_control` | Linear probe | 8 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CIFAR-10 | `starting_prompt_control` | Linear probe | 16 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| Oxford-IIIT Pet | `text_initialization` | Text-init SGD | 1 | -54.19 pp | [-57.75 pp, -50.64 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `text_initialization` | Text-init SGD | 2 | -10.24 pp | [-11.16 pp, -9.32 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `text_initialization` | Text-init SGD | 4 | -10.73 pp | [-11.71 pp, -9.75 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `text_initialization` | Text-init SGD | 8 | -9.38 pp | [-10.25 pp, -8.51 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `text_initialization` | Text-init SGD | 16 | -8.49 pp | [-10.04 pp, -6.94 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `mixing_to_few_shot_only` | Logit mix | 1 | -50.84 pp | [-55.98 pp, -45.69 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `mixing_to_few_shot_only` | Logit mix | 2 | -39.34 pp | [-41.38 pp, -37.30 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `mixing_to_few_shot_only` | Logit mix | 4 | -24.90 pp | [-26.28 pp, -23.52 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `mixing_to_few_shot_only` | Logit mix | 8 | -15.87 pp | [-16.97 pp, -14.76 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `mixing_to_few_shot_only` | Logit mix | 16 | -9.72 pp | [-10.61 pp, -8.83 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `mixing_to_zero_shot_only` | Logit mix | 1 | -0.24 pp | [-0.66 pp, +0.17 pp] | 4/5 | 0/5 |
-| Oxford-IIIT Pet | `mixing_to_zero_shot_only` | Logit mix | 2 | -0.55 pp | [-0.89 pp, -0.20 pp] | 5/5 | 0/5 |
-| Oxford-IIIT Pet | `mixing_to_zero_shot_only` | Logit mix | 4 | -1.12 pp | [-2.02 pp, -0.22 pp] | 5/5 | 1/5 |
-| Oxford-IIIT Pet | `mixing_to_zero_shot_only` | Logit mix | 8 | -1.75 pp | [-2.17 pp, -1.32 pp] | 5/5 | 4/5 |
-| Oxford-IIIT Pet | `mixing_to_zero_shot_only` | Logit mix | 16 | -2.00 pp | [-2.43 pp, -1.58 pp] | 5/5 | 4/5 |
-| Oxford-IIIT Pet | `alpha_selection` | Logit mix | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| Oxford-IIIT Pet | `alpha_selection` | Logit mix | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| Oxford-IIIT Pet | `alpha_selection` | Logit mix | 4 | -1.76 pp | [-2.31 pp, -1.21 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `alpha_selection` | Logit mix | 8 | -1.50 pp | [-2.02 pp, -0.99 pp] | 5/5 | 4/5 |
-| Oxford-IIIT Pet | `alpha_selection` | Logit mix | 16 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Zero-shot | 0 | -3.42 pp | — | 1/1 | 1/1 |
-| Oxford-IIIT Pet | `starting_prompt` | Text-init SGD | 1 | -18.46 pp | [-21.54 pp, -15.38 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Text-init SGD | 2 | -0.30 pp | [-0.61 pp, +0.02 pp] | 4/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Text-init SGD | 4 | -0.50 pp | [-0.87 pp, -0.13 pp] | 5/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Text-init SGD | 8 | -0.35 pp | [-0.72 pp, +0.03 pp] | 5/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Text-init SGD | 16 | -0.31 pp | [-0.71 pp, +0.09 pp] | 5/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Logit mix | 1 | -3.47 pp | [-4.21 pp, -2.74 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Logit mix | 2 | -3.36 pp | [-3.95 pp, -2.78 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Logit mix | 4 | -3.50 pp | [-4.17 pp, -2.84 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Logit mix | 8 | -4.51 pp | [-5.36 pp, -3.66 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `starting_prompt` | Logit mix | 16 | -3.61 pp | [-4.38 pp, -2.85 pp] | 5/5 | 5/5 |
-| Oxford-IIIT Pet | `starting_prompt_control` | Linear probe | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt_control` | Linear probe | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt_control` | Linear probe | 4 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt_control` | Linear probe | 8 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| Oxford-IIIT Pet | `starting_prompt_control` | Linear probe | 16 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CUB-200-2011 | `text_initialization` | Text-init SGD | 1 | -20.46 pp | [-21.76 pp, -19.15 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `text_initialization` | Text-init SGD | 2 | -22.62 pp | [-23.38 pp, -21.85 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `text_initialization` | Text-init SGD | 4 | -9.50 pp | [-10.79 pp, -8.21 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `text_initialization` | Text-init SGD | 8 | -9.41 pp | [-10.66 pp, -8.16 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `text_initialization` | Text-init SGD | 16 | -9.05 pp | [-10.30 pp, -7.80 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_few_shot_only` | Logit mix | 1 | -27.08 pp | [-28.38 pp, -25.77 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_few_shot_only` | Logit mix | 2 | -17.69 pp | [-18.97 pp, -16.41 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_few_shot_only` | Logit mix | 4 | -9.68 pp | [-10.04 pp, -9.32 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_few_shot_only` | Logit mix | 8 | -4.58 pp | [-5.06 pp, -4.11 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_few_shot_only` | Logit mix | 16 | -2.43 pp | [-2.64 pp, -2.22 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_zero_shot_only` | Logit mix | 1 | -1.87 pp | [-2.57 pp, -1.18 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_zero_shot_only` | Logit mix | 2 | -3.98 pp | [-4.51 pp, -3.45 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_zero_shot_only` | Logit mix | 4 | -8.58 pp | [-9.08 pp, -8.09 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_zero_shot_only` | Logit mix | 8 | -13.93 pp | [-14.39 pp, -13.47 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `mixing_to_zero_shot_only` | Logit mix | 16 | -19.13 pp | [-19.42 pp, -18.84 pp] | 5/5 | 5/5 |
-| CUB-200-2011 | `alpha_selection` | Logit mix | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CUB-200-2011 | `alpha_selection` | Logit mix | 2 | +0.22 pp | [-0.40 pp, +0.83 pp] | 1/5 | 0/5 |
-| CUB-200-2011 | `alpha_selection` | Logit mix | 4 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CUB-200-2011 | `alpha_selection` | Logit mix | 8 | -1.23 pp | [-1.85 pp, -0.60 pp] | 5/5 | 2/5 |
-| CUB-200-2011 | `alpha_selection` | Logit mix | 16 | -0.92 pp | [-1.07 pp, -0.76 pp] | 5/5 | 2/5 |
-| CUB-200-2011 | `starting_prompt` | Zero-shot | 0 | -1.28 pp | — | 1/1 | 0/1 |
-| CUB-200-2011 | `starting_prompt` | Text-init SGD | 1 | -0.00 pp | [-0.18 pp, +0.17 pp] | 3/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt` | Text-init SGD | 2 | +0.02 pp | [-0.30 pp, +0.33 pp] | 2/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt` | Text-init SGD | 4 | -0.18 pp | [-0.64 pp, +0.28 pp] | 3/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt` | Text-init SGD | 8 | -0.25 pp | [-0.61 pp, +0.12 pp] | 3/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt` | Text-init SGD | 16 | -0.24 pp | [-0.54 pp, +0.07 pp] | 4/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt` | Logit mix | 1 | -1.38 pp | [-2.18 pp, -0.58 pp] | 5/5 | 2/5 |
-| CUB-200-2011 | `starting_prompt` | Logit mix | 2 | -0.55 pp | [-1.26 pp, +0.16 pp] | 4/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt` | Logit mix | 4 | -1.16 pp | [-1.55 pp, -0.76 pp] | 5/5 | 2/5 |
-| CUB-200-2011 | `starting_prompt` | Logit mix | 8 | -0.75 pp | [-1.10 pp, -0.39 pp] | 5/5 | 3/5 |
-| CUB-200-2011 | `starting_prompt` | Logit mix | 16 | -0.46 pp | [-0.73 pp, -0.19 pp] | 5/5 | 1/5 |
-| CUB-200-2011 | `starting_prompt_control` | Linear probe | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt_control` | Linear probe | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt_control` | Linear probe | 4 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt_control` | Linear probe | 8 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
-| CUB-200-2011 | `starting_prompt_control` | Linear probe | 16 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Dataset | Metric | Component | Full arm | k | Mean Δ | Seed 95% CI | Runs full better | Runs Holm-significant |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CIFAR-10 | top-1 accuracy | `text_initialization` | Text-init SGD | 1 | -13.80 pp | [-16.08 pp, -11.52 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `text_initialization` | Text-init SGD | 2 | -10.37 pp | [-14.00 pp, -6.73 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `text_initialization` | Text-init SGD | 4 | -0.92 pp | [-1.14 pp, -0.70 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `text_initialization` | Text-init SGD | 8 | -0.52 pp | [-0.58 pp, -0.47 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `text_initialization` | Text-init SGD | 16 | -0.40 pp | [-0.54 pp, -0.26 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 1 | -25.12 pp | [-33.14 pp, -17.09 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 2 | -14.49 pp | [-19.97 pp, -9.00 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 4 | -6.70 pp | [-8.94 pp, -4.47 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 8 | -3.38 pp | [-4.83 pp, -1.93 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 16 | -1.75 pp | [-2.57 pp, -0.93 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 1 | -0.40 pp | [-0.88 pp, +0.07 pp] | 5/5 | 1/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 2 | -0.69 pp | [-1.00 pp, -0.39 pp] | 5/5 | 4/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 4 | -0.88 pp | [-1.23 pp, -0.53 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 8 | -1.47 pp | [-1.96 pp, -0.97 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 16 | -1.83 pp | [-2.25 pp, -1.41 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `alpha_selection` | Logit mix | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `alpha_selection` | Logit mix | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `alpha_selection` | Logit mix | 4 | -0.29 pp | [-0.71 pp, +0.13 pp] | 3/5 | 2/5 |
+| CIFAR-10 | top-1 accuracy | `alpha_selection` | Logit mix | 8 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `alpha_selection` | Logit mix | 16 | -0.16 pp | [-0.57 pp, +0.24 pp] | 4/5 | 1/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Zero-shot | 0 | -1.49 pp | — | 1/1 | 1/1 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Text-init SGD | 1 | -0.46 pp | [-0.83 pp, -0.09 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Text-init SGD | 2 | +0.28 pp | [-0.01 pp, +0.57 pp] | 0/5 | 1/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Text-init SGD | 4 | -0.08 pp | [-0.14 pp, -0.02 pp] | 4/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Text-init SGD | 8 | -0.01 pp | [-0.03 pp, +0.00 pp] | 4/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Text-init SGD | 16 | -0.04 pp | [-0.06 pp, -0.01 pp] | 5/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Logit mix | 1 | -1.19 pp | [-1.33 pp, -1.05 pp] | 5/5 | 5/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Logit mix | 2 | -1.19 pp | [-2.27 pp, -0.11 pp] | 5/5 | 4/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Logit mix | 4 | -0.78 pp | [-1.40 pp, -0.16 pp] | 5/5 | 3/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Logit mix | 8 | -0.50 pp | [-0.67 pp, -0.33 pp] | 5/5 | 4/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt` | Logit mix | 16 | -0.22 pp | [-0.44 pp, +0.00 pp] | 4/5 | 1/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt_control` | Linear probe | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt_control` | Linear probe | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt_control` | Linear probe | 4 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt_control` | Linear probe | 8 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CIFAR-10 | top-1 accuracy | `starting_prompt_control` | Linear probe | 16 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `text_initialization` | Text-init SGD | 1 | -54.19 pp | [-57.75 pp, -50.64 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `text_initialization` | Text-init SGD | 2 | -10.24 pp | [-11.16 pp, -9.32 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `text_initialization` | Text-init SGD | 4 | -10.73 pp | [-11.71 pp, -9.75 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `text_initialization` | Text-init SGD | 8 | -9.38 pp | [-10.25 pp, -8.51 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `text_initialization` | Text-init SGD | 16 | -8.49 pp | [-10.04 pp, -6.94 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_few_shot_only` | Logit mix | 1 | -50.84 pp | [-55.98 pp, -45.69 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_few_shot_only` | Logit mix | 2 | -39.34 pp | [-41.38 pp, -37.30 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_few_shot_only` | Logit mix | 4 | -24.90 pp | [-26.28 pp, -23.52 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_few_shot_only` | Logit mix | 8 | -15.87 pp | [-16.97 pp, -14.76 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_few_shot_only` | Logit mix | 16 | -9.72 pp | [-10.61 pp, -8.83 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_zero_shot_only` | Logit mix | 1 | -0.24 pp | [-0.66 pp, +0.17 pp] | 4/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_zero_shot_only` | Logit mix | 2 | -0.55 pp | [-0.89 pp, -0.20 pp] | 5/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_zero_shot_only` | Logit mix | 4 | -1.12 pp | [-2.02 pp, -0.22 pp] | 5/5 | 1/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_zero_shot_only` | Logit mix | 8 | -1.75 pp | [-2.17 pp, -1.32 pp] | 5/5 | 4/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `mixing_to_zero_shot_only` | Logit mix | 16 | -2.00 pp | [-2.43 pp, -1.58 pp] | 5/5 | 4/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `alpha_selection` | Logit mix | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `alpha_selection` | Logit mix | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `alpha_selection` | Logit mix | 4 | -1.76 pp | [-2.31 pp, -1.21 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `alpha_selection` | Logit mix | 8 | -1.50 pp | [-2.02 pp, -0.99 pp] | 5/5 | 4/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `alpha_selection` | Logit mix | 16 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Zero-shot | 0 | -3.42 pp | — | 1/1 | 1/1 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Text-init SGD | 1 | -18.46 pp | [-21.54 pp, -15.38 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Text-init SGD | 2 | -0.30 pp | [-0.61 pp, +0.02 pp] | 4/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Text-init SGD | 4 | -0.50 pp | [-0.87 pp, -0.13 pp] | 5/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Text-init SGD | 8 | -0.35 pp | [-0.72 pp, +0.03 pp] | 5/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Text-init SGD | 16 | -0.31 pp | [-0.71 pp, +0.09 pp] | 5/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Logit mix | 1 | -3.47 pp | [-4.21 pp, -2.74 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Logit mix | 2 | -3.36 pp | [-3.95 pp, -2.78 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Logit mix | 4 | -3.50 pp | [-4.17 pp, -2.84 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Logit mix | 8 | -4.51 pp | [-5.36 pp, -3.66 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt` | Logit mix | 16 | -3.61 pp | [-4.38 pp, -2.85 pp] | 5/5 | 5/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt_control` | Linear probe | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt_control` | Linear probe | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt_control` | Linear probe | 4 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt_control` | Linear probe | 8 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| Oxford-IIIT Pet | mean per-class accuracy | `starting_prompt_control` | Linear probe | 16 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `text_initialization` | Text-init SGD | 1 | -20.46 pp | [-21.76 pp, -19.15 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `text_initialization` | Text-init SGD | 2 | -22.62 pp | [-23.38 pp, -21.85 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `text_initialization` | Text-init SGD | 4 | -9.50 pp | [-10.79 pp, -8.21 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `text_initialization` | Text-init SGD | 8 | -9.41 pp | [-10.66 pp, -8.16 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `text_initialization` | Text-init SGD | 16 | -9.05 pp | [-10.30 pp, -7.80 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 1 | -27.08 pp | [-28.38 pp, -25.77 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 2 | -17.69 pp | [-18.97 pp, -16.41 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 4 | -9.68 pp | [-10.04 pp, -9.32 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 8 | -4.58 pp | [-5.06 pp, -4.11 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_few_shot_only` | Logit mix | 16 | -2.43 pp | [-2.64 pp, -2.22 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 1 | -1.87 pp | [-2.57 pp, -1.18 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 2 | -3.98 pp | [-4.51 pp, -3.45 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 4 | -8.58 pp | [-9.08 pp, -8.09 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 8 | -13.93 pp | [-14.39 pp, -13.47 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `mixing_to_zero_shot_only` | Logit mix | 16 | -19.13 pp | [-19.42 pp, -18.84 pp] | 5/5 | 5/5 |
+| CUB-200-2011 | top-1 accuracy | `alpha_selection` | Logit mix | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `alpha_selection` | Logit mix | 2 | +0.22 pp | [-0.40 pp, +0.83 pp] | 1/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `alpha_selection` | Logit mix | 4 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `alpha_selection` | Logit mix | 8 | -1.23 pp | [-1.85 pp, -0.60 pp] | 5/5 | 2/5 |
+| CUB-200-2011 | top-1 accuracy | `alpha_selection` | Logit mix | 16 | -0.92 pp | [-1.07 pp, -0.76 pp] | 5/5 | 2/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Zero-shot | 0 | -1.28 pp | — | 1/1 | 0/1 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Text-init SGD | 1 | -0.00 pp | [-0.18 pp, +0.17 pp] | 3/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Text-init SGD | 2 | +0.02 pp | [-0.30 pp, +0.33 pp] | 2/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Text-init SGD | 4 | -0.18 pp | [-0.64 pp, +0.28 pp] | 3/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Text-init SGD | 8 | -0.25 pp | [-0.61 pp, +0.12 pp] | 3/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Text-init SGD | 16 | -0.24 pp | [-0.54 pp, +0.07 pp] | 4/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Logit mix | 1 | -1.38 pp | [-2.18 pp, -0.58 pp] | 5/5 | 2/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Logit mix | 2 | -0.55 pp | [-1.26 pp, +0.16 pp] | 4/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Logit mix | 4 | -1.16 pp | [-1.55 pp, -0.76 pp] | 5/5 | 2/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Logit mix | 8 | -0.75 pp | [-1.10 pp, -0.39 pp] | 5/5 | 3/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt` | Logit mix | 16 | -0.46 pp | [-0.73 pp, -0.19 pp] | 5/5 | 1/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt_control` | Linear probe | 1 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt_control` | Linear probe | 2 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt_control` | Linear probe | 4 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt_control` | Linear probe | 8 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
+| CUB-200-2011 | top-1 accuracy | `starting_prompt_control` | Linear probe | 16 | +0.00 pp | [+0.00 pp, +0.00 pp] | 0/5 | 0/5 |
 
 Source: `outputs/metrics/ablation/ablation-summary.csv`, `outputs/metrics/ablation/ablation-config.json`.
 
-**R23 CUB-200-2011 species outcomes.** Mix relative to the linear probe on the separate support draw.
+**R23 CUB-200-2011 species outcomes.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw. Mix relative to the linear probe.
 
 | Outcome | Species | Share |
 | --- | --- | --- |
@@ -264,7 +264,7 @@ Source: `outputs/metrics/ablation/ablation-summary.csv`, `outputs/metrics/ablati
 
 Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
 
-**R23 largest species gains and losses.**
+**R23 largest species gains and losses.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw.
 
 | Group | Species | Test count | Linear probe | Mix | Δ |
 | --- | --- | --- | --- | --- | --- |

@@ -2,10 +2,44 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from clip_lab.results_report import group_scores, percent, pp, read_csv, replace_blocks, verdict
+from clip_lab.results_report import (
+    H1, H2, comparison_tables, group_scores, percent, pp, read_csv, read_stats_csv,
+    replace_blocks, verdict,
+)
 
 
 class ResultsReportTests(unittest.TestCase):
+    def test_h1_labels_each_datasets_primary_metric(self):
+        metrics = {"oxford_iiit_pet": "mean_per_class_accuracy", "cifar10": "top1_accuracy"}
+        stats = {
+            "mean_delta": "0.02", "delta_seed_ci_low": "0.01", "delta_seed_ci_high": "0.03",
+            "n_seeds": "1", "seeds_other_better": "1", "seeds_significant_other_better": "1",
+        }
+        run = {"mcnemar_p_holm": "0.01", "significant_holm": "True", "delta": "0.02"}
+        summary = {}
+        per_seed = {}
+        for dataset, metric in metrics.items():
+            for reference, other in (H1, *H2, ("zero_shot", "linear_probe")):
+                key = (dataset, "1", reference, other, metric)
+                summary[key] = stats
+                per_seed[(*key, "0")] = run
+
+        h1 = comparison_tables(metrics, ("1",), ("0",), summary, per_seed, "95%")["h1"]
+        self.assertIn("| Dataset | Metric | k |", h1)
+        self.assertIn("| Oxford-IIIT Pet | mean per-class accuracy | 1 |", h1)
+        self.assertIn("| CIFAR-10 | top-1 accuracy | 1 |", h1)
+
+    def test_stats_csv_rejects_metric_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = Path("stats.csv")
+            (root / path).write_text(
+                "dataset,metric\noxford_iiit_pet,mean_per_class_accuracy\noxford_iiit_pet,top1_accuracy\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "stats.csv.*oxford_iiit_pet.*top1_accuracy.*mean_per_class_accuracy"):
+                read_stats_csv(root, path, {"oxford_iiit_pet": "mean_per_class_accuracy"})
+
     def test_group_scores_by_arm_and_primary_metric(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
