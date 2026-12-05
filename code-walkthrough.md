@@ -15,14 +15,30 @@
     │   │   ├── evaluate.py        "nhạc trưởng": ghép tất cả lại, chạy đánh giá
     │   │   ├── metrics.py         tính accuracy, F1, confusion matrix
     │   │   ├── reporting.py       từ kết quả → bảng CSV + biểu đồ
-    │   │   └── gallery.py         tạo kho ảnh Pet để demo tìm kiếm
+    │   │   ├── gallery.py         tạo kho ảnh Pet để demo tìm kiếm
+    │   │   ├── features.py        R13: chạy CLIP một lần, lưu vector ảnh ra .npy (cache)
+    │   │   ├── predictions.py     ghi/đọc dự đoán TỪNG ảnh (.predictions.jsonl)
+    │   │   ├── statistics.py      R19: bootstrap, McNemar, Holm trên kết quả đã lưu
+    │   │   ├── results_report.py  R24: sinh bảng kết quả few-shot vào báo cáo
+    │   │   ├── error_analysis.py  R23: phân tích lỗi theo lớp trên CUB-200
+    │   │   ├── openai_reproduction.py  R05: chạy lại bằng code gốc openai/CLIP
+    │   │   └── fewshot/           ← PHẦN CẢI TIẾN CỦA NHÓM (mục 5)
+    │   │       ├── contracts.py   kiểu dữ liệu FeatureBundle/FeaturePartition + mã băm
+    │   │       ├── cache.py       gói train_pool + validation + vector prompt (không có test)
+    │   │       ├── prompts.py     dựng W_text từ prompt khởi đầu
+    │   │       ├── sampling.py    bốc k ảnh mỗi lớp theo seed
+    │   │       ├── classifiers.py linear probe, SGD text/random-init, logit mix
+    │   │       ├── selection.py   chọn siêu tham số trên validation → freeze.json
+    │   │       ├── runner.py      chạy test một lần theo freeze (clip-eval fewshot)
+    │   │       └── artifacts.py   ghi kết quả, kiểm tra freeze
     │   └── app.py                 giao diện demo Gradio
     │
     ├── ⚙️ PHÒNG ĐIỀU KHIỂN – cấu hình, không có logic
     │   └── configs/
     │       ├── eval/              mỗi dataset 1 file: tên lớp, model, seed, tỉ lệ validation
     │       ├── prompts/           bộ prompt gốc của OpenAI (baseline)
-    │       └── experiments/       các bộ prompt nhóm tự đề xuất để thử
+    │       ├── experiments/       các bộ prompt nhóm tự đề xuất + lưới chạy few-shot (fewshot.yaml)
+    │       └── fewshot/           giao thức few-shot (protocol-v1.yaml) + 2 file ablation
     │
     ├── 📦 KHO – dữ liệu vào và kết quả ra
     │   ├── data/                  chỉ có README; ảnh tải về cache/ (không đưa lên Git)
@@ -42,7 +58,7 @@
 
 ## 2. Entry point (điểm vào)
 
-Entry point là chỗ chương trình bắt đầu chạy khi bạn gõ lệnh. Repo này có 3 entry point và 1 lối tắt.
+Entry point là chỗ chương trình bắt đầu chạy khi bạn gõ lệnh. Repo có các entry point sau (4 dòng cuối thuộc phần few-shot, xem mục 5).
 
 | Cửa                                 | Lệnh gõ                  | Chạy vào hàm nào        | Làm gì                           |
 |-------------------------------------|--------------------------|-------------------------|----------------------------------|
@@ -50,6 +66,10 @@ Entry point là chỗ chương trình bắt đầu chạy khi bạn gõ lệnh. 
 | Tạo kho ảnh                         | `clip-gallery ...`       | `gallery.py` → `main()` | Chuẩn bị ảnh Pet cho demo        |
 | Demo                                | `python app.py`          | `app.py` → `main()`     | Mở giao diện web                 |
 | Lối tắt: Colab                      | chạy từng cell           | `colab_setup.ipynb`     | Cài đặt rồi gọi lại cửa đánh giá |
+| Cache đặc trưng (R13)               | `python -m clip_lab.features --config ...` | `features.py` → `main()` | Chạy CLIP một lần, lưu vector ảnh |
+| Few-shot (R18/R20)                  | `clip-eval fewshot`      | `cli.py` → `fewshot/runner.py` → `run_fewshot()` | Chọn trên validation, chạy test |
+| Thống kê (R19)                      | `clip-eval stats fewshot` | `cli.py` → `statistics.py` → `fewshot_statistics()` | CI, McNemar, Holm |
+| Bảng báo cáo (R24)                  | `python -m clip_lab.results_report --update-report ...` | `results_report.py` | Ghi bảng vào final-report.md |
 
 -   Nơi bắt đầu có thể được nhận ra ở `pyproject.toml` (mục `[project.scripts]`).
 
@@ -65,11 +85,11 @@ Entry point là chỗ chương trình bắt đầu chạy khi bạn gõ lệnh. 
 -   **Stratified split (chia phân tầng):** khi cắt 10% làm validation, cắt đều từng lớp.
 -   **Shape** `[N, 512]`**:** ma trận N hàng, 512 cột. Mỗi hàng là embedding của một ảnh.
 
-![Sơ đồ 1](docs/assets/code-walkthrough/media/image1.png)
+![Sơ đồ 1](assets/code-walkthrough/media/image1.png)
 
-![Sơ đồ 2](docs/assets/code-walkthrough/media/image2.png)
+![Sơ đồ 2](assets/code-walkthrough/media/image2.png)
 
-![Sơ đồ 3](docs/assets/code-walkthrough/media/image3.png)
+![Sơ đồ 3](assets/code-walkthrough/media/image3.png)
 
 Phần 3: một số file phụ trợ
 
@@ -83,7 +103,7 @@ Top-k và argsort: np.argsort(scores) trả về thứ tự vị trí khi sắp 
 
 Quy trình chạy của demo
 
-![Sơ đồ 4](docs/assets/code-walkthrough/media/image4.png)
+![Sơ đồ 4](assets/code-walkthrough/media/image4.png)
 
 **W3 – Dữ liệu và tiền xử lý**
 
@@ -93,7 +113,7 @@ Quy trình chạy của demo
 
 Định nghĩa: DataLoader lấy lần lượt các mẫu từ Dataset, gom thành từng lô (batch), rồi đưa ra từng lô một.
 
-![Sơ đồ 5](docs/assets/code-walkthrough/media/image5.png)
+![Sơ đồ 5](assets/code-walkthrough/media/image5.png)
 
 2.  Tiền xử lí ảnh:
 
@@ -112,7 +132,7 @@ Quy trình chạy của demo
 
 Bước 2 và 3 thay đổi **hình học** của ảnh
 
-![Sơ đồ 6](docs/assets/code-walkthrough/media/image6.png)
+![Sơ đồ 6](assets/code-walkthrough/media/image6.png)
 
 Bước 2: resize và “bicubic”
 
@@ -136,7 +156,7 @@ Bước 2: resize và “bicubic”
 
 2.  Phải khớp với lúc huấn luyện (lý do quan trọng với nhóm
 
-    ![Sơ đồ 7](docs/assets/code-walkthrough/media/image7.png)
+    ![Sơ đồ 7](assets/code-walkthrough/media/image7.png)
 
 3.  Tiền xử lí văn bản
 
@@ -168,17 +188,17 @@ Bước 2: resize và “bicubic”
     Padding (đệm): các câu trong lô dài ngắn khác nhau, nhưng tensor phải hình chữ nhật, nên câu ngắn được đệm thêm token vô nghĩa cho bằng câu dài nhất.  
     attention\_mask: mảng 1/0 đánh dấu token thật (1) và token đệm (0), để mô hình bỏ qua phần đệm.
 
-    ![Sơ đồ 8](docs/assets/code-walkthrough/media/image8.png)
+    ![Sơ đồ 8](assets/code-walkthrough/media/image8.png)
 
 4.  Nối lại thành 1 bức tranh hoàn chỉnh (W3.1 -&gt; W3.3)
 
-    ![Sơ đồ 9](docs/assets/code-walkthrough/media/image9.png)
+    ![Sơ đồ 9](assets/code-walkthrough/media/image9.png)
 
     **W4.Kiến trúc ViT-B/32**
 
     **4.1 mã hóa ảnh**
 
-    ![Sơ đồ 10](docs/assets/code-walkthrough/media/image10.png)
+    ![Sơ đồ 10](assets/code-walkthrough/media/image10.png)
 
 **Bước 2: Cắt ô và chiếu (patch embedding).**  
 Ảnh 224×224 chia cho ô 32×32 được lưới **7×7 = 49 ô**. Đây chính là con số "/32" trong tên ViT-B/32. Mỗi ô có 32 × 32 × 3 = **3.072 số**, được nhân với một ma trận đã học để còn **768 số**. (MỖI ĐIỂM CÓ 3 KÊNH MÀU RGB NÊN NHÂN THÊM 3)
@@ -211,7 +231,7 @@ Bước 5: 12 lớp Transformer (trái tim của mô hình). Mỗi lớp gồm 2
 
     Bước 8: Chuẩn hóa L2 để vector có độ dài 1. Bước này do sentence-transformers làm khi code nhóm truyền normalize\_embeddings=True.
 
-    ![Sơ đồ 11](docs/assets/code-walkthrough/media/image11.png)
+    ![Sơ đồ 11](assets/code-walkthrough/media/image11.png)
 
     4.2 Bộ mã hóa văn bản
 
@@ -339,3 +359,343 @@ W4.4 các tham số chia làm 2 loại
 | device                | cuda / mps / cpu             | tự chọn trong model.py                 | Thiết bị chạy                            | Chỉ ảnh hưởng tốc độ (có thể lệch rất nhỏ ở chữ số thập phân)             |
 
 **Câu chốt khi vấn đáp:** *"Nhóm không thay đổi kiến trúc hay trọng số. Thứ nhóm điều chỉnh là pipeline xung quanh mô hình, chủ yếu là bộ prompt, và việc chọn prompt được làm trên validation để tránh rò rỉ dữ liệu."*
+
+## 5. Phần few-shot: cải tiến của nhóm (R13–R21)
+
+Mục 3–4 giải thích cách CLIP biến ảnh và chữ thành vector. Mục này giải thích phần **nhóm tự làm thêm**: dùng **vài ảnh có nhãn** để phân loại tốt hơn zero-shot, mà vẫn **không sửa trọng số CLIP**.
+
+### 5.0. Bài toán và các khái niệm cần biết trước
+
+**Bài toán.** Bài báo CLIP (mục 3.1.5, Hình 6) chỉ ra một nghịch lý: khi mỗi lớp chỉ có 1–2 ảnh có nhãn, việc học một bộ phân loại trên đặc trưng CLIP lại cho kết quả **tệ hơn zero-shot**, tức tệ hơn cả khi không dùng ảnh nào. Trung bình phải có khoảng 4 ảnh mỗi lớp thì mới bằng zero-shot. Nhóm thử hai cách để không lãng phí "kiến thức sẵn có" trong câu prompt:
+
+1. **Text-init:** khởi tạo bộ phân loại bằng chính vector văn bản của prompt, rồi mới học tiếp.
+2. **Logit mix:** cộng điểm zero-shot với điểm của bộ phân loại học được, theo một tỉ lệ chọn trên validation.
+
+**Khái niệm:**
+
+- **k-shot (few-shot):** mỗi lớp chỉ có **k ảnh có nhãn** để học. Ví dụ Oxford Pet có 37 lớp, với k = 2 thì cả tập huấn luyện chỉ có 37 × 2 = **74 ảnh**. Nhóm thử k ∈ {1, 2, 4, 8, 16}. Trường hợp k = 0 chính là zero-shot.
+- **Support set (tập hỗ trợ):** chính k × C ảnh được bốc ra để học (C là số lớp).
+- **Đặc trưng đóng băng (frozen features):** CLIP chỉ chạy để lấy vector 512 số cho mỗi ảnh. Trọng số CLIP **không bao giờ bị sửa**. Mọi thứ nhóm học là một lớp tuyến tính nhỏ đặt phía sau.
+- **Bộ phân loại tuyến tính (linear head):** một ma trận **W** kích thước [C, 512] và vector **b** [C]. Điểm của ảnh x cho lớp c là `x · W[c] + b[c]`, lớp nào điểm cao nhất thì đoán lớp đó. Với Pet: W có 37 × 512 = 18.944 số, b có 37 số.
+- **Logit:** điểm thô của mỗi lớp *trước* softmax. Logit có thể âm hoặc lớn hơn 1, chưa phải xác suất.
+- **Tham số và siêu tham số:** *tham số* là những số được học tự động (W, b). *Siêu tham số* là những núm người chọn trước khi học (learning rate, λ, C, α, β). Nhóm chọn siêu tham số **trên validation**, không bao giờ chọn trên test.
+- **Seed (hạt giống ngẫu nhiên):** con số khởi đầu cho bộ sinh ngẫu nhiên. Cùng seed thì bốc ra cùng một bộ ảnh. Seed khác thì bốc ra bộ khác. Nhóm chạy 5 seed (0–4) để biết kết quả có phụ thuộc vào "may rủi khi bốc ảnh" hay không.
+
+> **Ý quan trọng nhất của cả phần này:** zero-shot **cũng là một bộ phân loại tuyến tính**, với W = ma trận vector văn bản [C, 512] và b = 0.
+> Điểm zero-shot = `x · W_text[c]` = cosine giữa ảnh và prompt của lớp c (vì cả hai đã chuẩn hóa L2, xem W4.1 bước 8).
+> Vì zero-shot và linear probe có **cùng hình dạng** nên mới có thể dùng cái này khởi tạo cái kia (text-init) hoặc cộng điểm hai cái lại với nhau (logit mix).
+
+### 5.1. Bức tranh tổng thể: dữ liệu chảy qua các file
+
+    ảnh train / validation / test
+            │  (1) features.py: chạy CLIP MỘT LẦN, lưu .npy
+            ▼
+    data/cache/features/<dataset>/<revision>/*_features.npy   [N, 512]
+            │
+            │  (2) fewshot/cache.py + fewshot/prompts.py
+            ▼
+    FeatureBundle = train_pool + validation + W_text      ← KHÔNG có test
+            │
+            │  (3) fewshot/selection.py: run_validation()
+            │      với mỗi k: bốc ảnh (sampling.py) → học mọi cấu hình
+            │      (classifiers.py) → chấm trên validation → chọn tốt nhất
+            ▼
+    outputs/metrics/fewshot/<dataset>/selection/freeze.json   ← "niêm phong" lựa chọn
+            │
+            │  (4) fewshot/runner.py: run_fewshot()
+            │      mở test LẦN ĐẦU → học lại đúng như freeze → chấm test MỘT lần
+            ▼
+    <dataset>/test/*.json + *.predictions.jsonl  →  fewshot-test.csv
+            │
+            │  (5) statistics.py (clip-eval stats fewshot)
+            ▼
+    fewshot-stats-*.csv (khoảng tin cậy, McNemar, Holm)  →  results_report.py → bảng trong báo cáo
+
+| Bước | Lệnh gõ | File chính | Task |
+|---|---|---|---|
+| 1. Cache đặc trưng | `python -m clip_lab.features --config configs/eval/<ds>.yaml` | `features.py` | R13 |
+| 2–4. Chọn trên validation rồi chạy test | `clip-eval fewshot` (thêm `--dry-run` để xem lưới mà không chạy) | `fewshot/runner.py`, `fewshot/selection.py` | R14–R18, R20 |
+| 5. Thống kê | `clip-eval stats fewshot` | `statistics.py`, `metrics.py` | R19 |
+| 6. Bảng báo cáo | `python -m clip_lab.results_report --update-report reports/final-report.md` | `results_report.py` | R24 |
+
+Cấu hình nằm ở hai file:
+
+- `configs/fewshot/protocol-v1.yaml`: **giao thức**, gồm k, seed, lưới siêu tham số, độ đo chính và prompt khởi đầu.
+- `configs/experiments/fewshot.yaml`: **lưới chạy test**, gồm dataset, phương pháp và thư mục output.
+
+Hai file phải khớp nhau. Nếu lệch, `load_experiment()` báo lỗi và dừng.
+
+### 5.2. Bước 1: cache đặc trưng ảnh (`features.py`, R13)
+
+**Vì sao cần cache?** CLIP đóng băng, nên vector của một ảnh **không bao giờ đổi**. Trong khi đó, khâu chọn siêu tham số phải học **hàng trăm** bộ phân loại cho mỗi dataset (xem 5.6). Chạy lại ViT-B/32 cho từng lần học như vậy là lãng phí. Vì vậy `get_features()` chỉ chạy CLIP **một lần cho mỗi split**, rồi lưu thành:
+
+    data/cache/features/cifar10/327ab67.../
+        train_pool_features.npy   [45000, 512] float32   (~92 MB)
+        train_pool_targets.npy    [45000]       nhãn
+        train_pool_item_ids.npy   [45000]       tên/ID từng ảnh
+        train_pool_manifest.json  "lý lịch": model, tiền xử lý, mã băm từng file
+
+**Khái niệm: mã băm nội dung (content hash, SHA-256).** Đây là một "vân tay" 64 ký tự tính từ nội dung. Chỉ cần đổi một byte là vân tay đổi hoàn toàn. Code dùng `content_hash()` (cho dict) và `array_hash()` (cho mảng numpy) để phát hiện cache cũ hoặc bị sửa.
+
+Lần sau gọi lại, code **không tin cache một cách mù quáng** mà kiểm tra:
+
+- Mã băm từng file `.npy` có khớp manifest không.
+- `item_ids` có đúng thứ tự split hiện tại không. Nếu không, hàng i của features có thể không còn là ảnh i.
+- Model revision và cấu hình tiền xử lý có khớp không. Thư mục được đặt tên theo revision nên đổi model thì không dùng nhầm cache cũ.
+- Mọi hàng có độ dài 1 không (đã chuẩn hóa L2).
+
+Khi ghi cache, code ghi vào thư mục tạm trước, rồi mới chuyển sang chỗ thật, và ghi **manifest sau cùng**. Nếu máy tắt giữa chừng thì không có manifest, nên lần sau code biết cache này hỏng.
+
+### 5.3. Bước 2: gói dữ liệu cho khâu chọn (`fewshot/cache.py`, `fewshot/contracts.py`)
+
+`prepare_feature_bundle()` gom 3 thứ thành một `FeatureBundle`:
+
+| Thành phần | Là gì | Ví dụ Pet |
+|---|---|---|
+| `train_pool` | train chính thức trừ phần validation: **chỗ duy nhất được bốc ảnh k-shot** | 3.312 ảnh |
+| `validation` | 10% train, chia phân tầng với seed 42: **chỗ duy nhất dùng để chọn siêu tham số** | 368 ảnh |
+| `text` (`TextClassifier`) | W_text [C, 512] dựng từ prompt khởi đầu (`fewshot/prompts.py`) | 37 × 512 |
+
+**Test không có trong bundle.** Hàm chọn siêu tham số chỉ nhận bundle, nên về cấu trúc, nó **không thể** nhìn thấy test. Đây là cách code chống rò rỉ dữ liệu (data leakage), không chỉ dựa vào lời hứa "nhóm không nhìn test".
+
+Prompt khởi đầu lấy đúng prompt đã chọn trên validation ở phần zero-shot:
+
+- CIFAR-10: 18 prompt gốc của OpenAI (`paper_release_cifar10`).
+- Pet: `task_aware_ensemble`.
+- CUB: `field_guide`.
+
+Các prompt này được ghi cứng trong `protocol-v1.yaml`, mục `starting_prompts`.
+
+`FeaturePartition.validate()` kiểm tra: không trùng ID, mọi lớp đều có mặt, nhãn nằm trong khoảng hợp lệ, vector có độ dài 1.
+
+### 5.4. Bước 3: bốc k ảnh mỗi lớp (`fewshot/sampling.py`, R14)
+
+```python
+for label, name in enumerate(class_names):
+    rows = sorted(np.flatnonzero(partition.targets == label).tolist(), key=partition.sample_ids.__getitem__)
+    rng = np.random.default_rng(np.random.SeedSequence([seed, label]))
+    selected.extend(np.asarray(rows)[rng.permutation(len(rows))[:k]].tolist())
+```
+
+Đọc từng dòng:
+
+1. Lấy mọi ảnh của lớp `label` trong `train_pool`, rồi **sắp theo ID**. Như vậy thứ tự không phụ thuộc vào cách file được đọc từ đĩa.
+2. Tạo bộ sinh ngẫu nhiên từ cặp **(seed, label)**. Mỗi lớp có một dòng ngẫu nhiên riêng.
+3. Xáo trộn toàn bộ danh sách (`permutation`) rồi lấy **k ảnh đầu**.
+
+**Tính chất "lồng nhau" (nested).** Phép xáo trộn **không phụ thuộc k**, nên bộ ảnh của k = 2 luôn **chứa** bộ ảnh của k = 1. Ví dụ lớp "cat", seed 0, xáo ra thứ tự [812, 37, 4410, …]:
+
+- k = 1 lấy [812].
+- k = 2 lấy [812, 37].
+- k = 4 lấy [812, 37, 4410, …].
+
+Nhờ vậy, khi so k = 1 với k = 2, chênh lệch đến từ **ảnh thêm vào**, không phải do "bốc lại một bộ khác may hơn".
+
+**Cùng một bộ ảnh cho mọi phương pháp.** Với mỗi (k, seed), linear probe, text-init, random-init và logit mix đều học trên **đúng cùng k × C ảnh**. Đây là **so sánh cặp (paired)**: khác biệt giữa các phương pháp không thể do may rủi khi bốc ảnh.
+
+`training_arrays()` kiểm tra lại: đúng k ảnh mỗi lớp, không trùng, rồi trả về `x` [k·C, 512] và `y` [k·C] ở dạng float64.
+
+### 5.5. Bước 4: năm "arm" để so sánh (`fewshot/classifiers.py`, R15–R17)
+
+**Khái niệm: arm.** Một arm là một nhánh thí nghiệm, tức một cách phân loại được đánh giá riêng. Mọi arm đều ra cùng một dạng `LinearHead(weights [C, 512], bias [C])` và tính điểm bằng `scores = features @ weights.T + bias`. Riêng logit mix là tổ hợp điểm của hai arm khác.
+
+| Arm | Hàm | Học gì | Vai trò |
+|---|---|---|---|
+| `zero_shot` | (không học) | W = W_text, b = 0 | điểm xuất phát, k = 0 |
+| `linear_probe` | `fit_linear_probe` | W, b từ k ảnh, học đến hội tụ | **baseline** theo bài báo |
+| `text_init_sgd` | `fit_sgd(initialization="text")` | bắt đầu từ W_text, 200 bước SGD | **cải tiến 1** |
+| `random_init_sgd` | `fit_sgd(initialization="random")` | bắt đầu ngẫu nhiên, 200 bước SGD | **đối chứng** của cải tiến 1 |
+| `logit_mix` | `mix_logits` | trộn zero-shot với linear probe | **cải tiến 2** |
+
+#### (a) Linear probe: baseline
+
+```python
+estimator = LogisticRegression(C=c, solver="lbfgs", fit_intercept=True, tol=tolerance, max_iter=max_iterations)
+```
+
+- **Logistic regression (hồi quy logistic nhiều lớp):** một bộ phân loại tuyến tính, học W, b sao cho softmax của `x·Wᵀ + b` gán xác suất cao cho nhãn đúng. Đây chính là "linear probe" mà bài báo dùng (Phụ lục A.3).
+- **L-BFGS:** một thuật toán tối ưu "thông minh" hơn gradient descent thường. Nó ước lượng độ cong của hàm mất mát để đi những bước lớn mà vẫn đúng hướng, nên hội tụ nhanh với bài toán lồi.
+- **C (nghịch đảo của độ chính quy):** C nhỏ thì phạt trọng số lớn mạnh, mô hình "dè dặt". C lớn thì gần như không phạt và mô hình bám sát dữ liệu. Lưới thử: C ∈ {0,001; 0,01; …; 1000}.
+- Code yêu cầu **hội tụ thật sự** (tol = 1e-6, tối đa 5000 vòng). Nếu sklearn cảnh báo chưa hội tụ thì cấu hình đó bị loại (`FitError`), không được chọn.
+
+#### (b) SGD với text-init và random-init: cải tiến 1 và đối chứng
+
+```python
+if initialization == "text":
+    initial = text.weights.astype(np.float64).copy()          # W bắt đầu = vector prompt
+else:
+    rng = np.random.default_rng(sample.seed)
+    initial = rng.normal(size=text.weights.shape)
+    initial /= np.linalg.norm(initial, axis=1, keepdims=True)  # cùng độ dài 1 như W_text
+...
+def objective():
+    return cross_entropy(x @ weights.T + bias, y) + regularization / 2 * weights.square().sum()
+for step in range(steps):            # steps = 200
+    loss = objective(); loss.backward(); optimizer.step()
+```
+
+- **SGD (gradient descent):** mỗi bước, tính độ dốc (gradient) của hàm mất mát rồi đi ngược chiều một đoạn bằng **learning rate (lr)**. Ở đây mỗi bước dùng **toàn bộ** k·C ảnh (full batch), không có momentum.
+- **Cross-entropy:** hàm mất mát = −log(xác suất mô hình gán cho nhãn đúng). Đoán đúng và tự tin thì loss gần 0. Đoán đều cho mọi lớp thì loss = ln(C).
+- **λ (regularization):** cộng thêm λ/2 · ‖W‖² vào loss để phạt trọng số lớn. Chú ý: λ kéo W **về 0**, chứ **không** kéo về W_text.
+- **Ngân sách cố định 200 bước**, không dừng sớm. Hai arm dùng **cùng** lr, λ, số bước, nên khác biệt chỉ còn ở **điểm xuất phát**. Đó chính là thứ giả thuyết H1 muốn đo.
+- Vector khởi tạo ngẫu nhiên cũng được chuẩn hóa về độ dài 1, để không arm nào được lợi vì có trọng số "to" hơn ngay từ đầu.
+- Chạy trên **CPU, float64** để mọi máy ra cùng kết quả (tái lập được).
+
+**Ở bước 0, text-init chính là zero-shot.** Trong `selection.py`, code còn chấm riêng một lần "`text_init_zero_update`" để kiểm chứng điều này.
+
+**Nhận xét quan trọng, nối với W4.3 (logit_scale):** cosine giữa ảnh và các prompt rất sát nhau (thường chỉ quanh 0,2–0,3), mà code **không nhân logit_scale**. Vì vậy ở bước 0, softmax gần như **chia đều** cho mọi lớp. Loss trong file kết quả thật cho thấy đúng như vậy:
+
+| Dataset, k | lr chọn | loss bước 0 | ln(C) (đoán đều) | loss bước 200 |
+|---|---|---|---|---|
+| Pet, k = 1 | 0,1 | 3,677 | 3,611 | 3,537 |
+| Pet, k = 2 | 1,0 | 3,497 | 3,611 | 2,612 |
+| CIFAR-10, k = 1 | 0,1 | 2,246 | 2,303 | 1,852 |
+
+Nghĩa là text-init **xếp hạng đúng như zero-shot nhưng "không tự tin"**. Để giảm loss, SGD phải kéo W đi khá xa. Với lr lớn (1,0), W đi xa đến mức thứ hạng ban đầu bị phá. Đây là một lý do khiến text-init SGD vẫn **thấp hơn zero-shot** ở CIFAR-10 và Pet (xem báo cáo mục 7.3).
+
+#### (c) Logit mix: cải tiến 2
+
+```python
+result = (1 - alpha) * beta * zero_shot_cosines + alpha * linear_probe_logits
+```
+
+- **α (alpha), trọng số cho phần học được.** α = 0 là zero-shot thuần, α = 1 là linear probe thuần. Lưới thử: {0; 0,25; 0,5; 0,75; 1}.
+- **β (beta), hệ số phóng to cosine.** Cosine chỉ quanh 0,2–0,3, trong khi logit của linear probe thường lớn hơn nhiều lần. Không có β thì phần zero-shot gần như không đóng góp gì. **β đóng đúng vai trò của logit_scale ở W4.3.** Lưới thử: {1; 10; 100}. Trên thực tế validation hay chọn β = 100, khớp với logit_scale ≈ 100 của CLIP.
+- **Logit mix dùng linear probe (L-BFGS), không dùng text-init.** Đây là hai cải tiến **độc lập**.
+
+**Ví dụ số (minh họa).** Ảnh một con mèo, α = 0,5, β = 100:
+
+| Lớp | cosine zero-shot | 50 × cosine | logit probe (k = 1, học lệch) | 0,5 × logit | **tổng** |
+|---|---|---|---|---|---|
+| cat | 0,30 | 15,0 | 0,2 | 0,1 | **15,1** |
+| dog | 0,27 | 13,5 | 1,0 | 0,5 | 14,0 |
+
+Nếu chỉ dùng probe thì sẽ đoán sai "dog". Nhờ phần zero-shot mà kết quả vẫn đúng "cat". Khi k lớn, probe đáng tin hơn, và validation sẽ tự chọn α lớn hơn.
+
+### 5.6. Bước 5: chọn siêu tham số trên validation (`fewshot/selection.py`, `run_validation`)
+
+Với **mỗi dataset, mỗi k**, hàm làm theo thứ tự:
+
+1. Bốc 5 bộ ảnh (seed 0–4) bằng `sample_k_shot`.
+2. **Linear probe:** thử 7 giá trị C × 5 seed = 35 lần học. Chọn C cho điểm trung bình 5 seed cao nhất.
+3. **SGD:** thử 3 lr × 4 λ = 12 cấu hình, × 5 seed × 2 arm = 120 lần học. Chọn **một cặp (lr, λ) chung** cho cả text-init và random-init.
+4. **Logit mix:** thử 5 α × 3 β = 15 cấu hình × 5 seed, dùng đúng các probe đã chọn ở bước 2.
+5. `choose_candidate()`: điểm của một cấu hình = **trung bình độ đo chính qua 5 seed** (và qua 2 arm với SGD). Nếu hòa thì so macro-F1, nếu vẫn hòa thì lấy cấu hình đứng trước trong lưới.
+
+**Độ đo chính:** CIFAR-10 và CUB dùng top-1 accuracy. Pet dùng **mean per-class accuracy**, giống bài báo (xem R06).
+
+**Điểm cần hiểu kỹ: chọn lr chung bằng trung bình của hai arm.** Cách này đảm bảo so sánh text-init với random-init là công bằng (cùng siêu tham số). Đổi lại, siêu tham số bị kéo về phía hợp với random-init. Số thật trên validation của Pet, k = 1:
+
+| lr | λ | text-init | random-init | trung bình |
+|---|---|---|---|---|
+| 0,01 | 0 | **85,66%** | 2,81% | 44,23% |
+| 0,1 | 0,01 | 73,35% | 22,52% | **47,93%** ← được chọn |
+| 1,0 | 0 | 50,04% | 40,28% | 45,16% |
+
+Với lr nhỏ (0,01), text-init gần như đứng yên ở zero-shot nên rất tốt. Nhưng random-init không học được gì: 2,81% ≈ đoán bừa 1/37. Trung bình hai arm vì vậy chọn lr lớn hơn. Từ k = 2, lr = 1,0 được chọn, và text-init trên Pet tụt xuống khoảng 58%. Đây là **hệ quả của quy tắc chọn**, không phải "thêm dữ liệu làm mô hình tệ đi".
+
+**Niêm phong: `freeze.json`.** Kết quả chọn được ghi vào file này, gồm:
+
+- Toàn bộ giao thức.
+- Danh sách ảnh đã bốc cho từng (k, seed).
+- Siêu tham số chọn cho từng k.
+- Mã băm SHA-256 của chính file.
+
+Ví dụ CIFAR-10:
+
+| k | C (probe) | lr, λ (SGD) | α, β (mix) |
+|---|---|---|---|
+| 1 | 1 | 0,1; 0 | 0,5; 10 |
+| 4 | 1000 | 1,0; 0,001 | 0,25; 100 |
+| 16 | 10 | 1,0; 0 | 0,75; 100 |
+
+### 5.7. Bước 6: chạy test một lần (`fewshot/runner.py`, R18/R20)
+
+Đơn vị công việc là một **`Cell(dataset, method, k, seed)`**.
+
+Một bẫy dễ nhầm: cột `method` trong CSV là tên **lệnh** (`baseline` / `init` / `mix` / `zero_shot`), còn cột `arm` mới là **cách phân loại thật**. `method = init` sinh ra **hai** dòng, `arm = text_init_sgd` và `arm = random_init_sgd`. Khi vẽ hình hoặc làm bảng phải nhóm theo **`arm`**. Nếu nhóm theo `method`, hai arm sẽ bị trộn lẫn.
+
+`run_fewshot()` làm theo thứ tự:
+
+1. Nạp bundle (không có test). Nếu đã có `freeze.json` thì đọc lại, chưa có thì chạy `run_validation()`.
+2. `validate_frozen()`: kiểm tra mã băm của freeze. Kiểm tra giao thức và dữ liệu không đổi. **Bốc lại** ảnh và so với danh sách trong freeze. **Chỉ khi qua bước này mới mở test.**
+3. `check_test_partition()`: test phải cùng model và tiền xử lý, và **không có ID nào trùng** với train_pool hay validation.
+4. `_fit_and_score()`: học lại đúng bộ phân loại theo siêu tham số đã niêm phong, trên đúng bộ ảnh đã bốc, rồi chấm test.
+5. Ghi mỗi dòng thành một file `.json` (độ đo, cấu hình, mã băm freeze, môi trường) và một file `.predictions.jsonl` (dự đoán **từng ảnh**, cần cho McNemar). Sau đó dựng lại `fewshot-test.csv`.
+
+Vài cơ chế bảo vệ khác:
+
+- Ô nào đã có kết quả thì bỏ qua, trừ khi thêm `--force`.
+- Nếu trong thư mục có kết quả sinh từ một freeze **khác**, code từ chối chạy. Nhờ vậy không thể trộn kết quả của hai lần chọn.
+
+Tổng số dòng: 3 dataset × (1 zero-shot + 5 k × 5 seed × 4 arm) = 3 × 101 = **303 dòng**.
+
+### 5.8. Bước 7: thống kê (`statistics.py`, `metrics.py`, R19)
+
+Kết quả có hai nguồn dao động khác nhau, nên code đo cả hai:
+
+| Loại khoảng tin cậy | Đo cái gì | Cách tính |
+|---|---|---|
+| **Seed CI** | Bốc **bộ ảnh huấn luyện** khác thì kết quả dao động bao nhiêu | khoảng Student-t của trung bình 5 seed (`seed_mean_ci`) |
+| **Bootstrap CI** | Giữ nguyên mô hình, nếu **tập test** được lấy mẫu khác thì sao | lấy mẫu lại ảnh test có hoàn lại 10.000 lần, lấy phân vị 2,5% và 97,5% (`bootstrap_ci`) |
+
+**McNemar (`mcnemar_test`).** Kiểm định này so hai arm **trên cùng từng ảnh test**, và chỉ quan tâm những ảnh mà hai bên **bất đồng**. Ví dụ:
+
+- 120 ảnh: A đúng, B sai.
+- 80 ảnh: A sai, B đúng.
+
+Nếu A và B ngang tài thì 200 ảnh bất đồng này phải chia khoảng 50/50, giống tung đồng xu. Code dùng kiểm định nhị thức chính xác (`binomtest(120, 200, 0.5)`) để xem lệch 120/80 có thể do may rủi hay không. McNemar luôn dùng đúng/sai top-1 của từng ảnh, kể cả với Pet.
+
+**Holm-Bonferroni (`holm_bonferroni`).** Làm nhiều kiểm định cùng lúc thì dễ "may mắn" có kết quả có ý nghĩa. Holm sắp các p-value tăng dần, rồi nhân p nhỏ nhất với m, p thứ hai với m − 1, và cứ thế. Cách này làm ngưỡng chặt hơn. Code áp Holm trong từng dataset.
+
+Các cặp so sánh được khai báo ở `FEWSHOT_COMPARISONS`. Cặp quan trọng nhất là `random_init_sgd` với `text_init_sgd`, vì nó cô lập đúng tác động của điểm khởi đầu.
+
+### 5.9. Ablation (R21): tách đóng góp từng thành phần
+
+**Ablation:** bỏ hoặc thay **một** thành phần, giữ nguyên phần còn lại, để xem thành phần đó đóng góp bao nhiêu.
+
+| Thành phần bị bỏ | Làm thế nào | Có cần chạy lại không |
+|---|---|---|
+| Khởi tạo bằng văn bản | so text-init với random-init | không, dùng arm có sẵn |
+| Phần zero-shot trong mix | so mix với linear probe (α = 1) | không |
+| Phần học được trong mix | so mix với zero-shot (α = 0) | không |
+| Việc chọn α trên validation | `configs/fewshot/ablation-fixed-alpha.yaml`: α cố định 0,5, β vẫn chọn | có |
+| Prompt khởi đầu đã chọn | `configs/fewshot/ablation-single-prompt.yaml`: chỉ dùng "a photo of a {}." rồi chọn lại siêu tham số | có |
+
+Hai file ablation giống hệt `protocol-v1.yaml`, chỉ khác đúng một dòng cấu hình.
+
+### 5.10. Tham số pipeline của phần few-shot (bổ sung cho bảng Loại B)
+
+| Tham số | Giá trị | Ở đâu | Vai trò | Nếu đổi |
+|---|---|---|---|---|
+| k_values | 1, 2, 4, 8, 16 | protocol-v1.yaml | số ảnh mỗi lớp | trục ngang của đường cong accuracy theo k |
+| seeds | 0–4 | protocol-v1.yaml | 5 lần bốc ảnh khác nhau | ít seed thì khoảng tin cậy rộng, khó kết luận |
+| c_values | 0,001 → 1000 | protocol-v1.yaml | độ chính quy của linear probe | |
+| learning_rates, lambdas | {0,01; 0,1; 1}, {0; 0,001; 0,01; 0,1} | protocol-v1.yaml | lưới cho SGD | lr lớn thì W đi xa khỏi W_text |
+| steps | 200 | protocol-v1.yaml | ngân sách SGD cố định | nhiều bước hơn thì lợi thế của text-init có thể biến mất (hàm lồi, cùng điểm hội tụ) |
+| alpha_values, beta_values | {0 … 1}, {1; 10; 100} | protocol-v1.yaml | lưới cho logit mix | |
+| primary_metrics | top-1 / MPCA (Pet) | protocol-v1.yaml | độ đo dùng để chọn | đổi độ đo thì có thể chọn cấu hình khác |
+| initialization_aggregation | trung bình 2 arm | protocol-v1.yaml | quy tắc chọn lr chung | chọn riêng thì text-init có lẽ sẽ chọn lr nhỏ, ở gần zero-shot |
+
+### 5.11. Câu hỏi vấn đáp thường gặp
+
+**Vì sao không fine-tune cả CLIP cho nhanh?**
+Với 1–16 ảnh mỗi lớp mà sửa 151 triệu tham số thì gần như chắc chắn bị overfit. Chạy cũng tốn GPU. Học một lớp tuyến tính trên đặc trưng đóng băng là đúng cách bài báo đánh giá few-shot.
+
+**Làm sao chứng minh không rò rỉ test?**
+Có ba lớp bảo vệ:
+
+1. Hàm chọn chỉ nhận `FeatureBundle`, mà bundle không chứa test.
+2. Test chỉ được mở sau khi `validate_frozen()` qua.
+3. `check_test_partition()` cấm trùng ID giữa test với train hoặc validation.
+
+**Vì sao text-init vẫn thua zero-shot ở CIFAR và Pet?**
+Xem 5.5(b) và 5.6. Text-init xuất phát đúng tại zero-shot nhưng "không tự tin" vì thiếu logit_scale. Lr được chọn chung cho hai arm lại lớn, nên 200 bước SGD kéo W ra xa W_text.
+
+**Logit mix khác gì Tip-Adapter?**
+Tip-Adapter (Zhang và cộng sự, 2022) cũng cộng điểm zero-shot với một điểm học từ k-shot. Phần học của họ là một "cache" so khớp ảnh mới với từng ảnh support. Nhóm dùng **linear probe** thay cho cache, và chọn α, β trên validation. Ý tưởng trộn hai nguồn **không phải mới**, nên báo cáo phải trích dẫn Tip-Adapter.
+
+**Vì sao dùng float64 và CPU cho SGD?**
+Để bất kỳ ai chạy lại cũng ra **đúng từng chữ số**. GPU và float32 có thể lệch nhẹ do thứ tự cộng số thực.
+
+**Câu chốt khi vấn đáp:** *"CLIP vẫn đóng băng. Nhóm chỉ học một lớp tuyến tính nhỏ trên đặc trưng 512 chiều. Vì zero-shot cũng là một lớp tuyến tính, nhóm dùng nó làm điểm khởi đầu (text-init) hoặc cộng điểm với lớp học được (logit mix). Mọi siêu tham số được chọn trên validation rồi niêm phong trong freeze.json trước khi mở test."*
