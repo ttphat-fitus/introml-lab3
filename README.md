@@ -1,131 +1,151 @@
-# Lab 03 — CLIP prompt study and demo
+# Lab 03 — Few-shot adaptation of frozen CLIP ViT-B/32
 
-This repository compares zero-shot prompt strategies for `sentence-transformers/clip-ViT-B-32` and provides a local image/text search demo. The selected model revision and the OpenAI paper-release prompt revision are pinned in the configs.
+This project uses **CLIP** (Radford et al., 2021) with the checkpoint `sentence-transformers/clip-ViT-B-32` (revision pinned in `configs/eval/*.yaml`). The CLIP encoders stay frozen throughout.
 
-## Research question
+- **Main contribution (Lab 03 Option 2):** use k = 1–16 labeled images per class without losing zero-shot knowledge. The project compares a linear probe (the paper's baseline), SGD started from the text embeddings against the same SGD started from random weights, and a mix of zero-shot and linear-probe logits. Datasets: CIFAR-10, Oxford-IIIT Pet, and **CUB-200-2011**, a new dataset that is not in the paper.
+- **Additional work:** a prompt-selection study on CIFAR-10 and Pet, and a Gradio demo.
 
-Does a small task-aware prompt set, averaged in embedding space, improve validation-selected zero-shot classification over the prompts released with CLIP? The study compares general-object CIFAR-10 with fine-grained Oxford-IIIT Pet. It uses validation labels to select a prompt strategy, then evaluates the frozen strategy and paper-aligned baseline on the official test split. No model weights are fine-tuned.
+| Link | |
+|---|---|
+| Report | [`reports/final-report.md`](reports/final-report.md) (results: Section 7) |
+| Dataset (CUB-200-2011) | https://drive.google.com/drive/folders/1nnbrw3yCTJrKkSgxpPktF5CK6Vxgbojj?usp=sharing |
+| Code explanation | [`code-walkthrough.md`](code-walkthrough.md) |
 
-The original paper’s metrics are reported as external context. Results from this repository use the selected B-32 checkpoint and are not an exact reproduction of every original CLIP result.
+## Results
 
-## Current result snapshot
+Primary metric: top-1 accuracy (CIFAR-10, CUB) and mean per-class accuracy (Pet). Few-shot values are means over 5 seeds.
 
-Validation selected `thumbnail` for CIFAR-10 and `task_aware_ensemble` for Oxford-IIIT Pet. On the official test splits, CIFAR-10 changed from 89.82% to 89.67% top-1 accuracy (−0.15 percentage points), while Oxford-IIIT Pet changed from 87.54% to 88.42% (+0.87 points). Macro-F1 deltas were −0.15 points and +1.28 points, respectively. The task-aware prompts helped on Oxford-IIIT Pet but not CIFAR-10; the report preserves both outcomes.
+| Dataset | Zero-shot | Linear probe k=1 | Mix k=1 | Linear probe k=16 | Mix k=16 |
+|---|---:|---:|---:|---:|---:|
+| CIFAR-10 | 89.82 | 65.11 | 90.22 | 89.90 | **91.65** |
+| Oxford-IIIT Pet | 88.22 | 37.62 | 88.46 | 80.50 | **90.22** |
+| CUB-200-2011 | 53.05 | 27.85 | 54.93 | 69.75 | **72.19** |
 
-Full metrics and run provenance are in `outputs/metrics/<dataset>/`; report-ready tables and the comparison figure are in `outputs/metrics/` and `outputs/figures/`. The paper’s zero-shot ViT-B/32 figures (Radford et al., arXiv Table 11: 91.3% top-1 on CIFAR-10 and 87.0% mean per-class accuracy on Oxford-IIIT Pet) are kept as separate external references in [paper-reference-results.csv](reports/paper-reference-results.csv). The project’s CIFAR-10 baseline is 1.48 points below the paper (89.82% vs. 91.3%); its Oxford-IIIT Pet baseline is 0.25 points above it when measured with the paper’s metric (87.25% vs. 87.0% mean per-class accuracy). The 95.1% CIFAR-10 figure is the paper’s linear probe result (Table 10), not a zero-shot result, and is not used as a reference here.
+## How the study works
 
-## Environment setup
+1. **Encode once.** Each image goes through the frozen CLIP image encoder once, and the 512-d features are cached.
+2. **Sample k shots.** For each k ∈ {1, 2, 4, 8, 16} and each seed 0–4, k images per class are drawn from the train split (validation and test excluded). All methods use the same draw.
+3. **Fit four classifiers on the features:**
+   - a linear probe (the paper's baseline);
+   - SGD started from the prompt embeddings (*text-init*);
+   - the same SGD started from random weights (the control);
+   - a *logit mix* of the form `(1−α)·β·cosine + α·probe logits`.
+4. **Select on validation, then freeze.** The hyperparameters (C, learning rate, λ, α, β) are chosen on the validation split only. The choices are saved with hashes in `freeze.json`.
+5. **Test once.** The test split is opened only after the freeze has been verified. Each configuration is scored once, and per-image predictions are saved.
+6. **Analyse.** Seed and bootstrap confidence intervals, McNemar tests with Holm correction, ablations (R21), figures (R22) and the CUB error analysis (R23).
 
-Requirements: Python 3.11 and [uv](https://docs.astral.sh/uv/).
+## 1. Install
 
-```bash
-uv sync --locked
-```
-
-### Google Colab
-
-Open [`notebooks/colab_setup.ipynb`](notebooks/colab_setup.ipynb) in Colab (Runtime → T4 GPU) and run the cells in order. Colab uses Python 3.12, so the notebook installs the package with `pip install --ignore-requires-python -e .` on top of Colab's CUDA build of PyTorch; the editable install is required because configs are resolved relative to the source tree. It stores datasets on Google Drive through `LAB3_DATA_DIR`, while model files stay in Colab's local Hugging Face cache. It checks the CIFAR-10 validation baseline against the recorded result. For the exact locked environment, use the `uv sync --locked` cell at the end of the notebook.
-
-## Week 2 few-shot method layer
-
-The shared method APIs now provide nested k-shot sampling, a converged linear-probe reference, matched random/text initialization and calibrated logit mixing. Selection uses validation only and exports a content-identified freeze plus paired per-example predictions. The [protocol](reports/fewshot-protocol.md) defines the study; the [handoff guide](docs/fewshot-handoff.md) documents cache/runner/statistics integration.
-
-```bash
-uv run --locked python -m unittest discover -s tests -v
-uv run --locked python examples/fewshot_handoff.py --synthetic
-```
-
-The example checks the complete handoff with explicitly synthetic inputs. Its scores are not CLIP benchmark results. R13 image caching is integrated: `python -m clip_lab.fewshot.cache` prepares a verified train/validation bundle for real runs; see the [handoff commands](docs/fewshot-handoff.md#reproduce-correctness-evidence). R18 adds `clip-eval fewshot` (see below). R19 adds `clip-eval stats` (see below). New zero-shot runs also save prediction JSONL sidecars; historical aggregate-only artifacts remain readable but cannot support paired statistics.
-
-The first inference command downloads the pinned model revision to the Hugging Face cache. The first dataset command downloads the selected dataset into `data/cache/torchvision`. See [data/README.md](data/README.md) for source, split, attribution, and usage notes. Override the dataset root with `LAB3_DATA_DIR` if needed. For CUB-200-2011 (R10/R27), download `CUB_200_2011.tgz` from CaltechDATA or the [group shared Google Drive mirror](https://drive.google.com/drive/folders/1nnbrw3yCTJrKkSgxpPktF5CK6Vxgbojj?usp=sharing) and extract it into `data/cache/cub200/CUB_200_2011/`.
-
-## Evaluation workflow
-
-Run the baseline on validation data first:
+Requires [uv](https://docs.astral.sh/uv/). uv downloads Python 3.11 by itself, and the project only supports 3.11.
 
 ```bash
-uv run clip-eval baseline --config configs/eval/cifar10.yaml --split validation
-uv run clip-eval baseline --config configs/eval/oxford_iiit_pet.yaml --split validation
+curl -LsSf https://astral.sh/uv/install.sh | sh     # Windows: powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+git clone https://github.com/ttphat-fitus/introml-lab3.git
+cd introml-lab3
+uv sync --locked                                     # creates .venv with the exact versions in uv.lock
 ```
 
-Select a candidate prompt using validation data only:
+Without uv, use `python3.11 -m venv .venv`, activate it, run `pip install -e .`, and drop the `uv run --locked` prefix from every command below.
+
+## 2. Check the code and the reported results (~3 minutes, no data or model needed)
+
+All test predictions from the full runs are committed in `outputs/`. These commands recompute the report's numbers from those files:
 
 ```bash
-uv run clip-eval select --config configs/eval/cifar10.yaml
-uv run clip-eval select --config configs/eval/oxford_iiit_pet.yaml
+uv run --locked python -m unittest discover -s tests
+#   -> Ran 118 tests ... OK (skipped=1)
+
+uv run --locked python -m clip_lab.publication
+#   -> Validated 303 frozen rows; 16 paired CUB examples; Pet selection diagnostic checked.
+
+uv run --locked python -m clip_lab.results_report --check reports/final-report.md
+#   -> no output, exit code 0: every table in the report matches the saved CSVs
+
+uv run --locked clip-eval stats fewshot --output-dir outputs/tmp/stats
+diff outputs/tmp/stats/fewshot-stats-summary.csv outputs/metrics/fewshot/fewshot-stats-summary.csv && echo IDENTICAL
 ```
 
-Each selection command writes a JSON file under `outputs/metrics/<dataset>/`. After the selected strategy is frozen, evaluate it alongside the paper-aligned project baseline on the official test split. Replace the example path with the selection JSON produced above:
+## 3. Data
+
+CIFAR-10 and Oxford-IIIT Pet download automatically into `data/cache/torchvision/`. **CUB-200-2011 must be downloaded by hand.** Get `CUB_200_2011.tgz` (MD5 `97eceeb196236b17998738112f37df78`) from the Drive link above or from [CaltechDATA](https://data.caltech.edu/records/65de6-vp158), then:
 
 ```bash
-uv run clip-eval final \
-  --config configs/eval/cifar10.yaml \
-  --selection outputs/metrics/cifar10/selection_validation_<run-id>.json
-
-uv run clip-eval final \
-  --config configs/eval/oxford_iiit_pet.yaml \
-  --selection outputs/metrics/oxford_iiit_pet/selection_validation_<run-id>.json
+mkdir -p data/cache/cub200
+tar -xzf CUB_200_2011.tgz -C data/cache/cub200      # -> data/cache/cub200/CUB_200_2011/images.txt must exist
 ```
 
-The final result JSON includes top-1 accuracy, macro-F1, per-class metrics, confusion matrix, dataset/model/prompt provenance, split indices, environment, runtime, and metric deltas. A companion `_per_class.csv` is written for individual baseline runs.
+If `LAB3_DATA_DIR` is set, **all** datasets are read from that one folder, and CUB must then be at `$LAB3_DATA_DIR/CUB_200_2011/`. Leave it unset to use the paths above.
 
-Few-shot test grid (R18). Hyperparameters are selected once per dataset on validation only, then frozen. Each test cell is scored once with the frozen settings. Grid in `configs/experiments/fewshot.yaml`:
+Sources, licenses and a mirror for the slow Oxford host are listed in [`data/README.md`](data/README.md). Every validation set is a stratified 10% of the official train split (seed 42). The official test split is never used for selection.
+
+## 4. Run the experiments
+
+The first run downloads the model (~0.6 GB). The code uses a CUDA GPU if one is available, otherwise MPS or the CPU.
+
+**Small run (CPU is fine).** This reruns the full few-shot pipeline for Pet into a new folder:
 
 ```bash
-uv run clip-eval fewshot --dry-run                                   # print the grid, load nothing
-uv run clip-eval fewshot --datasets cifar10 --k 1 --seeds 0          # small subset
-uv run clip-eval fewshot --cache-root data/cache/features-v2 --force # recompute existing cells
+uv run --locked clip-eval fewshot --datasets oxford_iiit_pet --output-dir outputs/tmp/pet
+uv run --locked clip-eval stats fewshot --results-dir outputs/tmp/pet --datasets oxford_iiit_pet
 ```
 
-`--datasets/--k/--seeds/--methods` only restrict the test cells. Selection always uses the full protocol. A cell that already has results is skipped unless `--force` is given. Results go to `outputs/metrics/fewshot/fewshot-test.csv`, with one JSON + predictions JSONL per row under `<dataset>/test/`, and run info goes in `runs/`.
+The pipeline encodes the images, selects hyperparameters on validation, freezes them, and then scores the test split once. Compare `outputs/tmp/pet/fewshot-test.csv` with the Pet rows of `outputs/metrics/fewshot/fewshot-test.csv`.
 
-Statistics (R19). `clip-eval stats` reads saved result JSONs and their `.predictions.jsonl` sidecars; it loads no model or data. It reports percentile-bootstrap 95% CIs over test examples, paired bootstrap CIs of the metric difference, exact McNemar tests with Holm correction, and Student-t CIs over the five few-shot seeds. The metric is each dataset's primary metric from the protocol. Aggregate-only historical results are listed as unavailable.
+**Full reproduction, in order:**
+
+| Step | Command |
+|---|---|
+| Prompt study: select on validation, then test | `uv run --locked clip-eval select --config configs/eval/cifar10.yaml`<br>`uv run --locked clip-eval final --config configs/eval/cifar10.yaml --selection outputs/metrics/cifar10/selection_validation_<run-id>.json`<br>(repeat with `oxford_iiit_pet.yaml`) |
+| Few-shot grid (3 datasets × k ∈ {1,2,4,8,16} × 5 seeds) | `uv run --locked clip-eval fewshot` |
+| Statistics | `uv run --locked clip-eval stats fewshot` |
+| Ablations | `uv run --locked clip-eval fewshot --config configs/experiments/ablation-fixed-alpha.yaml`<br>`uv run --locked clip-eval fewshot --config configs/experiments/ablation-single-prompt.yaml`<br>`uv run --locked clip-eval stats ablation --variant fixed_alpha=outputs/metrics/ablation/fixed_alpha --variant single_prompt=outputs/metrics/ablation/single_prompt` |
+| Figures | `uv run --locked python -m clip_lab.fewshot_reporting` |
+| CUB error analysis | `uv run --locked python -m clip_lab.error_analysis` |
+| Report tables | `uv run --locked python -m clip_lab.results_report --update-report reports/final-report.md` |
+
+- `clip-eval fewshot` skips cells that already have results. Add `--force` to recompute them, or `--output-dir outputs/tmp/<name>` to keep the committed results untouched.
+- The committed results were produced on Kaggle with [`notebooks/r20_fewshot_kaggle.ipynb`](notebooks/r20_fewshot_kaggle.ipynb) and [`notebooks/r21_ablation_kaggle.ipynb`](notebooks/r21_ablation_kaggle.ipynb). A GPU is recommended for the full grid. For Google Colab, use [`notebooks/colab_setup.ipynb`](notebooks/colab_setup.ipynb).
+
+## 5. Demo
 
 ```bash
-uv run clip-eval stats fewshot                       # -> outputs/metrics/fewshot/fewshot-stats-{rows,per-seed,summary}.csv
-uv run clip-eval stats prompts --results outputs/metrics/*/final_test_*.json \
-    outputs/metrics/cifar10/r05_openai_reproduction_test_*.json   # -> outputs/metrics/prompt-stats.csv
+uv run --locked clip-gallery --count-per-class 3   # build a small Pet gallery (train images only)
+uv run --locked python app.py                       # open the URL printed by Gradio
 ```
 
-Few-shot comparisons (delta = other − reference): text-init vs linear probe, logit mix vs linear probe, text-init vs random-init (initialization only), and each method vs zero-shot.
+The demo has zero-shot classification of an uploaded image and text/image search over the gallery.
 
-- `k=0` is one zero-shot cell per dataset, regardless of seed or method. The full grid is 3 × (1 + 5 k × 5 seeds × 3 methods) = **228 cells**.
-- **Each `init` cell writes 2 rows**, `arm=text_init_sgd` and `arm=random_init_sgd` (the random-init control, same frozen SGD settings). So the CSV has **303 rows**. Filter on `method` + `arm`, not on `method` alone.
-
-## Local demo
-
-Build the model-versioned image gallery from a deterministic sample of the Oxford-IIIT Pet `trainval` split; the official test images are excluded:
-
-```bash
-uv run clip-gallery --count-per-class 3
-```
-
-Launch the local Gradio app:
-
-```bash
-uv run python app.py
-```
-
-Open the local address printed by Gradio. The app supports zero-shot classification for an uploaded image and candidate labels, plus text-to-image and image-to-image search over the local gallery. Scores are relative similarities, not calibrated probabilities. Uploaded images are used for inference and are not added to the gallery.
-
-## Project map
+## 6. Repository layout
 
 ```text
-configs/eval/           Dataset and model revisions
-configs/prompts/        Pinned paper-release class names and templates
-configs/experiments/    Preregistered prompt candidates and selection metric
-data/README.md          Dataset source and local data policy
-docs/project-board.md   Five-member owners, reviewers, milestones, gates
-reports/paper-review.md Paper fact sheet and related work
-reports/research-protocol.md
-reports/final-report.md Final Lab 03 report and measured results
-src/clip_lab/           Shared model, dataset, evaluation, and gallery code
-outputs/metrics/        Compact JSON/CSV experiment results
-openspec/changes/       Proposal, behavior specs, design, implementation tasks
+configs/              dataset configs, prompts, few-shot protocol and grids
+src/clip_lab/         model, data, evaluation, statistics, reporting
+src/clip_lab/fewshot/ k-shot sampling, classifiers, validation selection, test runner
+tests/                unit tests
+notebooks/            Colab and Kaggle notebooks
+outputs/              committed results (JSON/CSV, per-image predictions) and figures
+reports/              final report, paper review, protocols
+app.py                demo
 ```
 
-Downloaded data, model caches, gallery images, and image embeddings stay local and are ignored by Git. Keep report tables/figures and compact metric outputs in the repository when preparing the hand-in.
+## 7. Troubleshooting
 
-## Lab report and team plan
+| Problem | Fix |
+|---|---|
+| CUB `FileNotFoundError` | Check that `data/cache/cub200/CUB_200_2011/images.txt` exists and that `LAB3_DATA_DIR` is unset |
+| Oxford-IIIT Pet download hangs | Use the mirror in `data/README.md` |
+| `clip-eval fewshot` finishes instantly | The cells already exist: use `--output-dir outputs/tmp/...` or `--force` |
+| Error about a different freeze manifest | The output folder holds another selection's results: use a new `--output-dir` |
+| GPU out of memory | Add `--batch-size 16` |
 
-The paper review includes the problem, method, results, dataset/source notes, limitations, and CoOp/CoCoOp related work. The experiment protocol and team review gates are in [reports/research-protocol.md](reports/research-protocol.md); owners and relative milestones are in [docs/project-board.md](docs/project-board.md). Replace Member 1–5 with actual names at kickoff and keep the sign-off record current.
+## 8. Team
+
+| Member | Main tasks |
+|---|---|
+| Phát | Few-shot protocol and methods (R09, R14–R17), results (R24) |
+| Khoa | Repository and Colab (R01–R03), code walkthrough (R08), CUB loader and feature cache (R11, R13), `clip-eval fewshot` (R18), README (R26) |
+| Hiếu | Paper analysis (R04, R07), results and IEEE report (R24, R25) |
+| Thông | OpenAI/CLIP reproduction (R05), statistics, full runs and ablations (R19–R21) |
+| Đức | Mean per-class accuracy (R06), new dataset (R10, R12, R27), figures (R22), CUB error analysis (R23) |
+
+**References:** Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021. Wah et al., *The Caltech-UCSD Birds-200-2011 Dataset*, CNS-TR-2011-001.
