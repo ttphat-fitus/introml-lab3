@@ -245,6 +245,8 @@ def species_tables(root):
 
 
 def render_tables(root):
+    from .publication import checked_inputs
+    _, _, records = checked_inputs(root)
     config = read_json(root, STATS_CONFIG)
     metrics = config["primary_metrics"]
     freezes = [FEWSHOT / dataset / "selection/freeze.json" for dataset in metrics]
@@ -275,6 +277,20 @@ def render_tables(root):
     tables.update(comparison_tables(metrics, ks, seeds, summary, per_seed, confidence))
     tables["ablation"] = ablation_table(root, metrics, ks)
     tables["r23"] = species_tables(root)
+    from .publication import pet_diagnostic, example_index
+    pet = pet_diagnostic(root)
+    tables["pet-selection"] = sourced(
+        "**Pet selected initialization settings and validation MPCA.** Scores are means over five seeds; the pooled objective gives both initialization arms equal weight.",
+        (FEWSHOT / "oxford_iiit_pet/selection/freeze.json", FEWSHOT / "oxford_iiit_pet/selection/selection.json"),
+        markdown_table(["k", "lr", "lambda", "Updates", "Text validation", "Random validation", "Pooled validation"],
+                       [[r["k"], r["learning_rate"], r["lambda"], r["steps"], percent(r["text_init_sgd"]),
+                         percent(r["random_init_sgd"]), percent(r["pooled_validation_mpca"])] for r in pet]))
+    examples = example_index(root, records)
+    tables["r20-examples"] = sourced(
+        "**Traceable R20 examples.** CUB-200-2011, k=16, support seed 0. First IDs in lexical order within six recovered, five regressed and five jointly wrong cases; this is a descriptive sample, not a prevalence estimate. Ground truth and both predictions are verified from paired sidecars. Image pixels were not inspected for these records, so no visual cause is inferred.",
+        (Path("outputs/metrics/publication/cub200-examples.json"),),
+        markdown_table(["Outcome", "Sample ID", "Truth", "Linear probe", "Mix"],
+                       [[r["category"], r["sample_id"], r["truth"], r["linear_probe"], r["logit_mix"]] for r in examples]))
     return tables
 
 

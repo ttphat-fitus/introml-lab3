@@ -281,6 +281,38 @@ Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
 
 Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
 
+**Pet selected initialization settings and validation MPCA.** Scores are means over five seeds; the pooled objective gives both initialization arms equal weight.
+
+| k | lr | lambda | Updates | Text validation | Random validation | Pooled validation |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0.1 | 0.01 | 200 | 73.35% | 22.52% | 47.93% |
+| 2 | 1.0 | 0.0 | 200 | 60.02% | 50.91% | 55.47% |
+
+Source: `outputs/metrics/fewshot/oxford_iiit_pet/selection/freeze.json`, `outputs/metrics/fewshot/oxford_iiit_pet/selection/selection.json`.
+
+**Traceable R20 examples.** CUB-200-2011, k=16, support seed 0. First IDs in lexical order within six recovered, five regressed and five jointly wrong cases; this is a descriptive sample, not a prevalence estimate. Ground truth and both predictions are verified from paired sidecars. Image pixels were not inspected for these records, so no visual cause is inferred.
+
+| Outcome | Sample ID | Truth | Linear probe | Mix |
+| --- | --- | --- | --- | --- |
+| recovered | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0024_796089 | Black footed Albatross | Pomarine Jaeger | Black footed Albatross |
+| recovered | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0033_796086 | Black footed Albatross | Sooty Albatross | Black footed Albatross |
+| recovered | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0037_796120 | Black footed Albatross | Pomarine Jaeger | Black footed Albatross |
+| recovered | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0045_796129 | Black footed Albatross | Sooty Albatross | Black footed Albatross |
+| recovered | cub200:002.Laysan_Albatross/Laysan_Albatross_0012_696 | Laysan Albatross | Black footed Albatross | Laysan Albatross |
+| recovered | cub200:002.Laysan_Albatross/Laysan_Albatross_0042_801 | Laysan Albatross | White Pelican | Laysan Albatross |
+| regressed | cub200:009.Brewer_Blackbird/Brewer_Blackbird_0099_2560 | Brewer Blackbird | Brewer Blackbird | Boat tailed Grackle |
+| regressed | cub200:020.Yellow_breasted_Chat/Yellow_Breasted_Chat_0072_21830 | Yellow breasted Chat | Yellow breasted Chat | Blue winged Warbler |
+| regressed | cub200:022.Chuck_will_Widow/Chuck_Will_Widow_0033_22792 | Chuck will Widow | Chuck will Widow | Nighthawk |
+| regressed | cub200:022.Chuck_will_Widow/Chuck_Will_Widow_0045_22798 | Chuck will Widow | Chuck will Widow | Nighthawk |
+| regressed | cub200:025.Pelagic_Cormorant/Pelagic_Cormorant_0014_23801 | Pelagic Cormorant | Pelagic Cormorant | Brandt Cormorant |
+| both_wrong | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0008_796083 | Black footed Albatross | Pomarine Jaeger | Pomarine Jaeger |
+| both_wrong | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0025_796057 | Black footed Albatross | Sooty Albatross | Sooty Albatross |
+| both_wrong | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0049_796063 | Black footed Albatross | Heermann Gull | Heermann Gull |
+| both_wrong | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0064_796101 | Black footed Albatross | Pomarine Jaeger | Pomarine Jaeger |
+| both_wrong | cub200:001.Black_footed_Albatross/Black_Footed_Albatross_0078_796126 | Black footed Albatross | Sooty Albatross | Sooty Albatross |
+
+Source: `outputs/metrics/publication/cub200-examples.json`.
+
 ## Sources
 
 - `outputs/metrics/ablation/ablation-config.json`
@@ -294,3 +326,5 @@ Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
 - `outputs/metrics/fewshot/fewshot-stats-summary.csv`
 - `outputs/metrics/fewshot/fewshot-test.csv`
 - `outputs/metrics/fewshot/oxford_iiit_pet/selection/freeze.json`
+- `outputs/metrics/fewshot/oxford_iiit_pet/selection/selection.json`
+- `outputs/metrics/publication/cub200-examples.json`

@@ -1,0 +1,55 @@
+{
+  "created_at_utc": "2026-12-05T05:05:47.636407+00:00",
+  "base_revision": "958996b5293b6eaa248f83c17b3f8e56da859f9a",
+  "source_state": "working-tree overlay on clean git archive",
+  "source_sha256": {
+    "outputs/figures/cub200_confusion_matrix_top_confused.png": "29dbfb4b375938b36a92f7571468a4dd8e5d7145337522dd7a65c18ae79fc22e",
+    "outputs/figures/fewshot_accuracy_curves.png": "0967c7565210d331c89bb1e209ef09b412abf7dfb90b49f804659a8210d9e071",
+    "outputs/figures/fewshot_macro_f1_curves.png": "35a6dd74ef12b069b3475d0bf7757ade4ea7274260f8fc48b5a68bb7425edfff",
+    "outputs/metrics/fewshot/r24-results-tables.md": "1566117db7bdebca95ce1171d250c2395e8b8c0d5b92fb1a9b86e4742612a98d",
+    "outputs/metrics/fewshot/summary_table.md": "1c80c624501b9b18960b989de73fdaa1f59506d2458c3fa33db100d72942cc8d",
+    "outputs/metrics/fewshot/summary_table.tex": "796c31e9f9a857bdbc26aa6f2e2b1c8b791291eeee88cedd304b77746d4e0c5e",
+    "reports/final-report.md": "6bf746d704ef29df38db12306e2fdd1796768f6df9008cf06c45ca446982a827",
+    "reports/presentation-outline.md": "677c8adb67c9d60116edfb7085a0891e10f71bf28130e2f86aff786abc382fea",
+    "src/clip_lab/error_analysis.py": "eac449532f3f7662c2b98de399b860689230363e3a76731925b90a5315c22699",
+    "src/clip_lab/fewshot_reporting.py": "8076cc13f31f2e80b8914e49da8af4dc2985a0940815e20ec04483270fbe12c4",
+    "src/clip_lab/results_report.py": "bd589568216a72e52b6920b3701a1db5d0e96acb0d9e883576a5cd1f4963b6eb",
+    "openspec/changes/complete-week3-results-discussion/.openspec.yaml": "cd318103256715a8f4d073cba5c7e8b660d48e341b5153f9a2386e41edf43a3a",
+    "openspec/changes/complete-week3-results-discussion/design.md": "cfe21f1a8860ceba509134d4c8155f31721ee3b20bf570072aab58351b8d9f69",
+    "openspec/changes/complete-week3-results-discussion/proposal.md": "20d5eb65b4880d3d299c025925aae47ae93273be8d1ff5470cc899b9938ec277",
+    "openspec/changes/complete-week3-results-discussion/specs/research-results-publication/spec.md": "95a786cc234cc2c9482472f2592f311adfed11d096b0f4638ae2b01838671dac",
+    "openspec/changes/complete-week3-results-discussion/tasks.md": "2c84b0d70f2ca615c7e79a7dd53a8fd3d21e285c85ae0efd2522ae0469bfac5c",
+    "outputs/metrics/publication/cub200-examples.json": "0e0bee189f3ce3aa03e385bd726f30a77109a48082b705d347a644124da41108",
+    "outputs/metrics/publication/pet-selection-diagnostic.json": "cde9a3729a8fe037ee08b6e2cbb91313dfd0145097888117cc6c0077d2c961a9",
+    "src/clip_lab/publication.py": "d15e68087628cf308a70c1178f89c79c9006b825728ba30f7ffc7cab96ea42ff",
+    "tests/test_publication.py": "ef033f8df2b6e1e479361da8d7ff57c1a3bd42f521864379f7bc2f75a44d4c7e"
+  },
+  "environment": {
+    "python": "3.11.15",
+    "packages": {
+      "numpy": "2.4.6",
+      "PyYAML": "6.0.3",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.2",
+      "pillow": "12.3.0"
+    }
+  },
+  "isolated_environment": true,
+  "model_or_dataset_downloaded": false,
+  "clean_colab_executed": false,
+  "steps": [
+    {
+      "command": "python -m clip_lab.publication",
+      "exit_code": 0,
+      "stdout": "Validated 303 frozen rows; 16 paired CUB examples; Pet selection diagnostic checked.",
+      "stderr": ""
+    },
+    {
+      "command": "python -m clip_lab.results_report --check reports/final-report.md",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

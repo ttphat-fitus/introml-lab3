@@ -1,0 +1,22 @@
+[
+  {
+    "k": 1,
+    "learning_rate": 0.1,
+    "lambda": 0.01,
+    "steps": 200,
+    "text_init_sgd": 0.7334534534534535,
+    "random_init_sgd": 0.22516516516516516,
+    "pooled_validation_mpca": 0.4793093093093093,
+    "freeze_sha256": "7a0e999a1b2c5fbbde1a7c9ebd22e742bb8dc143877919cd91215adab292a19e"
+  },
+  {
+    "k": 2,
+    "learning_rate": 1.0,
+    "lambda": 0.0,
+    "steps": 200,
+    "text_init_sgd": 0.6001801801801802,
+    "random_init_sgd": 0.5091291291291291,
+    "pooled_validation_mpca": 0.5546546546546547,
+    "freeze_sha256": "7a0e999a1b2c5fbbde1a7c9ebd22e742bb8dc143877919cd91215adab292a19e"
+  }
+]
