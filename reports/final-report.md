@@ -163,7 +163,48 @@ Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fe
 <!-- END R24:h1 -->
 
 <!-- Phát: kiểm tra -->
-H1 was preregistered only for k = 1, 2, and 4. The results at k = 8 and 16 complete the curve descriptively. All 15 dataset × k cells had seed 95% confidence intervals entirely above zero and Holm-significant paired McNemar results in favour of text-init in 5/5 seeds. The largest Holm-adjusted McNemar p-value was 1.17e-02 on CIFAR-10 at k = 16. On CIFAR-10, the mean gains were +13.80 pp at k = 1 and +10.37 pp at k = 2. At k = 4, 8, and 16, the gains were statistically significant and practically small, at +0.92 pp, +0.52 pp, and +0.40 pp, respectively. On Pet and CUB-200-2011, the gains remained several percentage points through k = 16, where they were +8.49 pp and +9.05 pp, respectively. On Pet, Δ and its seed interval use mean per-class accuracy. McNemar uses paired per-image top-1 correctness. The conclusion applies to the fixed finite SGD budget, with the same number of updates, learning rate, and regularization for both initializations. The effect on converged fits remains undetermined. The main tables also show that a better starting point can still leave the adapted SGD head below zero-shot, as it did on Pet across the tested support sizes.
+H1 was preregistered only for k = 1, 2, and 4. The results at k = 8 and 16 complete the curve descriptively. All 15 dataset × k cells had seed 95% confidence intervals entirely above zero and Holm-significant paired McNemar results in favour of text-init in 5/5 seeds. The largest Holm-adjusted McNemar p-value was 1.17e-02 on CIFAR-10 at k = 16. On CIFAR-10, the mean gains were +13.80 pp at k = 1 and +10.37 pp at k = 2. At k = 4, 8, and 16, the gains were statistically significant and practically small, at +0.92 pp, +0.52 pp, and +0.40 pp, respectively. On Pet and CUB-200-2011, the gains remained several percentage points through k = 16, where they were +8.49 pp and +9.05 pp, respectively. On Pet, Δ and its seed interval use mean per-class accuracy. McNemar uses paired per-image top-1 correctness. The conclusion applies to the fixed finite SGD budget, with the same number of updates, learning rate, and regularization for both initializations. The effect on converged fits remains undetermined. The zero-shot comparisons use top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Pet (`outputs/metrics/fewshot/fewshot-stats-summary.csv`, with per-seed Holm tests in `outputs/metrics/fewshot/fewshot-stats-per-seed.csv`). On CIFAR-10 (89.82% zero-shot), text-init SGD was lower in the mean at every k (−13.12 pp at k = 1 to −0.58 pp at k = 16), with seed CIs below zero and Holm significance in 5/5 seeds at k = 1, 2, 4, and 8, and no clear difference at k = 16 (seed CI [−1.30, +0.13] pp, 1/5 seeds significant). On Pet (88.22% zero-shot), text-init SGD was lower at every k with Holm significance in 5/5 seeds, with gaps of −13.30 pp at k = 1, −29.81 pp at k = 2 (the largest deficit), and −9.58 pp at k = 16. On CUB-200-2011 (53.05% zero-shot), text-init SGD was below zero-shot at k = 1, 2, and 4 (−10.71, −4.40, and −4.85 pp, respectively, with 5/5 seeds significant), showed no clear difference at k = 8 (+0.62 pp, seed CI [−0.22, +1.45] pp, 0/5 seeds significant), and significantly exceeded zero-shot only at k = 16 (+3.92 pp, seed CI [+3.08, +4.75] pp, 5/5 seeds significant), the only such result across the three datasets.
+
+<!-- TODO(Phát #1): explain why Pet text-init SGD scores higher at k = 1 than at k = 2. Data only, no interpretation yet.
+Test MPCA, text-init SGD (outputs/metrics/fewshot/fewshot-test.csv): k = 1: 74.92% ± 1.90%; k = 2: 58.41% ± 1.40%.
+Frozen initialization settings for Pet (outputs/metrics/fewshot/oxford_iiit_pet/selection/freeze.json, `selected.<k>.initialization`), 200 full-batch SGD steps for every k:
+| k | learning rate | lambda | steps |
+| 1 | 0.1 | 0.01 | 200 |
+| 2 | 1.0 | 0.0 | 200 |
+| 4 | 1.0 | 0.0 | 200 |
+| 8 | 1.0 | 0.0 | 200 |
+| 16 | 1.0 | 0.0 | 200 |
+Selection rule (freeze.json `protocol.selection`): initialization_aggregation = unweighted_seed_arm_mean, i.e. one (lr, lambda) pair shared by both arms, chosen by the unweighted mean of text-init and random-init validation scores over 5 seeds; tie-breakers macro_f1, then canonical grid order. Grid: lr in {0.01, 0.1, 1.0}, lambda in {0, 0.001, 0.01, 0.1}.
+Validation MPCA per candidate, mean over 5 seeds (outputs/metrics/fewshot/oxford_iiit_pet/selection/selection.json, `by_k.<k>.candidates.initialization`):
+k = 1 (selected lr 0.1, lambda 0.01):
+| lr | lambda | text-init | random-init | arm mean |
+| 0.01 | 0.0 | 85.66% | 2.81% | 44.23% |
+| 0.01 | 0.001 | 85.66% | 2.81% | 44.23% |
+| 0.01 | 0.01 | 85.60% | 2.81% | 44.21% |
+| 0.01 | 0.1 | 85.71% | 2.92% | 44.32% |
+| 0.1 | 0.0 | 74.05% | 19.67% | 46.86% |
+| 0.1 | 0.001 | 73.99% | 19.72% | 46.86% |
+| 0.1 | 0.01 | 73.35% | 22.52% | 47.93% | selected
+| 0.1 | 0.1 | 58.47% | 36.28% | 47.38% |
+| 1.0 | 0.0 | 50.04% | 40.28% | 45.16% |
+| 1.0 | 0.001 | 49.50% | 40.50% | 45.00% |
+| 1.0 | 0.01 | 43.81% | 40.77% | 42.29% |
+| 1.0 | 0.1 | 39.98% | 40.04% | 40.01% |
+k = 2 (selected lr 1.0, lambda 0.0):
+| lr | lambda | text-init | random-init | arm mean |
+| 0.01 | 0.0 | 85.78% | 2.92% | 44.35% |
+| 0.01 | 0.001 | 85.78% | 2.92% | 44.35% |
+| 0.01 | 0.01 | 85.78% | 2.92% | 44.35% |
+| 0.01 | 0.1 | 86.00% | 2.92% | 44.46% |
+| 0.1 | 0.0 | 78.26% | 21.50% | 49.88% |
+| 0.1 | 0.001 | 78.26% | 21.82% | 50.04% |
+| 0.1 | 0.01 | 77.62% | 24.29% | 50.95% |
+| 0.1 | 0.1 | 65.77% | 42.95% | 54.36% |
+| 1.0 | 0.0 | 60.02% | 50.91% | 55.47% | selected
+| 1.0 | 0.001 | 59.30% | 50.91% | 55.11% |
+| 1.0 | 0.01 | 53.14% | 50.86% | 52.00% |
+| 1.0 | 0.1 | 49.41% | 49.35% | 49.38% |
+-->
 
 ### 7.4 Mix vs baseline and the low-shot gap
 
@@ -278,6 +319,9 @@ The CLIP paper describes a drop when moving from zero-shot to a linear probe tra
 
 <!-- Phát: kiểm tra -->
 The same prior can bias predictions when class wording or the frozen representation misses the relevant visual cues. A sufficiently converged fit of the shared convex SGD objective can erase the effect of the starting weights. The interpretation of H1 therefore depends on the optimization budget, and the interpretation of H2 depends on the validation-selected balance between the text scores and the fitted probe.
+
+<!-- Phát: kiểm tra lập luận -->
+Zero-shot accuracy was 53.05% top-1 on CUB-200-2011, 89.82% top-1 on CIFAR-10, and 88.22% mean per-class accuracy on Pet. At k = 16, the mix gain over zero-shot reached +19.13 pp on CUB, compared with +1.83 pp on CIFAR-10 and +2.00 pp on Pet. The linear probe alone overtook zero-shot on CUB at k = 8 (+9.34 pp, after −1.09 pp at k = 4) and on CIFAR-10 only at k = 16 (+0.08 pp). On Pet, the probe was below zero-shot throughout the tested range (−7.72 pp at k = 16). These gaps come from the Low-shot gap table in Section 7.4 and `outputs/metrics/fewshot/fewshot-stats-summary.csv`. The pattern suggests that a few labeled examples can supply information missing from a weak zero-shot prior. Fine-grained bird species names may be rarer and less visually descriptive in web text. With stronger priors on CIFAR-10 and Pet, the slower catch-up of the probe and the smaller mix gains are consistent with small support sets adding mostly sampling noise. No experiment directly tested this explanation by manipulating prior strength, and the cross-dataset comparison is qualitative (Section 7.9). Radford et al. report that zero-shot CLIP “matches the performance of 4-shot logistic regression on the same feature space” on average over the 20 datasets with at least 16 examples per class. [CLIP paper, Section 3.1.5, p. 9 and Figure 6](https://arxiv.org/pdf/2103.00020#page=9) In our results, the crossing is between k = 4 and 8 on CUB and at k = 16 on CIFAR-10, while on Pet it would require more than 16 shots if it occurs. This variation in equivalent shot count is consistent with differences in prior strength. Radford et al. propose using “CLIP’s zero-shot classifier as a prior for the weights of the few-shot classifier” and report that tuning an L2 penalty toward the generated weights often recovered the zero-shot classifier itself. [CLIP paper, Section 3.1.5, p. 9](https://arxiv.org/pdf/2103.00020#page=9) Our text-init SGD uses the zero-shot weights only as a starting point under a fixed SGD budget. Logit mix uses an explicit validation-selected α. Every selected α fell in the interior range 0.25–0.75, so validation retained a contribution from both models (`outputs/metrics/fewshot/fewshot-test.csv` settings and Section 7.4).
 
 ### 7.7 Ablation (R21)
 
