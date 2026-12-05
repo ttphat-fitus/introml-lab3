@@ -1,0 +1,25 @@
+# R21 ablation: logit mixing with alpha fixed to 0.5 instead of selected on validation (beta is still
+# selected). Only the `mix` method is affected, so only it is run; zero-shot and the other arms are
+# unchanged from R20 (outputs/metrics/fewshot).
+protocol: configs/fewshot/ablation-fixed-alpha.yaml
+output_dir: outputs/metrics/ablation/fixed_alpha
+datasets:
+  cifar10: configs/eval/cifar10.yaml
+  oxford_iiit_pet: configs/eval/oxford_iiit_pet.yaml
+  cub200: configs/eval/cub200.yaml
+k: [1, 2, 4, 8, 16]
+seeds: [0, 1, 2, 3, 4]
+methods: [mix]
+hyperparameters:
+  linear_probe:
+    c_values: [0.001, 0.01, 0.1, 1, 10, 100, 1000]
+    tolerance: 0.000001
+    max_iterations: 5000
+  initialization:
+    learning_rates: [0.01, 0.1, 1.0]
+    lambdas: [0.0, 0.001, 0.01, 0.1]
+    steps: 200
+    early_stopping: null
+  logit_mix:
+    alpha_values: [0.5]
+    beta_values: [1, 10, 100]

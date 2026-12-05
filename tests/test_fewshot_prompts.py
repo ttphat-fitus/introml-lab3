@@ -19,6 +19,14 @@ class FakeFrozenEncoder:
         return rows
 
 
+def without(protocol, path):
+    value = protocol
+    for key in path[:-1]:
+        value = value[key]
+    value.pop(path[-1])
+    return protocol
+
+
 class StartingPromptTests(unittest.TestCase):
     def test_existing_starting_prompts_render_and_pin_model(self):
         protocol=load_protocol();model=FakeFrozenEncoder(protocol)
@@ -41,3 +49,34 @@ class StartingPromptTests(unittest.TestCase):
         model.revision='a'*40
         with self.assertRaisesRegex(ConfigurationError,'differs'):
             starting_text_classifier(load_yaml('configs/eval/cifar10.yaml'),model,protocol)
+
+    def test_inline_single_prompt_protocol(self):
+        protocol=load_protocol('configs/fewshot/ablation-single-prompt.yaml');model=FakeFrozenEncoder(protocol)
+        for dataset in ('cifar10','oxford_iiit_pet','cub200'):
+            config=load_yaml(f'configs/eval/{dataset}.yaml')
+            classifier=starting_text_classifier(config,model,protocol)
+            classifier.validate()
+            self.assertEqual(classifier.prompt['strategy_id'],'single_a_photo_of')
+            self.assertEqual(classifier.prompt['templates'],['a photo of a {}.'])
+            self.assertEqual(classifier.prompt['class_metadata'],{})
+            rendered=classifier.prompt['rendered_prompts']
+            self.assertEqual(len(rendered),len(config['class_names']))
+            self.assertTrue(all(len(sentences)==1 for sentences in rendered))
+            self.assertEqual(rendered[0],[f"a photo of a {config['class_names'][0]}."])
+
+    def test_inline_prompt_rejects_empty_templates(self):
+        protocol=load_protocol('configs/fewshot/ablation-single-prompt.yaml');model=FakeFrozenEncoder(protocol)
+        protocol['starting_prompts']['cifar10']['templates']=[]
+        with self.assertRaisesRegex(ConfigurationError,'template'):
+            starting_text_classifier(load_yaml('configs/eval/cifar10.yaml'),model,protocol)
+
+    def test_ablation_protocols_change_only_the_intended_key(self):
+        variants={'configs/fewshot/ablation-single-prompt.yaml':('starting_prompts',),
+                  'configs/fewshot/ablation-fixed-alpha.yaml':('mixing','alpha_values')}
+        for path,changed in variants.items():
+            variant,base=load_protocol(path),load_protocol()
+            self.assertNotEqual(variant['protocol_id'],base['protocol_id'])
+            variant.pop('protocol_id');base.pop('protocol_id')
+            self.assertNotEqual(variant,base)
+            self.assertEqual(without(variant,changed),without(base,changed))
+        self.assertEqual(load_protocol('configs/fewshot/ablation-fixed-alpha.yaml')['mixing']['alpha_values'],[0.5])

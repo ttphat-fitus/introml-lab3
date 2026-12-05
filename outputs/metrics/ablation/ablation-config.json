@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-02T03:10:05.438558+00:00",
+  "n_resamples": 10000,
+  "confidence": 0.95,
+  "bootstrap_seed": 0,
+  "alpha": 0.05,
+  "interval": "percentile bootstrap over test examples (sample uncertainty, one fitted model)",
+  "paired_interval": "paired percentile bootstrap of metric(other) - metric(reference), shared resamples",
+  "test": "exact two-sided McNemar (binomial on discordant pairs of top-1 correctness)",
+  "multiple_comparisons": "Holm-Bonferroni within each output table (per dataset for few-shot)",
+  "seed_interval": "Student-t CI of the mean over few-shot seeds (training-sample variation)",
+  "full_dir": "outputs/metrics/fewshot",
+  "variants": {
+    "single_prompt": "outputs/metrics/ablation/single_prompt",
+    "fixed_alpha": "outputs/metrics/ablation/fixed_alpha"
+  },
+  "datasets": [
+    "cifar10",
+    "oxford_iiit_pet",
+    "cub200"
+  ],
+  "primary_metrics": {
+    "cifar10": "top1_accuracy",
+    "oxford_iiit_pet": "mean_per_class_accuracy",
+    "cub200": "top1_accuracy"
+  },
+  "ablations": [
+    [
+      "text_initialization",
+      "text_init_sgd",
+      "random_init_sgd",
+      null
+    ],
+    [
+      "mixing_to_few_shot_only",
+      "logit_mix",
+      "linear_probe",
+      null
+    ],
+    [
+      "mixing_to_zero_shot_only",
+      "logit_mix",
+      "zero_shot",
+      null
+    ],
+    [
+      "alpha_selection",
+      "logit_mix",
+      "logit_mix",
+      "fixed_alpha"
+    ],
+    [
+      "starting_prompt",
+      "zero_shot",
+      "zero_shot",
+      "single_prompt"
+    ],
+    [
+      "starting_prompt",
+      "text_init_sgd",
+      "text_init_sgd",
+      "single_prompt"
+    ],
+    [
+      "starting_prompt",
+      "logit_mix",
+      "logit_mix",
+      "single_prompt"
+    ],
+    [
+      "starting_prompt_control",
+      "linear_probe",
+      "linear_probe",
+      "single_prompt"
+    ]
+  ],
+  "delta": "ablated - full (negative means the removed component helps)",
+  "notes": []
+}

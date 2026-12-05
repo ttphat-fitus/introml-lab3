@@ -37,7 +37,7 @@ uv run --locked python examples/fewshot_handoff.py --synthetic
 
 The example checks the complete handoff with explicitly synthetic inputs. Its scores are not CLIP benchmark results. R13 image caching is integrated: `python -m clip_lab.fewshot.cache` prepares a verified train/validation bundle for real runs; see the [handoff commands](docs/fewshot-handoff.md#reproduce-correctness-evidence). R18 adds `clip-eval fewshot` (see below). R19 adds `clip-eval stats` (see below). New zero-shot runs also save prediction JSONL sidecars; historical aggregate-only artifacts remain readable but cannot support paired statistics.
 
-The first inference command downloads the pinned model revision to the Hugging Face cache. The first dataset command downloads the selected dataset into `data/cache/torchvision`. See [data/README.md](data/README.md) for source, split, attribution, and usage notes. Override the dataset root with `LAB3_DATA_DIR` if needed.
+The first inference command downloads the pinned model revision to the Hugging Face cache. The first dataset command downloads the selected dataset into `data/cache/torchvision`. See [data/README.md](data/README.md) for source, split, attribution, and usage notes. Override the dataset root with `LAB3_DATA_DIR` if needed. For CUB-200-2011 (R10/R27), download `CUB_200_2011.tgz` from CaltechDATA or the [group shared Google Drive mirror](https://drive.google.com/drive/folders/1nnbrw3yCTJrKkSgxpPktF5CK6Vxgbojj?usp=sharing) and extract it into `data/cache/cub200/CUB_200_2011/`.
 
 ## Evaluation workflow
 

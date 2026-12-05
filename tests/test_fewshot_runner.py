@@ -102,6 +102,21 @@ class GridTests(unittest.TestCase):
         grid = build_grid(self.exp)
         self.assertEqual((grid["cell_count"], grid["row_count"]), (228, 303))
 
+    def test_ablation_configs_parse_and_count(self):
+        root = repository_root() / "configs" / "experiments"
+        expected = {"ablation-single-prompt.yaml": ("outputs/metrics/ablation/single_prompt", (228, 303)),
+                    "ablation-fixed-alpha.yaml": ("outputs/metrics/ablation/fixed_alpha", (75, 75))}
+        for name, (output_dir, counts) in expected.items():
+            exp = load_experiment(root / name)
+            self.assertEqual(exp["output_dir"], output_dir)
+            self.assertEqual(exp["hyperparameters"], _hyperparameters(exp["protocol"]))
+            self.assertNotEqual(exp["protocol_sha256"], self.exp["protocol_sha256"])
+            grid = build_grid(exp)
+            self.assertEqual((grid["cell_count"], grid["row_count"]), counts)
+        fixed = load_experiment(root / "ablation-fixed-alpha.yaml")
+        self.assertEqual(fixed["hyperparameters"]["logit_mix"]["alpha_values"], [0.5])
+        self.assertEqual({cell.method for cell in build_grid(fixed)["cells"]}, {"mix"})
+
     def test_filtered_counts(self):
         grid = build_grid(self.exp, ["cifar10"], [1], [0])
         self.assertEqual((grid["cell_count"], grid["row_count"]), (3, 4))
