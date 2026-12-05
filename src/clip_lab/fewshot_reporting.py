@@ -100,7 +100,7 @@ def _series_label(series_key: tuple[str, str], all_series: list[tuple[str, str]]
         return "Baseline (Linear Probe)"
     if method == "mix":
         mix_arms = [a for m, a in all_series if m == "mix"]
-        return "Text-Init + Logit Mix (Ours)" if len(mix_arms) <= 1 else f"Text-Init + Logit Mix ({arm})"
+        return "Zero-Shot + Linear Probe Mix (Ours)" if len(mix_arms) <= 1 else f"Zero-Shot + Linear Probe Mix ({arm})"
     return method if arm == method else f"{method} ({arm})"
 
 
@@ -176,7 +176,10 @@ def load_fewshot_records(fewshot_dir: Path) -> list[dict]:
                     if opt_metric in row and row[opt_metric] != "":
                         parsed[opt_metric] = float(row[opt_metric])
 
-                dedup[(ds, method, arm, k, seed)] = parsed
+                key = (ds, method, arm, k, seed)
+                if key in dedup:
+                    raise ValueError(f"Duplicate publication row: {key}")
+                dedup[key] = parsed
 
     records = list(dedup.values())
     if not records:
@@ -290,7 +293,7 @@ def export_summary_tables(records: list[dict], primary_metrics: dict[str, str], 
     series_list = _ordered_series(records)
 
     md_lines = [
-        "# Few-Shot Primary Metric Summary (% Mean ± SD across 5 Seeds: Top-1 Accuracy for CIFAR-10 & CUB-200-2011; Mean Per-Class Accuracy for Oxford-IIIT Pet)",
+        "# Few-Shot Primary Metric Summary (% Mean ± SD across 5 Seeds; Zero-Shot is One Fixed Run: Top-1 Accuracy for CIFAR-10 & CUB-200-2011; Mean Per-Class Accuracy for Oxford-IIIT Pet)",
         "",
         "| Dataset | Primary Metric | Method | " + " | ".join(f"k={s}" for s in present_shots) + " |",
         "| :--- | :--- | :--- | " + " | ".join(":---:" for _ in present_shots) + " |",
@@ -318,7 +321,7 @@ def export_summary_tables(records: list[dict], primary_metrics: dict[str, str], 
                 if vals:
                     mean_v = float(np.mean(vals))
                     std_v = float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0
-                    row_cells.append(f"{mean_v:.2f} ± {std_v:.2f}")
+                    row_cells.append(f"{mean_v:.2f} (single run)" if m_key == "zero_shot" else f"{mean_v:.2f} ± {std_v:.2f}")
                 else:
                     row_cells.append("—")
             s_label = _series_label(series_key, series_list)
@@ -372,7 +375,7 @@ def _format_fewshot_cm_subtitle(data: dict, fallback_stem: str) -> str:
     elif arm == "random_init_sgd":
         label = "Init \u2013 random"
     elif arm == "logit_mix" or method == "mix":
-        label = "Text-Init + Logit Mix"
+        label = "Zero-Shot + Linear Probe Mix"
     elif method:
         label = method
     else:
@@ -507,6 +510,8 @@ def generate_r22_artifacts() -> None:
     figures_dir.mkdir(parents=True, exist_ok=True)
 
     primary_metrics = load_primary_metrics()
+    from .publication import checked_inputs
+    checked_inputs(root)
     records = load_fewshot_records(fewshot_dir)
 
     plot_metric_curves(
