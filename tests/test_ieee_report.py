@@ -27,7 +27,7 @@ class IEEEReportTests(unittest.TestCase):
             validate_sources(self.draft, self.root)
 
     def test_unresolved_citation_and_reference_are_rejected(self):
-        path = self.draft / "sections/phat-methods.tex"
+        path = self.draft / "sections/methods.tex"
         original = path.read_text()
         for command, message in ((r"\cite{not-a-source}", "Unknown citation"),
                                  (r"\ref{not-a-label}", "Unknown reference")):
@@ -49,7 +49,7 @@ class IEEEReportTests(unittest.TestCase):
             validate_sources(self.draft, self.root)
 
     def test_parent_path_and_unbalanced_source_are_rejected(self):
-        path = self.draft / "sections/phat-methods.tex"
+        path = self.draft / "sections/methods.tex"
         original = path.read_text()
         for text, message in ((r"\input{../outside}", "Non-portable asset"),
                               (r"\begin{equation}x", "Unclosed environment")):

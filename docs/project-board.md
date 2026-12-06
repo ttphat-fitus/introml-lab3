@@ -109,7 +109,6 @@ Trạng thái: ⬜ chưa làm · 🔄 đang làm · 👀 đang review · ✅ xon
 
 - Mỗi task một nhánh tạo từ `main`, tên dạng `r10-dataset-moi`; xong mở Pull Request vào `main`, ghi `Closes #<số issue>`, nhờ người review trong bảng. Không push thẳng lên `main`.
 - Cập nhật trạng thái ở GitHub Issues và file Excel; bảng trong file này cập nhật ở mỗi gate.
-- `openspec/changes/.../tasks.md` là kế hoạch cũ của hướng nghiên cứu prompt, **không** dùng để theo dõi tiến độ nữa.
 - Không commit dữ liệu tải về, cache model, ảnh gallery, chỉ mục embedding, token.
 - Trước khi lưu notebook từ Colab lên GitHub: **Edit → Clear all outputs**.
 - Không dùng kết quả trên tập test để chọn prompt, chọn k hay chỉnh siêu tham số.

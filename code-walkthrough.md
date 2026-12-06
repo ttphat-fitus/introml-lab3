@@ -37,8 +37,7 @@
         ├── pyproject.toml         khai báo thư viện cần cài + tạo lệnh clip-eval
         ├── uv.lock                khóa chính xác phiên bản từng thư viện
         ├── .python-version        Python 3.11
-        ├── .gitignore             những thứ KHÔNG đưa lên Git (data, cache)
-        └── openspec/              spec/thiết kế viết trước khi code (không chạy)
+        └── .gitignore             những thứ KHÔNG đưa lên Git (data, cache)
 
 ## 2. Entry point (điểm vào)
 
