@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Selected contrasts in percentage points; Pet uses MPCA and others top-1. Intervals are paired seed 95\% Student-$t$ intervals. The final column counts Holm-significant seeds in favour using per-image top-1 McNemar; it is not an MPCA-specific test.}
+\label{tab:contrasts}
+\begin{tabular}{lllrll}
+\toprule
+Dataset & $k$ & Contrast & $\Delta$ (pp) & Seed CI (pp) & Seeds \\
+\midrule
+CIFAR-10 & 1 & Mix - LP & +25.12 & [+17.09, +33.14] & 5/5 \\
+CIFAR-10 & 1 & Text - random & +13.80 & [+11.52, +16.08] & 5/5 \\
+CIFAR-10 & 1 & Mix - zero & +0.40 & [-0.07, +0.88] & 1/5 \\
+CIFAR-10 & 16 & Mix - LP & +1.75 & [+0.93, +2.57] & 5/5 \\
+CIFAR-10 & 16 & Text - random & +0.40 & [+0.26, +0.54] & 5/5 \\
+CIFAR-10 & 16 & Mix - zero & +1.83 & [+1.41, +2.25] & 5/5 \\
+Oxford-IIIT Pet & 1 & Mix - LP & +50.84 & [+45.69, +55.98] & 5/5 \\
+Oxford-IIIT Pet & 1 & Text - random & +54.19 & [+50.64, +57.75] & 5/5 \\
+Oxford-IIIT Pet & 1 & Mix - zero & +0.24 & [-0.17, +0.66] & 0/5 \\
+Oxford-IIIT Pet & 16 & Mix - LP & +9.72 & [+8.83, +10.61] & 5/5 \\
+Oxford-IIIT Pet & 16 & Text - random & +8.49 & [+6.94, +10.04] & 5/5 \\
+Oxford-IIIT Pet & 16 & Mix - zero & +2.00 & [+1.58, +2.43] & 5/5 \\
+CUB-200-2011 & 1 & Mix - LP & +27.08 & [+25.77, +28.38] & 5/5 \\
+CUB-200-2011 & 1 & Text - random & +20.46 & [+19.15, +21.76] & 5/5 \\
+CUB-200-2011 & 1 & Mix - zero & +1.87 & [+1.18, +2.57] & 5/5 \\
+CUB-200-2011 & 16 & Mix - LP & +2.43 & [+2.22, +2.64] & 5/5 \\
+CUB-200-2011 & 16 & Text - random & +9.05 & [+7.80, +10.30] & 5/5 \\
+CUB-200-2011 & 16 & Mix - zero & +19.13 & [+18.84, +19.42] & 5/5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
