@@ -121,6 +121,7 @@ reports/research-protocol.md
 reports/final-report.md Final Lab 03 report and measured results
 src/clip_lab/           Shared model, dataset, evaluation, and gallery code
 outputs/metrics/        Compact JSON/CSV experiment results
+openspec/changes/       Proposal, behavior specs, design, implementation tasks
 ```
 
 Downloaded data, model caches, gallery images, and image embeddings stay local and are ignored by Git. Keep report tables/figures and compact metric outputs in the repository when preparing the hand-in.
