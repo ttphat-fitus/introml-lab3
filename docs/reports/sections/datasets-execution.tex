@@ -1,4 +1,5 @@
 \section{Datasets and Experimental Execution}
+\label{sec:datasets}
 \subsection{Benchmark Datasets, Splits, and Difficulty}
 We evaluate frozen \texttt{sentence-\allowbreak transformers/\allowbreak clip-\allowbreak ViT-\allowbreak B-32} representations across three image classification benchmarks spanning coarse object recognition to fine-grained species discrimination. All benchmarks follow a strict anti-leakage split protocol: official test splits are held out completely from prompt selection, hyperparameter tuning, and support sampling, while 10\% of each official training partition is separated via stratified sampling (split seed~42) to form a fixed validation set, leaving the remaining 90\% as the eligible few-shot training pool~\cite{lab3artifacts}. Support sets of size $k \in \{1, 2, 4, 8, 16\}$ per class are drawn without replacement from the eligible pool across five independent support seeds $s \in \{0, 1, 2, 3, 4\}$.
 

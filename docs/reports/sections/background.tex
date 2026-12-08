@@ -1,4 +1,5 @@
 \section{Background and Related Work}
+\label{sec:background}
 \subsection{CLIP}
 Contrastive Language--Image Pre-training (CLIP) uses natural language paired with images as supervision for visual representation learning. Radford et al.~\cite{radford2021clip} pretrained CLIP on approximately 400 million image--text pairs collected from the web for the WebImageText (WIT) dataset~\cite[Sec.~2.2]{radford2021clip}. In the ViT-B/32 configuration, a Vision Transformer encodes images and a separate Transformer encodes text~\cite[Sec.~2.4]{radford2021clip}. The encoder outputs are projected into a shared embedding space and normalized. For a batch of $N$ paired examples, CLIP computes an $N \times N$ matrix of cosine similarities and scales the scores using a learned temperature. A symmetric cross-entropy loss averages the image-to-text and text-to-image losses, encouraging each image and text to rank its paired counterpart above the other candidates in the batch~\cite[Sec.~2.3]{radford2021clip}.
 
