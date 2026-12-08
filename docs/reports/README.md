@@ -17,9 +17,9 @@ Known names are transliterated in the LaTeX author block to keep the standard T1
 | Owner | Source / scope | Status |
 |---|---|---|
 | Trịnh Tấn Phát (Phat) | `sections/methods.tex`: R09/R14–R17; `sections/results.tex`: his R24 interpretation | Complete draft; teammate review not implied |
-| Nguyễn Trung Hiếu (Hieu) | Abstract in `main.tex`, introduction in `sections/introduction.tex`, background/related work in `sections/background.tex`, overall conclusion in `sections/conclusion.tex`, shared R24 integration in `sections/results.tex` | Visible owner placeholders |
+| Nguyễn Trung Hiếu (Hieu) | Abstract in `main.tex`, introduction in `sections/introduction.tex`, background/related work in `sections/background.tex`, overall conclusion in `sections/conclusion.tex`, shared R24 integration in `sections/results.tex` | Drafts written, pending Hieu's review |
 | Lê Minh Đức (Duc) | `sections/datasets-execution.tex`: dataset description; `sections/results.tex`: visualization narrative and visually verified error analysis | Complete draft |
-| Lại Minh Thông (Thong) | `sections/application-reproduction.tex` Application and Reproduction: R05 reproduction vs. Table 11; `sections/datasets-execution.tex` Experimental Execution: R20 environment, R19 statistics, R21 ablation execution | Complete draft; Hieu still adds 2–3 sentences on `clip-eval fewshot` (R18) via a visible placeholder |
+| Lại Minh Thông (Thong) | `sections/application-reproduction.tex` Application and Reproduction: R05 reproduction vs. Table 11; `sections/datasets-execution.tex` Experimental Execution: R20 environment, R19 statistics, R21 ablation execution | Complete draft (R18 `clip-eval fewshot` sentences drafted by Hieu) |
 | Trần Đình Khoa (Khoa) | `sections/application-reproduction.tex`: Repository/application implementation, installation and demo | Visible owner placeholder |
 | Team | Institution, group number, IDs, email and final integration | Visible front-matter placeholder |
 
