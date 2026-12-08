@@ -13,8 +13,8 @@ from .publication import checked_inputs, pet_diagnostic
 from .results_report import group_scores, read_csv, SUMMARY
 
 DATASETS = {"cifar10": "CIFAR-10", "oxford_iiit_pet": "Oxford-IIIT Pet", "cub200": "CUB-200-2011"}
-ARMS = {"linear_probe": "Linear probe", "text_init_sgd": "Text-init SGD",
-        "random_init_sgd": "Random-init SGD", "logit_mix": "Zero-shot + probe mix"}
+ARMS = {"linear_probe": "Linear probe", "text_init_sgd": "Text-init",
+        "random_init_sgd": "Random-init", "logit_mix": "Logit mix"}
 FIGURE = "outputs/figures/fewshot_accuracy_curves.png"
 
 
@@ -51,18 +51,18 @@ def generated_tables(root):
         if row["k"] not in {"1", "16"}: continue
         pair = (row["reference"], row["other"])
         if pair not in {("random_init_sgd", "text_init_sgd"), ("linear_probe", "logit_mix"), ("zero_shot", "logit_mix")}: continue
-        label = {("random_init_sgd", "text_init_sgd"): "Text - random",
-                 ("linear_probe", "logit_mix"): "Mix - LP", ("zero_shot", "logit_mix"): "Mix - zero"}[pair]
+        label = {("random_init_sgd", "text_init_sgd"): "Text-init $-$ random-init",
+                 ("linear_probe", "logit_mix"): "Logit mix $-$ linear probe", ("zero_shot", "logit_mix"): "Logit mix $-$ zero-shot"}[pair]
         contrast_rows.append([DATASETS[row["dataset"]], row["k"], label, f"{100*float(row['mean_delta']):+.2f}",
                               f"[{100*float(row['delta_seed_ci_low']):+.2f}, {100*float(row['delta_seed_ci_high']):+.2f}]",
                               row["seeds_significant_other_better"] + "/5"])
-    contrast = table("Selected contrasts in percentage points; Pet uses MPCA and others top-1. Intervals are paired seed 95\\% Student-$t$ intervals. The final column counts Holm-significant seeds in favour using per-image top-1 McNemar; it is not an MPCA-specific test.",
+    contrast = table("Selected contrasts in percentage points; Oxford-IIIT Pet uses MPCA and others top-1. Intervals are paired seed 95\\% Student-$t$ intervals. The final column counts Holm-significant seeds in favor using per-image top-1 McNemar; it is not an MPCA-specific test.",
                      "tab:contrasts", "lllrll", ["Dataset", "$k$", "Contrast", "$\\Delta$ (pp)", "Seed CI (pp)", "Seeds"], contrast_rows)
     pet_rows = [[r["k"], r["learning_rate"], r["lambda"], r["steps"],
                  f"{100*r['text_init_sgd']:.2f}", f"{100*r['random_init_sgd']:.2f}",
                  f"{100*r['pooled_validation_mpca']:.2f}"] for r in pet_diagnostic(root)]
-    pet = table("Pet frozen initialization settings and validation MPCA (\\%), averaged over five seeds. The pooled score gives equal weight to both arms; these are validation scores, not test scores.",
-                "tab:pet-selection", "rrrrrrr", ["$k$", "lr", "$\\lambda$", "Updates", "Text", "Random", "Pooled"], pet_rows)
+    pet = table("Oxford-IIIT Pet frozen initialization settings and validation MPCA (\\%), averaged over five seeds. The pooled score gives equal weight to both arms; these are validation scores, not test scores.",
+                "tab:pet-selection", "rrrrrrr", ["$k$", "lr", "$\\lambda$", "Updates", "Text-init", "Random-init", "Pooled"], pet_rows)
     return {"tables/main-results.tex": "\n".join(primary), "tables/contrasts.tex": contrast, "tables/pet-selection.tex": pet}
 
 
