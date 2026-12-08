@@ -20,7 +20,7 @@ Known names are transliterated in the LaTeX author block to keep the standard T1
 | Nguyễn Trung Hiếu (Hieu) | Abstract in `main.tex`, introduction in `sections/introduction.tex`, background/related work in `sections/background.tex`, overall conclusion in `sections/conclusion.tex`, shared R24 integration in `sections/results.tex` | Drafts written, pending Hieu's review |
 | Lê Minh Đức (Duc) | `sections/datasets-execution.tex`: dataset description; `sections/results.tex`: visualization narrative and visually verified error analysis | Complete draft |
 | Lại Minh Thông (Thong) | `sections/application-reproduction.tex` Application and Reproduction: R05 reproduction vs. Table 11; `sections/datasets-execution.tex` Experimental Execution: R20 environment, R19 statistics, R21 ablation execution | Complete draft (R18 `clip-eval fewshot` sentences drafted by Hieu) |
-| Trần Đình Khoa (Khoa) | `sections/application-reproduction.tex`: Repository/application implementation, installation and demo | Visible owner placeholder |
+| Trần Đình Khoa (Khoa) | `sections/application-reproduction.tex`: Repository/application implementation, installation and demo | Draft written, pending Khoa's review |
 | Team | Institution, group number, IDs, email and final integration | Visible front-matter placeholder |
 
 Existing checked tables and figures support Phát’s interpretation without claiming that other members have written their narrative sections. The legacy R23 seed-42 grid is not copied: its full prediction sidecars are unavailable. The source describes its provisional status and distinguishes the 16 verified R20 seed-0 prediction examples.

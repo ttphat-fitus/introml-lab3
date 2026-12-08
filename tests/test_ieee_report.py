@@ -42,10 +42,10 @@ class IEEEReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Stale numeric table"):
             validate_sources(self.draft, self.root)
 
-    def test_owner_placeholders_cannot_disappear(self):
-        for path in self.draft.rglob("*.tex"):
-            path.write_text(path.read_text().replace(r"\ownerplaceholder{Khoa}", r"\ownerplaceholder{Someone}"))
-        with self.assertRaisesRegex(ValueError, "Missing owner placeholder: Khoa"):
+    def test_completed_khoa_contribution_cannot_have_a_placeholder(self):
+        path = self.draft / "sections/application-reproduction.tex"
+        path.write_text(path.read_text() + "\n" + r"\ownerplaceholder{Khoa}{Pending.}" + "\n")
+        with self.assertRaisesRegex(ValueError, "Khoa contribution still has a placeholder"):
             validate_sources(self.draft, self.root)
 
     def test_completed_duc_contribution_cannot_have_a_placeholder(self):
