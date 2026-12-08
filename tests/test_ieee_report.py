@@ -44,8 +44,14 @@ class IEEEReportTests(unittest.TestCase):
 
     def test_owner_placeholders_cannot_disappear(self):
         for path in self.draft.rglob("*.tex"):
-            path.write_text(path.read_text().replace(r"\ownerplaceholder{Duc}", r"\ownerplaceholder{Someone}"))
-        with self.assertRaisesRegex(ValueError, "Missing owner placeholder: Duc"):
+            path.write_text(path.read_text().replace(r"\ownerplaceholder{Khoa}", r"\ownerplaceholder{Someone}"))
+        with self.assertRaisesRegex(ValueError, "Missing owner placeholder: Khoa"):
+            validate_sources(self.draft, self.root)
+
+    def test_completed_duc_contribution_cannot_have_a_placeholder(self):
+        path = self.draft / "sections/datasets-execution.tex"
+        path.write_text(path.read_text() + "\n" + r"\ownerplaceholder{Duc}{Pending.}" + "\n")
+        with self.assertRaisesRegex(ValueError, "Duc contribution still has a placeholder"):
             validate_sources(self.draft, self.root)
 
     def test_parent_path_and_unbalanced_source_are_rejected(self):

@@ -23,6 +23,8 @@ where $C_{\rm cls}$ is the number of classes and the bias is not regularized. Te
 Both arms use CPU float64 full-batch SGD, zero momentum and exactly 200 updates, with identical support samples, objective and selected learning rate/penalty. Only initialization differs within each comparison. Learning rates are $\{0.01,0.1,1\}$ and penalties are $\{0,0.001,0.01,0.1\}$. One common configuration is selected for both arms by averaging the validation primary metric across all ten seed--arm combinations. This avoids separately optimizing either arm, but its pooled objective can prefer a configuration that reduces text-init accuracy while helping the random arm. There is no early stopping or test-driven setting replacement.
 
 \subsection{Calibrated Zero-Shot/Probe Mixing (R17)}
+Combining zero-shot text scores with scores learned from the few labeled examples is not a new idea: Tip-Adapter already blends a few-shot cache model with CLIP's zero-shot logits~\cite{zhang2021tipadaptertrainingfreeclipadapterbetter}. Our contribution is not the combination itself but a fair evaluation of it, in which the linear probe, both initializations and the mix share support sets, validation splits and frozen selection rules.
+
 Let $\ell^{\rm LP}(x)$ be the converged probe logits. We combine them with the frozen zero-shot cosines:
 \begin{equation}
 q(x)=(1-\alpha)\beta z(x)+\alpha\ell^{\rm LP}(x),

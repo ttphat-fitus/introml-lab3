@@ -1,4 +1,4 @@
-% Source-only draft. Do not compile yet; keep Overleaf automatic compilation off.
+% Final integrated report (Lab03). Compile with latexmk -pdf main.tex or tectonic main.tex.
 % IEEEtran 1.8b conference mode; default US Letter paper (no paper override).
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
@@ -15,66 +15,18 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-\ownerplaceholder{Hieu}{Integrate the whole-team abstract after all owner sections are complete.}
+\ownerplaceholder{Hieu}{R25.10 -- Abstract not yet written.}
 \end{abstract}
 \begin{IEEEkeywords}
 CLIP, few-shot classification, frozen features, text initialization, logit mixing
 \end{IEEEkeywords}
-\input{sections/team-placeholders}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/datasets-execution}
 \input{sections/methods}
 \input{sections/results}
-\section{Application and Reproduction}
-\ownerplaceholder{Khoa}{Repository installation, implementation and service demonstration.}
-\subsection{Reproducing the Paper's Zero-Shot Reference (R05)}
-\label{sec:reproduction}
-Every few-shot comparison in this study is anchored to a zero-shot score, so we first checked whether our pipeline reproduces the ViT-B/32 zero-shot results of \cite[Table~11]{radford2021clip}. We used the official test partitions (10{,}000 CIFAR-10 images and 3{,}669 Oxford-IIIT Pet images) and the paper's metric for each dataset: top-1 accuracy for CIFAR-10 and mean per-class accuracy (MPCA), the unweighted mean of per-class recall, for Pet. The prompts are the paper-release templates pinned from the \texttt{openai/CLIP} repository at commit \texttt{d05afc4}: 18 templates for CIFAR-10 and the single template ``a photo of a \{\}, a type of pet.'' for Pet. Template embeddings are L2-normalized, averaged per class and renormalized, as in \cite[Sec.~3.1.4]{radford2021clip}. All configurations were fixed before scoring, and no reproduction result was used to choose a prompt or setting. Intervals in Table~\ref{tab:repro-reference} are 95\% percentile bootstrap intervals over test images (Section~\ref{sec:statistics}).
-
-\begin{table}[t]
-\centering
-\caption{Zero-shot ViT-B/32 reproduction against \cite[Table~11]{radford2021clip} on the official test splits (\%). $\Delta$ is ours minus paper.}
-\label{tab:repro-reference}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llrrcr@{}}
-\toprule
-Dataset and pipeline & Metric & Paper & Ours & 95\% CI & $\Delta$ (pp) \\
-\midrule
-CIFAR-10, project & Top-1 & 91.3 & 89.82 & [89.22, 90.39] & $-1.48$ \\
-CIFAR-10, official OpenAI & Top-1 & 91.3 & 89.83 & [89.23, 90.40] & $-1.47$ \\
-Pet, project & MPCA & 87.0 & 87.25 & [86.30, 88.19] & $+0.25$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{Oxford-IIIT Pet.} The project pipeline obtains 87.25\% MPCA, 0.25 pp above the paper's 87.0\%, and the paper value lies inside the test-bootstrap interval. We regard Pet as reproduced. The validation-selected \texttt{task\_aware\_ensemble} later reaches 88.22\% MPCA (+1.22 pp), but it is a project prompt choice rather than the paper's recipe, so it is not used as reproduction evidence. The generic prompt ``a photo of a \{\}.'' gives only 84.80\% MPCA in the R21 ablation, which shows how strongly the Pet reference depends on prompt wording.
-
-\textbf{CIFAR-10.} The project pipeline (Sentence Transformers checkpoint and Hugging Face \texttt{CLIPImageProcessor}) reaches 89.82\% top-1, 1.48 pp below the paper, and 91.3\% lies well outside the bootstrap interval. To locate the gap, we ran a controlled $2\times2$ design on the same 10{,}000 test images in the same order. The first factor is the weights: the official \texttt{openai/CLIP} release, loaded with \texttt{clip.load("ViT-B/32")} and verified by its SHA-256 digest, versus the project checkpoint. The second factor is preprocessing: OpenAI's bicubic resize, centre crop and normalization versus the Hugging Face processor. A fifth arm replaces the 18 templates with the single prompt ``a photo of a \{\}.''. All arms ran in fp32 on CPU. Table~\ref{tab:repro-attribution} compares each arm with the fully official configuration on paired per-image correctness.
-
-\begin{table}[t]
-\centering
-\caption{CIFAR-10 attribution against the official OpenAI configuration (89.83\% top-1). $b$/$c$: images correct only under the official/changed arm. McNemar $p$ is exact and two-sided.}
-\label{tab:repro-attribution}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Changed factor & Top-1 & Agree. & $b$/$c$ & $\Delta$ (pp) & $p$ \\
-\midrule
-Weights (project) & 89.83 & 100.00 & 0/0 & 0.00 & 1.0 \\
-Preprocessing (HF) & 89.82 & 99.98 & 1/0 & $-0.01$ & 1.0 \\
-Both (project pipeline) & 89.82 & 99.98 & 1/0 & $-0.01$ & 1.0 \\
-Single prompt & 88.30 & 96.47 & 215/62 & $-1.53$ & $6.1\times10^{-21}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The two checkpoints are numerically the same model: on identical pixel inputs the minimum image-embedding cosine between them is 0.9999996, the minimum class text-embedding cosine is 0.9999998, and all 10{,}000 predictions agree. The two preprocessing pipelines differ by at most 0.030 per normalized pixel and change 2 of 10{,}000 predictions, only one of them from correct to incorrect. Prompt ensembling is the only factor with a measurable effect: it adds 1.53 pp over the single prompt, in the same direction as the paper's ensembling result~\cite[Sec.~3.1.4]{radford2021clip}. The largest per-class gains are frog (71.6\% to 81.6\%) and deer (76.9\% to 82.4\%). The dominant errors of the official configuration are deer$\to$horse (121 images) and the cat/dog pair (80 and 63 images).
-
-\textbf{Explaining the CIFAR-10 gap.} OpenAI's own released weights, preprocessing and published prompts give 89.83\%, so the 1.47 pp gap (about 147 test images) is not caused by our checkpoint conversion, image processor or prompt implementation. It lies between the publicly released recipe and the number reported in the paper. This run cannot identify its source because the paper's evaluation code is not public. Untested candidates include fp16 GPU inference, which \texttt{clip.load} uses by default on CUDA; unpublished details such as exact class-name strings and the decoding and upsampling of the $32\times32$ images; and the possibility that the evaluated and released checkpoints differ. Because weight and preprocessing perturbations changed at most two predictions here, we would not expect numeric precision alone to move about 147 predictions, but we did not test it. The Pet arm used only the project pipeline. Given the near-identical official and project pipelines on CIFAR-10, we expect the same equivalence on Pet; this is an inference rather than a measured result.
-
-\textbf{Consequences for the study.} The project baseline is a faithful reproduction of the released CLIP ViT-B/32 recipe, but not of the published CIFAR-10 figure. All few-shot contrasts therefore use our own zero-shot runs on the same test images (89.82\% CIFAR-10 top-1, 88.22\% Pet MPCA with the selected starting prompt, 53.05\% CUB top-1), never the paper values. Table~11 serves only as an external reference. The 95.1\% CIFAR-10 linear-probe result~\cite[Table~10]{radford2021clip} is never compared with zero-shot scores. A later re-run of the zero-shot evaluation on a Linux CUDA runtime (Python 3.13, PyTorch 2.11) reproduced the earlier Windows CPU metrics exactly (89.82\% CIFAR-10; 87.25\% and 88.22\% Pet MPCA). This run also saved the per-image predictions required for the paired tests~\cite{lab3artifacts}.
-\section{Conclusion}
-\ownerplaceholder{Hieu}{Write the overall conclusion after integrating all contributions.}
+\input{sections/application-reproduction}
+\input{sections/conclusion}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}
