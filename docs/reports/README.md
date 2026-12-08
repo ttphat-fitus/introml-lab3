@@ -19,7 +19,7 @@ Known names are transliterated in the LaTeX author block to keep the standard T1
 | Trịnh Tấn Phát (Phat) | `sections/phat-methods.tex`: R09/R14–R17; `sections/phat-results.tex`: his R24 interpretation | Complete draft; teammate review not implied |
 | Nguyễn Trung Hiếu (Hieu) | Abstract, introduction, background/related work, overall conclusion, shared R24 integration | Visible owner placeholders |
 | Lê Minh Đức (Duc) | Dataset description, visualization narrative and visually verified error analysis | Visible owner placeholders |
-| Lại Minh Thông (Thong) | Experiment execution, statistics, ablation execution and reproduction narrative | Visible owner placeholders |
+| Lại Minh Thông (Thong) | `main.tex` Application and Reproduction: R05 reproduction vs. Table 11; `sections/team-placeholders.tex` Experimental Execution: R20 environment, R19 statistics, R21 ablation execution | Complete draft; Hieu still adds 2–3 sentences on `clip-eval fewshot` (R18) via a visible placeholder |
 | Trần Đình Khoa (Khoa) | Repository/application implementation, installation and demo | Visible owner placeholder |
 | Team | Institution, group number, IDs, email and final integration | Visible front-matter placeholder |
 

@@ -94,10 +94,12 @@ def validate_sources(directory, root):
     for citation in re.findall(r"\\cite(?:\[[^]]*\])?\{([^}]+)\}", combined):
         for key in citation.split(","):
             if key.strip() not in keys: raise ValueError(f"Unknown citation: {key}")
-    for owner in ("Hieu", "Duc", "Thong", "Khoa"):
+    for owner in ("Hieu", "Duc", "Khoa"):
         if not re.search(r"\\ownerplaceholder\{" + owner + r"\}\{[^}]+\}", combined):
             raise ValueError(f"Missing owner placeholder: {owner}")
-    if r"\ownerplaceholder{Phat}" in combined: raise ValueError("Phat contribution still has a placeholder")
+    for owner in ("Phat", "Thong"):
+        if rf"\ownerplaceholder{{{owner}}}" in combined:
+            raise ValueError(f"{owner} contribution still has a placeholder")
     for path, text in texts.items():
         stack = []
         for edge, name in re.findall(r"\\(begin|end)\{([^}]+)\}", text):
