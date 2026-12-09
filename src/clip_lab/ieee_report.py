@@ -99,7 +99,8 @@ def validate_sources(directory, root):
             raise ValueError(f"{owner} contribution still has a placeholder")
     for path, text in texts.items():
         stack = []
-        for edge, name in re.findall(r"\\(begin|end)\{([^}]+)\}", text):
+        environment_text = re.sub(r"(?m)^[^\S\n]*\\(?:newcommand|renewcommand|providecommand)(?![A-Za-z]).*$", "", text)
+        for edge, name in re.findall(r"\\(begin|end)\{([^}]+)\}", environment_text):
             if edge == "begin": stack.append(name)
             elif not stack or stack.pop() != name: raise ValueError(f"Unbalanced environment: {path.name}")
         if stack: raise ValueError(f"Unclosed environment: {path.name}")

@@ -54,6 +54,12 @@ class IEEEReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duc contribution still has a placeholder"):
             validate_sources(self.draft, self.root)
 
+    def test_macro_definition_can_end_and_begin_an_environment(self):
+        path = self.draft / "sections/methods.tex"
+        with path.open("a") as source:
+            source.write("\n" + r"\newcommand{\demoswap}{\end{x}\begin{x}}" + "\n")
+        validate_sources(self.draft, self.root)
+
     def test_parent_path_and_unbalanced_source_are_rejected(self):
         path = self.draft / "sections/methods.tex"
         original = path.read_text()
