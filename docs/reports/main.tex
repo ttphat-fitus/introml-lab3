@@ -8,14 +8,24 @@
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage{cite}
-\newcommand{\ownerplaceholder}[2]{\par\noindent\textbf{[PLACEHOLDER -- #1: #2]}\par}
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
 \title{Frozen CLIP Few-Shot Adaptation: Text Initialization and Calibrated Logit Mix}
-\author{\IEEEauthorblockN{Trinh Tan Phat, Nguyen Trung Hieu, Tran Dinh Khoa,\\Le Minh Duc, Lai Minh Thong}
-\IEEEauthorblockA{[Team: institution, group number, student IDs and email]}}
+\author{\IEEEauthorblockN{Nguyen Trung Hieu\\24127370}
+\and
+\IEEEauthorblockN{Tran Dinh Khoa\\24127426}
+\and
+\IEEEauthorblockN{Trinh Tan Phat\\24127485}
+\and
+\IEEEauthorblockN{Le Minh Duc\\24127025}
+\and
+\IEEEauthorblockN{Lai Minh Thong\\24127127}
+\linebreakand
+\IEEEauthorblockA{Group 12, Faculty of Information Technology, University of Science, VNU-HCM, Ho Chi Minh City, Vietnam}}
 \begin{document}
 \maketitle
 \begin{abstract}
-% DRAFT (Hieu review)
 We evaluate $k$-shot classification with frozen CLIP ViT-B/32 on CIFAR-10, Oxford-IIIT Pet, and CUB-200-2011. Methods share support sets and a validation split, and all selected settings are frozen before test evaluation. Logit mix combines zero-shot scores with linear probe scores and outperforms the linear probe in 15/15 dataset--$k$ cells. Gains over zero-shot are largest on CUB-200-2011 (+19.13~pp at $k=16$), where the zero-shot baseline is weakest. Text-init consistently outperforms random-init under the same optimization settings but rarely surpasses zero-shot. The released configurations, run manifests, and per-image predictions support reproduction and verification of the comparisons.
 \end{abstract}
 \begin{IEEEkeywords}
