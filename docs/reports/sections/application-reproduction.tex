@@ -1,11 +1,37 @@
 \section{Application and Reproduction}
 \label{sec:application}
-\subsection{Installation, Implementation and Demo}
-The repository supports Python 3.11. From the repository root, \texttt{uv sync -{}-locked} creates \texttt{.venv} with the versions pinned in \texttt{uv.lock}. For a manual installation, create and activate a Python 3.11 virtual environment and run \texttt{pip install -e .}. The reported statistics and tables can be checked in this environment using the saved predictions and CSV files in \texttt{outputs/}~\cite{lab3artifacts}.
+\subsection{Implementation and Execution}
+\label{sec:implementation}
 
-The loader in \texttt{datasets.py} uses torchvision for CIFAR-10 and Oxford-IIIT Pet and reads the official split metadata for CUB-200-2011. A fixed stratified split of each training partition defines the training pool and validation set, with the official test split held out. In \texttt{features.py}, the frozen CLIP encoder computes image embeddings once per split when building the cache. The cache stores L2-normalized embeddings, ordered image IDs and labels as \texttt{.npy} arrays keyed by dataset, model revision and split. On reuse, the loader verifies manifest and array hashes, checks the dataset and model configuration, and matches the cached IDs and labels to the current split. The evaluation includes zero-shot scoring and $k$-shot runs with a linear probe, text-init, random-init and logit mix. Few-shot test metrics are saved as JSON and summarized in \texttt{fewshot-\allowbreak test.csv}. The Colab notebook \texttt{colab\_setup.ipynb} checks GPU availability, clones and installs the repository, and compares a CIFAR-10 validation run with saved results. It can store dataset downloads on Google Drive while keeping the model cache on the Colab runtime's local disk~\cite{lab3artifacts}.
+\textbf{Software stack and installation.} The code is a Python package, \texttt{clip\_lab}, built on PyTorch, Sentence Transformers~\cite{reimers2019sbert}, scikit-learn and NumPy. Dependencies are pinned in a \texttt{uv} lockfile, so \texttt{uv sync -{}-locked} recreates the same library versions in a Python~3.11 environment. The checkpoint \texttt{sentence-transformers/clip-ViT-B-32} is loaded at a fixed revision through a single wrapper, \texttt{ClipModel}. This wrapper returns L2-normalized 512-d image and text embeddings and uses a CUDA GPU, Apple MPS or the CPU, whichever is available. All experiments run through one command-line entry point, \texttt{clip-eval}. Its subcommands are \texttt{select}/\texttt{final} for the zero-shot prompt study, \texttt{fewshot} for the frozen few-shot grid, and \texttt{stats} for the statistical analysis. Every run reads its settings from versioned YAML files in \texttt{configs/}; no setting is hard-coded in a notebook.
 
-To build an Oxford-IIIT Pet gallery from training images, run \texttt{uv run -{}-locked clip-\allowbreak gallery -{}-count-\allowbreak per-\allowbreak class 3}. Launch the demo with \texttt{uv run -{}-locked python app.py} and open the URL printed by Gradio. The interface supports zero-shot classification of uploaded images and text or image search over the gallery.
+\textbf{Execution flow.} Table~\ref{tab:pipeline} traces one dataset through \texttt{clip-eval fewshot}. The data loader returns three disjoint partitions. Two of them, a stratified 10\% validation split (seed 42) and the remaining training pool, come from the official training data. The third is the official test split. For CUB-200-2011 a dedicated loader follows the official \texttt{train\_test\_split.txt} membership before the validation split is made. Hyperparameters are selected on validation features only and written to a \texttt{freeze.json} manifest. The runner checks this manifest before it opens the test features. Each test cell is then scored once and saved as a result JSON with a per-image prediction file, which the statistics stage reads without reloading the model or the data.
+
+\begin{table}[t]
+\caption{Execution flow of \texttt{clip-eval fewshot} for one dataset (modules in \texttt{src/clip\_lab/})}
+\label{tab:pipeline}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.25\columnwidth}p{0.30\columnwidth}p{0.35\columnwidth}@{}}
+\toprule
+Stage & Module & Output \\
+\midrule
+Load splits & \texttt{datasets.py} & train pool, validation, test (image IDs, labels) \\
+Encode images & \texttt{model.py}, \texttt{features.py} & cached $N\times512$ features \\
+Select on validation & \texttt{fewshot/} \texttt{selection.py} & \texttt{freeze.json} \\
+Score test once & \texttt{fewshot/} \texttt{runner.py} & result JSON, predictions \\
+Aggregate & \texttt{statistics.py} & summary CSV, CIs, tests \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Feature cache.} Because both CLIP encoders are frozen, an image's embedding never changes during adaptation. Each image is therefore encoded once, and every few-shot head is fitted on the stored vectors. The cache holds, per split, a float32 feature matrix, the image IDs and the labels, under a directory named by dataset and model revision. The three datasets give 79{,}137 images, or about 162\,MB of features. A manifest records the image processor settings and a SHA-256 hash of each array. On reuse, the code rejects the cache if a hash differs, if the image-ID order differs from the current split, or if any row is not unit-norm. The manifest is written last, so an interrupted run leaves no cache that appears complete. Encoding is the only GPU-heavy step. The 228 test cells (303 result rows) are fitted from the cache on the CPU in float64, which makes the heads independent of the GPU type.
+
+\textbf{Environments.} The committed few-shot and ablation runs, their software environment and their runtimes are described in Section~\ref{sec:execution}. Each result file stores its own environment record. For teammates without a local GPU, a Colab notebook clones the repository, installs it in editable mode and keeps the datasets on Google Drive between sessions. As a portability check, it reruns the CIFAR-10 validation baseline and compares the score with the saved one.
+
+\textbf{Verification without retraining.} All per-image test predictions are committed~\cite{lab3artifacts}. On a machine with no model download or dataset, the unit-test suite, \texttt{python -m clip\_lab.publication} and \texttt{clip\_lab.results\_report -{}-check} recompute the reported statistics from these files. They confirm that every table in the report matches the saved outputs. The README gives the complete installation and execution commands.
+
+\textbf{Demo.} \texttt{uv run -{}-locked clip-\allowbreak gallery -{}-count-\allowbreak per-\allowbreak class 3} builds a small Oxford-IIIT Pet gallery from training images, and \texttt{uv run -{}-locked python app.py} starts a Gradio interface for zero-shot classification of an uploaded image and text or image search over the gallery.
 
 \subsection{Reproducing the Paper's Zero-Shot Reference}
 \label{sec:reproduction}
