@@ -96,7 +96,9 @@ def build_pet_gallery(
     return manifest_path
 
 
-class GalleryIndex:  #nạp chỉ mục, kiểm tra revisionkhopws và đủ ảnh
+class GalleryIndex:
+    """Load the gallery index, checking that the model revision matches and all images are present."""
+
     def __init__(self, manifest_path: str | Path, expected_model_revision: str) -> None:
         path = Path(manifest_path)
         if not path.is_absolute():
