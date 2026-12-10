@@ -1,4 +1,4 @@
-"""Export and statically check the IEEE source draft. Never invokes a compiler."""
+"""Export and statically check the IEEE report source. Never invokes a compiler."""
 from __future__ import annotations
 
 import argparse
@@ -63,7 +63,9 @@ def generated_tables(root):
                  f"{100*r['pooled_validation_mpca']:.2f}"] for r in pet_diagnostic(root)]
     pet = table("Oxford-IIIT Pet frozen initialization settings and validation MPCA (\\%), averaged over five seeds. The pooled score gives equal weight to both arms; these are validation scores, not test scores.",
                 "tab:pet-selection", "rrrrrrr", ["$k$", "lr", "$\\lambda$", "Updates", "Text-init", "Random-init", "Pooled"], pet_rows)
-    return {"tables/main-results.tex": "\n".join(primary), "tables/contrasts.tex": contrast, "tables/pet-selection.tex": pet}
+    from .report_figures import species_table
+    pet = pet.replace("{table*}", "{table}")
+    return {"tables/cub-species.tex": species_table(root), "tables/main-results.tex": "\n".join(primary), "tables/contrasts.tex": contrast, "tables/pet-selection.tex": pet}
 
 
 def source_files(directory):
@@ -113,8 +115,6 @@ def validate_sources(directory, root):
         if token not in combined: raise ValueError(f"Missing method/evidence definition: {token}")
     for name, expected in generated_tables(root).items():
         if (directory / name).read_text() != expected: raise ValueError(f"Stale numeric table: {name}")
-    if digest(directory / "figures/fewshot_accuracy_curves.png") != digest(root / FIGURE):
-        raise ValueError("Stale figure asset")
     if any(p.suffix.lower() in {".pdf", ".aux", ".log", ".bbl", ".out"} for p in source_files(directory)):
         raise ValueError("Compiled artifacts are not allowed in the source draft")
 
@@ -128,12 +128,16 @@ def main():
     directory = root / "docs/reports"
     if args.write:
         for name, text in generated_tables(root).items(): (directory / name).write_text(text)
-        shutil.copy2(root / FIGURE, directory / "figures/fewshot_accuracy_curves.png")
+        from .report_figures import accuracy_curve
+        accuracy_curve(root, directory / "figures/fewshot_accuracy_curves.png")
     validate_sources(directory, root)
     paths = [root / "configs/fewshot/protocol-v1.yaml", root / "reports/final-report.md", root / SUMMARY, root / FIGURE]
     paths += sorted((root / "outputs/metrics/fewshot").glob("*/selection/freeze.json"))
     paths += [root / "outputs/metrics/fewshot/fewshot-test.csv", root / "outputs/metrics/fewshot/oxford_iiit_pet/selection/selection.json",
-              root / "outputs/metrics/ablation/ablation-summary.csv", root / "outputs/metrics/publication/cub200-examples.json"]
+              root / "outputs/metrics/ablation/ablation-summary.csv", root / "outputs/metrics/publication/cub200-examples.json",
+              root / "outputs/metrics/fewshot/cub200/test/linear_probe_k16_s0.json",
+              root / "outputs/metrics/fewshot/cub200/test/logit_mix_k16_s0.json"]
+    paths += sorted((root / "outputs/metrics/fewshot/cub200/test").glob("*_k16_s0.predictions.jsonl"))
     manifest = {"schema_version": 1, "validation": "static source only; no compilation or rendering",
                 "template": {"class": "IEEEtran", "version": "1.8b", "mode": "conference", "paper": "default US Letter"},
                 "sources": {p.relative_to(directory).as_posix(): digest(p) for p in source_files(directory)},

@@ -1,6 +1,6 @@
 # Paper review: CLIP
 
-## Paper card
+## Publication record
 
 | Field | Detail |
 |---|---|
@@ -8,7 +8,7 @@
 | Authors | Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen Krueger, Ilya Sutskever |
 | arXiv | 2103.00020, first submitted 26 February 2021 |
 | Publication | Proceedings of the 38th International Conference on Machine Learning (ICML), 18–24 July 2021; PMLR 139, pp. 8748–8763 |
-| Rank | ICML is ranked A* in the CORE/ICORE conference database (checked 8 November 2026) |
+| Rank | ICML is ranked A* in the historical CORE2021 conference ranking |
 | Code/model | OpenAI released CLIP code and pretrained weights; this project uses the separate Sentence Transformers checkpoint `sentence-transformers/clip-ViT-B-32`, revision `327ab6726d33c0e22f920c83f2ff9e4bd38ca37f` |
 | Training data | About 400 million image-text pairs collected from the internet (WIT), as described by the paper |
 
@@ -79,7 +79,7 @@ The paper stresses that the key difference is scale: VirTex, ICMLM, and ConVIRT 
 
 #### CoOp — learned static context
 
-Zhou et al.'s Context Optimization (CoOp) replaces human-written context words with trainable continuous context vectors while keeping the pretrained CLIP weights fixed. It uses a small labeled training set to adapt prompts and reports better results than hand-crafted templates in its few-shot experiments. This is more adaptive than our planned manual prompt bank, but it introduces gradient training and consumes labeled examples.
+Zhou et al.'s Context Optimization (CoOp) replaces human-written context words with trainable continuous context vectors while keeping the pretrained CLIP weights fixed. It uses a small labeled training set to adapt prompts and reports better results than hand-crafted templates in its few-shot experiments. This is more adaptive than the fixed manual prompt bank, but it introduces gradient training and consumes labeled examples.
 
 #### CoCoOp — image-conditioned context
 
@@ -197,29 +197,27 @@ The authors list these limitations in Section 6 and Section 7:
 
 ### From limitation 1 to this project's few-shot direction
 
-Limitation 1 is the motivation for the group's Option 2 extension. The paper itself names "better methods of combining the strength of zero-shot transfer with flexibility of few-shot learning" as a promising direction (Section 3.1.5), and the end of Section 6 asks for methods that "combine CLIP's strong zero-shot performance with efficient few-shot learning". The planned extension (see [project board](../docs/project-board.md), tasks R14–R17) starts from the zero-shot classifier instead of from random weights:
+Limitation 1 is the motivation for the few-shot study. The paper itself names "better methods of combining the strength of zero-shot transfer with flexibility of few-shot learning" as a promising direction (Section 3.1.5), and the end of Section 6 asks for methods that "combine CLIP's strong zero-shot performance with efficient few-shot learning". The implemented extension starts from the zero-shot classifier instead of from random weights:
 
-- **R16:** initialize the few-shot linear classifier with the zero-shot text embeddings.
-- **R17:** combine zero-shot and few-shot logits.
+- **Text initialization:** initialize the few-shot linear classifier with the zero-shot text embeddings.
+- **Logit mixing:** combine zero-shot and few-shot logits.
 
-Both are compared with a standard k-shot linear probe (R15). The validation-selected prompt ensemble from the earlier prompt study serves as the strong zero-shot starting point. The paper's own negative experience with an L2 penalty toward the zero-shot weights (Section 3.1.5) is a known risk: the mixing weight or regularization strength must be chosen on validation data only, and the report should state whether the selected setting simply collapses to zero-shot.
+Both are compared with a project k-shot linear probe. The validation-selected prompt ensemble from the earlier prompt study serves as the strong zero-shot starting point. The paper's own negative experience with an L2 penalty toward the zero-shot weights (Section 3.1.5) is a known risk: the mixing weight or regularization strength must be chosen on validation data only, and the report should state whether the selected setting simply collapses to zero-shot.
 
 ## 6. Dataset and source availability
 
 - **Pretraining:** WIT, approximately 400 million internet-collected image-text pairs. The released model weights let this project use CLIP without recreating that corpus.
-- **Downstream project benchmarks:** CIFAR-10 and Oxford-IIIT Pet, both included in the paper's evaluation suite and official CLIP prompt data.
+- **Reproduction datasets:** CIFAR-10 and Oxford-IIIT Pet, both included in the original evaluation suite. The few-shot study additionally uses CUB-200-2011, absent from that suite; see [dataset guide](../data/README.md).
 - **CIFAR-10:** 60,000 32×32 color images across 10 classes, with the official 50,000-image train / 10,000-image test split. Use the University of Toronto source and cite its dataset page. The page supplies download checksums and creator guidance; do not redistribute the data bundle in this repository.
 - **Oxford-IIIT Pet:** 7,349 images across 37 breeds, with official trainval/test splits. The Oxford page states CC BY-SA 4.0 and notes that image copyright remains with the original owners. Keep data local, preserve attribution, and do not redistribute the images from this repository.
 - **Prompt baseline:** the OpenAI CLIP paper-release prompt file gives 18 templates for CIFAR-10 and one dataset-specific template for Oxford-IIIT Pet. The project pins that file at OpenAI/CLIP commit `d05afc436d78f1c48dc0dbf8e5980a9d471f35f6`.
 
 References: [CIFAR-10 source](https://www.cs.toronto.edu/~kriz/cifar.html), [Oxford-IIIT Pet source and license](https://www.robots.ox.ac.uk/~vgg/data/pets/), [official CLIP prompts at the pinned revision](https://github.com/openai/CLIP/blob/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/data/prompts.md), [Torchvision dataset interfaces](https://docs.pytorch.org/vision/stable/datasets.html).
 
-## 7. Project hypothesis and proposed extension
+## 7. Relationship to the implemented study
 
-The important project distinction is that prompt wording changes the text representation and can change predictions without updating the model weights. Our prompt experiment still uses labeled validation examples to select among prompt configurations, so the report will call it **validation-selected zero-shot inference**, not a completely dataset-free adaptation.
+The earlier prompt experiment compared a fixed manual candidate bank with paper-release templates, choosing on validation top-1 accuracy and freezing before test scoring. It uses validation-selected zero-shot inference, rather than adaptation without labeled validation data.
 
-**Hypothesis:** a small set of task-aware, human-written prompts combined by averaging normalized text embeddings can improve validation-selected zero-shot classification over the prompt templates released with CLIP; the size and direction of the difference may vary between general-object CIFAR-10 and fine-grained Oxford-IIIT Pet.
+The main study evaluates two questions: whether text initialization helps a matched random-initialized head under 200 updates, and whether calibrated zero-shot/probe mixing improves a low-shot probe. Support samples, model revision, preprocessing and test populations are shared across methods. Selection uses only validation data. The probe uses projected 512-dimensional features, so it is a project reference rather than an exact reproduction of the paper's linear-probe protocol.
 
-**Comparison:** keep the model revision, image preprocessing, class names, evaluation examples, and similarity computation fixed. Compare the paper-release prompt baseline against a predeclared custom prompt bank. Choose one candidate on validation data, freeze it, then report top-1 accuracy and macro-F1 on each official test split. Report per-class metrics and the external paper values separately. No model fine-tuning is planned.
-
-This is a small, testable extension of prompt-based zero-shot transfer, not a claim of a new state of the art. A null or negative result is reportable. Since 19 November 2026 the prompt study has served as the zero-shot baseline for the few-shot extension described in Section 5.
+CUB-200-2011 extends evaluation beyond the original paper's datasets. The [few-shot protocol](fewshot-protocol.md), [detailed results](final-report.md) and [scientific report source](../docs/reports/main.tex) give the frozen design and measured outcomes. The study evaluates simple adaptation strategies and does not claim a new state of the art.

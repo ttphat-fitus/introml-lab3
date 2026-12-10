@@ -1,6 +1,6 @@
-# Few-shot method handoff
+# Few-shot feature and classifier API
 
-This is the method layer for Phát's R09/R14–R17. Khoa owns source-data feature extraction (R13) and the `clip-eval fewshot` CLI (R18); Thông owns statistical analysis (R19). The example exercises public APIs directly so integration can proceed independently.
+This guide documents the feature contracts, classifier APIs and frozen-evaluation interfaces used by the few-shot runner. For end-to-end experiments, use the commands in the [README](../README.md).
 
 ## Reproduce correctness evidence
 
@@ -12,7 +12,7 @@ uv run --locked python examples/fewshot_handoff.py --synthetic
 
 The example writes to a fresh directory below `outputs/runs/fewshot-handoff/`. An explicit `--output` must be empty. It roundtrips a synthetic feature cache, runs all five seeds and k values with a compact fixture grid and the full 200-update budget, exports paired predictions and validates the freeze manifest. Synthetic scores demonstrate program behavior; they do not measure CLIP or support a research hypothesis. Every result remains labeled `data_kind: synthetic`.
 
-For a real R13 cache:
+For a benchmark feature cache:
 
 ```bash
 uv run --locked python -m clip_lab.fewshot.cache \
@@ -24,11 +24,11 @@ uv run --locked python examples/fewshot_handoff.py \
   --protocol configs/fewshot/protocol-v1.yaml
 ```
 
-The preparation step reads or creates R13 `.npy` image caches for `train_pool` and `validation`, builds the protocol's text classifier with the same encoder, and exports the portable selection bundle. It never loads the official test split. Use `configs/eval/oxford_iiit_pet.yaml` and corresponding output paths for Pets. CUB has R11 official split support but still needs an explicit R12 starting prompt in the protocol.
+The preparation step reads or creates image-cache `.npy` image caches for `train_pool` and `validation`, builds the protocol's text classifier with the same encoder, and exports the portable selection bundle. It never loads the official test split. Use `configs/eval/oxford_iiit_pet.yaml` and corresponding output paths for Pets. CUB preserves official split membership and uses the frozen `field_guide` starting prompt.
 
-Each R13 split now has `<split>_manifest.json`, recording dataset/version, ordered classes, model ID/revision, actual image processor settings, library versions and hashes of the three arrays. Cache reads check identities and hashes; a supplied encoder must also match preprocessing. The three-file caches shared before this manifest was added must be regenerated in a new cache root. Normalization and image IDs cannot establish the original processor, so do not add guessed metadata to those vectors. The gallery index is not a training/validation bundle.
+Each image-cache split now has `<split>_manifest.json`, recording dataset/version, ordered classes, model ID/revision, actual image processor settings, library versions and hashes of the three arrays. Cache reads check identities and hashes; a supplied encoder must also match preprocessing. The three-file caches shared before this manifest was added must be regenerated in a new cache root. Normalization and image IDs cannot establish the original processor, so do not add guessed metadata to those vectors. The gallery index is not a training/validation bundle.
 
-## R13 input contract
+## Feature input contract
 
 Import `FeaturePartition`, `FeatureBundle`, `TextClassifier`, `save_feature_bundle` and `load_feature_bundle` from `clip_lab.fewshot`. A partition contains immutable arrays `features: [N,512]`, `targets: [N]` and stable IDs. Valid split names are `train_pool`, `validation`, `test`. Required partitions must support every configured class. Image/text rows must have unit L2 norm within 1e-4 and finite floats. Features and targets are snapshotted into read-only arrays; create a new partition for changed data.
 
@@ -52,9 +52,9 @@ metadata = {
 
 Use `clip_lab.fewshot.prompts.starting_text_classifier(dataset_config, model, protocol)` to build the configured text rows with the shared encoder. It records rendered strings and species metadata as well as templates. Generate the processor digest from the actual canonical settings, not a placeholder. Model/revision, class order and feature-space mismatches are errors.
 
-`save_feature_bundle(bundle, directory)` returns `manifest.json` with `train_pool.npz`, `validation.npz` and `text.npz` relative references. Arrays load with `allow_pickle=False`. Identities cover canonical sample order, labels, feature bytes/dtype/shape, text weights, prompt metadata and model/preprocessing settings. Reordering rows preserves semantic identities and sampling. Paths are excluded from semantic hashes so the cache can move between machines. An R13 manifest can include a separate optional `test` entry: `load_feature_bundle` opens only train_pool, validation and text. The future final runner must validate test provenance independently.
+`save_feature_bundle(bundle, directory)` returns `manifest.json` with `train_pool.npz`, `validation.npz` and `text.npz` relative references. Arrays load with `allow_pickle=False`. Identities cover canonical sample order, labels, feature bytes/dtype/shape, text weights, prompt metadata and model/preprocessing settings. Reordering rows preserves semantic identities and sampling. Paths are excluded from semantic hashes so the cache can move between machines. An image-cache manifest can include a separate optional `test` entry: `load_feature_bundle` opens only train_pool, validation and text. The final runner validates test provenance independently.
 
-## R14–R17 public APIs
+## Classifier and selection APIs
 
 ```python
 from clip_lab.fewshot import load_feature_bundle, sample_k_shot
@@ -76,13 +76,13 @@ validate_frozen(selection["freeze"], bundle, protocol)
 
 Individual parameter values above illustrate APIs, not selected research settings. `run_validation` selects the preregistered grids using every declared seed and one shared SGD setting for text/random arms. The converged probe provides context; the random arm isolates initialization under a finite budget. Classifiers accept frozen arrays and never access or train CLIP encoders. Heads use CPU float64; the example's `--threads` sets thread count for its process.
 
-## R18 selection and frozen-run contract
+## Selection and frozen-run contract
 
 Selection writes candidate JSONs and JSONL predictions, `selection.json`, and `freeze.json`. Each classifier record contains settings, sample identity, training/convergence diagnostics and classifier identity. `selected-validation.csv` contains selected seed means and endpoint labels. The freeze contains full protocol, chosen settings, k/seeds, sampled IDs and input identities. `validate_frozen` rejects tampering and changes to features, model, preprocessing, split, class order, prompts/species metadata or grids.
 
-For a future frozen test run: validate the freeze with the original train/validation bundle and protocol, retrieve `freeze["selected"][str(k)]`, recreate the sampled IDs, and fit the chosen heads with the public APIs. Check test dataset/version, processor, model and class mapping against the same metadata before scoring. The heads can score supplied test features after validation; the Week 2 selector/writer accepts validation only. R18/R20 must write distinctly labeled test outputs and never select from test metrics. Keep frozen settings and original sample IDs when refitting. LP-versus-text differences do not isolate initialization because the optimizer/budget differs.
+For frozen test evaluation: validate the freeze with the original train/validation bundle and protocol, retrieve `freeze["selected"][str(k)]`, recreate the sampled IDs, and fit the chosen heads with the public APIs. Check test dataset/version, processor, model and class mapping against the same metadata before scoring. The heads can score supplied test features after validation; the selection interface accepts validation only. Test evaluation must write distinctly labeled test outputs and never select from test metrics. Keep frozen settings and original sample IDs when refitting. LP-versus-text differences do not isolate initialization because the optimizer/budget differs.
 
-## R19 paired-artifact contract
+## Paired prediction contract
 
 Each result references JSONL records such as:
 
@@ -92,8 +92,8 @@ Each result references JSONL records such as:
 
 Descriptors contain ordered classes, count, content digest, sample-order digest and ID/truth population identity. `write_predictions` verifies aggregate metrics and confusion matrix. `pair_predictions(left, right, left_directory, right_directory)` returns aligned `sample_ids`, `class_names`, `y_true`, `left_predictions` and `right_predictions`, rejecting different content, classes, populations or truth. It aligns by ID even when records are reordered.
 
-R19 can use these arrays for paired bootstrap and McNemar discordant counts. Preserve dataset/k/seed/method settings, distinguish sample uncertainty from training-seed variation, and record interval/test definitions and RNG seeds. Historical aggregate-only outputs remain readable descriptively; `PairedDataUnavailable` prevents inferring pairs from a confusion matrix.
+Statistical analysis uses these arrays for paired bootstrap and McNemar discordant counts. Preserve dataset/k/seed/method settings, distinguish sample uncertainty from training-seed variation, and record interval/test definitions and RNG seeds. Historical aggregate-only outputs remain readable descriptively; `PairedDataUnavailable` prevents inferring pairs from a confusion matrix.
 
 ## Research scope
 
-[fewshot-protocol.md](../reports/fewshot-protocol.md) defines the study. This handoff produces no new official-test experiment, significance claim or R24 conclusion.
+The [few-shot protocol](../reports/fewshot-protocol.md) defines the experiment. API fixture scores verify implementation behavior; scientific conclusions use the frozen benchmark predictions and paired statistics described in the report.

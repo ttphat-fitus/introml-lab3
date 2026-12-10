@@ -1,4 +1,4 @@
-# R21 ablation of the few-shot improvement
+# Component ablation results
 
 Primary metric per dataset (CIFAR-10, CUB-200: top-1 accuracy; Oxford-IIIT Pet: mean per-class accuracy), in %, mean ± std over the 5 few-shot seeds on the official test split. Δ = ablated − full (negative means the removed component helps); 95% CI is a Student-t interval over seeds. "better" = seeds where the full method beats the ablation; "sig." = seeds whose exact McNemar test is significant after Holm correction within the dataset.
 

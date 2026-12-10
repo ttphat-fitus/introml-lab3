@@ -2,14 +2,13 @@
 
 This project uses **CLIP** (Radford et al., 2021) with the checkpoint `sentence-transformers/clip-ViT-B-32` (revision pinned in `configs/eval/*.yaml`). The CLIP encoders stay frozen throughout.
 
-- **Main contribution (Lab 03 Option 2):** use k = 1–16 labeled images per class without losing zero-shot knowledge. The project compares a linear probe (the paper's baseline), SGD started from the text embeddings against the same SGD started from random weights, and a mix of zero-shot and linear-probe logits. Datasets: CIFAR-10, Oxford-IIIT Pet, and **CUB-200-2011**, a new dataset that is not in the paper.
-- **Additional work:** a prompt-selection study on CIFAR-10 and Pet, and a Gradio demo.
+The study compares a converged linear probe, text-initialized and random-initialized SGD heads, and calibrated zero-shot/linear-probe logit mixing on CIFAR-10, Oxford-IIIT Pet and CUB-200-2011. An earlier prompt-selection experiment and a zero-shot Gradio demonstration are included as supporting work.
 
-| Link | |
+| Submission material | Location |
 |---|---|
-| Report | [`reports/final-report.md`](reports/final-report.md) (results: Section 7) |
-| Dataset (CUB-200-2011) | https://drive.google.com/drive/folders/1nnbrw3yCTJrKkSgxpPktF5CK6Vxgbojj?usp=sharing |
-| Code explanation | [`code-walkthrough.md`](code-walkthrough.md) |
+| Report | [report.pdf](report.pdf) |
+| Documentation index | [docs/README.md](docs/README.md) |
+| Dataset sources and public CUB mirror | [data/README.md](data/README.md) |
 
 ## Results
 
@@ -26,13 +25,13 @@ Primary metric: top-1 accuracy (CIFAR-10, CUB) and mean per-class accuracy (Pet)
 1. **Encode once.** Each image goes through the frozen CLIP image encoder once, and the 512-d features are cached.
 2. **Sample k shots.** For each k ∈ {1, 2, 4, 8, 16} and each seed 0–4, k images per class are drawn from the train split (validation and test excluded). All methods use the same draw.
 3. **Fit four classifiers on the features:**
-   - a linear probe (the paper's baseline);
+   - a converged linear probe on projected 512-dimensional features;
    - SGD started from the prompt embeddings (*text-init*);
    - the same SGD started from random weights (the control);
    - a *logit mix* of the form `(1−α)·β·cosine + α·probe logits`.
 4. **Select on validation, then freeze.** The hyperparameters (C, learning rate, λ, α, β) are chosen on the validation split only. The choices are saved with hashes in `freeze.json`.
 5. **Test once.** The test split is opened only after the freeze has been verified. Each configuration is scored once, and per-image predictions are saved.
-6. **Analyse.** Seed and bootstrap confidence intervals, McNemar tests with Holm correction, ablations (R21), figures (R22) and the CUB error analysis (R23).
+6. **Analyse.** Support-seed and bootstrap confidence intervals, McNemar tests with Holm correction, ablations, figures and paired CUB error analysis.
 
 ## 1. Install
 
@@ -47,13 +46,15 @@ uv sync --locked                                     # creates .venv with the ex
 
 Without uv, use `python3.11 -m venv .venv`, activate it, run `pip install -e .`, and drop the `uv run --locked` prefix from every command below.
 
-## 2. Check the code and the reported results (~3 minutes, no data or model needed)
+## 2. Check the code and the reported results (saved artifacts; no dataset or model download)
 
 All test predictions from the full runs are committed in `outputs/`. These commands recompute the report's numbers from those files:
 
 ```bash
 uv run --locked python -m unittest discover -s tests
-#   -> Ran 118 tests ... OK (skipped=1)
+# Test totals depend on the supplied revision.
+
+uv run --locked python -m clip_lab.ieee_report
 
 uv run --locked python -m clip_lab.publication
 #   -> Validated 303 frozen rows; 16 paired CUB examples; Pet selection diagnostic checked.
@@ -82,7 +83,7 @@ Sources, licenses and a mirror for the slow Oxford host are listed in [`data/REA
 
 The first run downloads the model (~0.6 GB). The code uses a CUDA GPU if one is available, otherwise MPS or the CPU.
 
-**Small run (CPU is fine).** This reruns the full few-shot pipeline for Pet into a new folder:
+**Single-dataset experiment.** This runs the complete Pet grid, including validation selection, into a separate folder. Feature encoding and repeated head fitting require substantially more work than saved-artifact verification:
 
 ```bash
 uv run --locked clip-eval fewshot --datasets oxford_iiit_pet --output-dir outputs/tmp/pet
@@ -100,10 +101,10 @@ The pipeline encodes the images, selects hyperparameters on validation, freezes 
 | Statistics | `uv run --locked clip-eval stats fewshot` |
 | Ablations | `uv run --locked clip-eval fewshot --config configs/experiments/ablation-fixed-alpha.yaml`<br>`uv run --locked clip-eval fewshot --config configs/experiments/ablation-single-prompt.yaml`<br>`uv run --locked clip-eval stats ablation --variant fixed_alpha=outputs/metrics/ablation/fixed_alpha --variant single_prompt=outputs/metrics/ablation/single_prompt` |
 | Figures | `uv run --locked python -m clip_lab.fewshot_reporting` |
-| CUB error analysis | `uv run --locked python -m clip_lab.error_analysis` |
+| Verified CUB report figures | `uv run --locked python -m clip_lab.report_figures --cub-root data/cache/cub200/CUB_200_2011` |
 | Report tables | `uv run --locked python -m clip_lab.results_report --update-report reports/final-report.md` |
 
-- `clip-eval fewshot` skips cells that already have results. Add `--force` to recompute them, or `--output-dir outputs/tmp/<name>` to keep the committed results untouched.
+- `clip-eval fewshot` skips cells that already have results. Use a fresh `--output-dir outputs/tmp/<name>` for an independent rerun. Preserve the supplied frozen results as reference evidence.
 - The committed results were produced on Kaggle with [`notebooks/r20_fewshot_kaggle.ipynb`](notebooks/r20_fewshot_kaggle.ipynb) and [`notebooks/r21_ablation_kaggle.ipynb`](notebooks/r21_ablation_kaggle.ipynb). A GPU is recommended for the full grid. For Google Colab, use [`notebooks/colab_setup.ipynb`](notebooks/colab_setup.ipynb).
 
 ## 5. Demo
@@ -124,7 +125,8 @@ src/clip_lab/fewshot/ k-shot sampling, classifiers, validation selection, test r
 tests/                unit tests
 notebooks/            Colab and Kaggle notebooks
 outputs/              committed results (JSON/CSV, per-image predictions) and figures
-reports/              final report, paper review, protocols
+reports/              detailed results, paper analysis and protocols
+docs/                 documentation index, API guide and IEEE source
 app.py                demo
 ```
 
@@ -134,18 +136,14 @@ app.py                demo
 |---|---|
 | CUB `FileNotFoundError` | Check that `data/cache/cub200/CUB_200_2011/images.txt` exists and that `LAB3_DATA_DIR` is unset |
 | Oxford-IIIT Pet download hangs | Use the mirror in `data/README.md` |
-| `clip-eval fewshot` finishes instantly | The cells already exist: use `--output-dir outputs/tmp/...` or `--force` |
+| `clip-eval fewshot` finishes instantly | The cells already exist: use a fresh `--output-dir outputs/tmp/...` |
 | Error about a different freeze manifest | The output folder holds another selection's results: use a new `--output-dir` |
 | GPU out of memory | Add `--batch-size 16` |
 
-## 8. Team
+## 8. Contributors
 
-| Member | Main tasks |
-|---|---|
-| Phát | Few-shot protocol and methods (R09, R14–R17), results (R24) |
-| Khoa | Repository and Colab (R01–R03), code walkthrough (R08), CUB loader and feature cache (R11, R13), `clip-eval fewshot` (R18), README (R26) |
-| Hiếu | Paper analysis (R04, R07), results and IEEE report (R24, R25) |
-| Thông | OpenAI/CLIP reproduction (R05), statistics, full runs and ablations (R19–R21) |
-| Đức | Mean per-class accuracy (R06), new dataset (R10, R12, R27), figures (R22), CUB error analysis (R23) |
+Contributors: Nguyễn Trung Hiếu, Trần Đình Khoa, Trịnh Tấn Phát, Lê Minh Đức and Lại Minh Thông. The [contribution summary](docs/project-board.md) maps responsibilities to implementation and report artifacts.
+
+The supported installation uses Python 3.11 and `uv.lock`. Recorded Kaggle model runs used a different environment (including Python 3.13), documented in the report. Checking saved predictions is distinct from reproducing model execution and does not establish hardware-independent numerical equivalence.
 
 **References:** Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021. Wah et al., *The Caltech-UCSD Birds-200-2011 Dataset*, CNS-TR-2011-001.

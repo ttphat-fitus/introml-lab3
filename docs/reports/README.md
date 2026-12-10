@@ -1,46 +1,70 @@
 # Lab 03 IEEE Conference report source
 
-Entry point: `main.tex`. The report source is written in academic English. It compiles with `latexmk -pdf main.tex` or `tectonic main.tex`; the static checks below verify tables, citations and references but not layout.
+Entry point: `main.tex`. Academic English; IEEEtran conference mode, default US Letter. The source is not compiled as part of generation or validation. A rendered PDF still needs a separate layout check before submission.
 
-## Template provenance
+## Report structure
 
-- Official IEEE guidance: https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/authoring-tools-and-templates/
-- Class and bibliography style: IEEEtran 1.8b, conference mode, https://ctan.org/pkg/ieeetran (checked 6 December 2026).
-- Paper: the IEEEtran default US Letter; no paper-size or margin override. Use the course’s actual paper-size requirement when its Moodle template is available.
-- Uses standard LaTeX-distribution dependencies: IEEEtran class/style, fontenc, inputenc, amsmath, amssymb, graphicx, booktabs and url. The standard class and packages are not vendored.
-- This adapts the standard IEEE Conference source structure; it does not claim to reproduce an unseen Moodle template. No custom cover page or chapter/report-class layout is used.
+1. Introduction and background: paper, research questions and related work.
+2. Few-shot adaptation methods: frozen representations, shared support sampling and validation selection.
+3. Experimental protocol: datasets, environments, statistics and ablations.
+4. CLIP reproduction: model recipe, published reference scores and controlled attribution.
+5. Results and discussion: comparisons, limits, paired confusion matrices and 16 verified error images.
+6. Demonstration application and conclusion.
 
-## Ownership
+Build instructions and repository operations belong here, outside the scientific report. The application demonstrates zero-shot classification/retrieval; it does not deploy the evaluated few-shot heads.
 
-Known names are transliterated in the LaTeX author block to keep the standard T1 font setup simple. The original names are preserved here.
+## Template and references
 
-| Owner | Source / scope | Status |
-|---|---|---|
-| Trịnh Tấn Phát (Phat) | Few-shot methods in `sections/methods.tex`, results interpretation in `sections/results.tex` | Final |
-| Nguyễn Trung Hiếu (Hieu) | Abstract in `main.tex`, introduction in `sections/introduction.tex`, background/related work in `sections/background.tex`, overall conclusion in `sections/conclusion.tex`, shared results integration in `sections/results.tex` | Final |
-| Lê Minh Đức (Duc) | `sections/datasets-execution.tex`: dataset description; `sections/results.tex`: visualization narrative and visually verified error analysis | Final |
-| Lại Minh Thông (Thong) | Zero-shot reproduction against Table 11 in `sections/application-reproduction.tex`, experiment environment, execution, statistics and ablations in `sections/datasets-execution.tex` | Final |
-| Trần Đình Khoa (Khoa) | `sections/application-reproduction.tex`: Repository/application implementation, installation and demo | Final |
-| Front matter | Author block in `main.tex` (names, student IDs, affiliation) | Final |
+- IEEE author guidance: https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/authoring-tools-and-templates/
+- IEEEtran 1.8b: https://ctan.org/pkg/ieeetran (conference mode; standard TeX distribution packages, including `cite`).
+- This source adapts IEEE Conference format; conformity to an unseen Moodle template has not been verified.
+- CLIP citation: ICML 2021, PMLR 139, pp. 8748–8763: https://proceedings.mlr.press/v139/radford21a.html
+- Venue ranking: the historical **CORE2021** entry for ICML is A*: https://portal.core.edu.au/conf-ranks/1121/ (checked 10 December 2026).
 
-The checked tables and figures support Phát’s results interpretation. The legacy seed-42 grid is omitted because its full prediction sidecars are unavailable. The source documents that limitation and presents 16 verified seed-0 prediction examples.
+## Contributions
 
-## Static source checks and source ZIP
+- Phát: methods and shared results interpretation.
+- Hiếu: abstract, introduction, related work, conclusion and results integration.
+- Đức: datasets, visualization and image-error analysis.
+- Thông: CLIP reproduction, execution, statistics and ablations.
+- Khoa: demonstration application and repository implementation.
 
-From the repository root in the project Python environment:
+The revised IEEE report uses the fully paired **seed-0** CUB run for species changes and error images. It does not use the legacy seed-42 grid as verified evidence. The original 16-example selection is preserved: first stable IDs within six recovered, five regressed and five jointly wrong cases. This is a selected illustration, not a representative sample or an annotation of causal visual factors.
+
+## Validate the supplied source
+
+Run from the repository root in the project environment (`uv sync --locked`, Python 3.11):
 
 ```sh
 python -m clip_lab.publication
-python -m clip_lab.results_report --check reports/final-report.md
-python -m clip_lab.ieee_report --write --zip
 python -m clip_lab.ieee_report
 python -m unittest discover -s tests -p test_ieee_report.py -v
 ```
 
-`--write` refreshes only the derivative tables, copied curve and source manifest after checking the evidence. Inspect intended source changes before regenerating the manifest. The ZIP is `outputs/tmp/ieee-report-source.zip`, with `main.tex` at ZIP root. It contains source and referenced assets, not a PDF. `source-manifest.json` identifies source-file hashes and frozen evidence inputs; it excludes itself from its own hash map. Lexical brace/environment checks are intentionally limited and are not a TeX parser or a substitute for compilation.
+The supplied `source-manifest.json` records this source package and its frozen evidence inputs. Validation does not need images, a model download or a TeX compiler. It checks derivative tables, included assets, citations/references and source/evidence digests; lexical checks do not replace a TeX parser or visual inspection. Frozen model experiment identities remain in the original run/freeze/prediction artifacts. Creating a new source manifest does not authenticate an earlier package.
 
-All LaTeX input and asset paths are relative to this directory. Keep the section, table and figure subdirectories when uploading to Overleaf. The ZIP is a portable handoff for manual Overleaf upload. The user manages remote creation/upload; MCP olcli is used only for read-only source inspection. README.md and source-manifest.json are local handoff metadata, not required remote report inputs.
+## Regenerate derivatives and package
 
-## Overleaf storage
+After intentional source edits, review the diff before refreshing the manifest:
 
-The user uploaded the source manually to [IntroML Lab3 - CLIP](https://www.overleaf.com/project/6b1513682a3f183aa601268b).
+```sh
+python -m clip_lab.ieee_report --write --zip
+python -m clip_lab.ieee_report
+```
+
+`--write` refreshes derivative tables, the accuracy curve rebuilt from frozen CSV rows and the current source manifest. It does not train models, change the frozen experiments or regenerate CUB image figures. The ZIP is `outputs/tmp/ieee-report-source.zip`, with `main.tex` at the archive root. It contains the complete source and included assets, without a PDF.
+
+To rebuild the CUB figures, obtain the official `CUB_200_2011.tgz` archive from https://data.caltech.edu/records/65de6-vp158 and verify its MD5 is `97eceeb196236b17998738112f37df78`. Keep the archive/images in ignored local data directories. Extract the images and official filename, class-label and split manifests, then run:
+
+```sh
+python -m clip_lab.report_figures --cub-root data/cache/cub200/CUB_200_2011
+python -m clip_lab.ieee_report --write --zip
+```
+
+The figure builder verifies paired prediction digests, reconstructs confusion matrices and compares them with saved metrics, checks each image's official held-out membership/class, and records individual image hashes in `figure-provenance.json`. It preserves full image framing with letterboxing. Both confusion panels share baseline-selected classes, original row denominators and a fixed 0–100% color scale. The species table is computed from this same paired seed-0 run.
+
+## Compilation and Overleaf handoff
+
+Keep `sections/`, `tables/`, `figures/` and `references.bib` beside `main.tex`. Compilation can use `latexmk -pdf main.tex` or `tectonic main.tex` from this directory. No PDF is generated by the source tools.
+
+The editable project is hosted at [IntroML Lab3 - CLIP](https://www.overleaf.com/project/6b1513682a3f183aa601268b). The ZIP is the portable handoff; README and provenance/source manifests are supporting metadata and are not included in the rendered article. Upload the complete source package when updating the hosted project; local edits are not automatically synchronized.

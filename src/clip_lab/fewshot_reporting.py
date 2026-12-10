@@ -100,7 +100,7 @@ def _series_label(series_key: tuple[str, str], all_series: list[tuple[str, str]]
         return "Baseline (Linear Probe)"
     if method == "mix":
         mix_arms = [a for m, a in all_series if m == "mix"]
-        return "Zero-Shot + Linear Probe Mix (Ours)" if len(mix_arms) <= 1 else f"Zero-Shot + Linear Probe Mix ({arm})"
+        return "Zero-Shot + Linear Probe Mix" if len(mix_arms) <= 1 else f"Zero-Shot + Linear Probe Mix ({arm})"
     return method if arm == method else f"{method} ({arm})"
 
 
@@ -293,7 +293,9 @@ def export_summary_tables(records: list[dict], primary_metrics: dict[str, str], 
     series_list = _ordered_series(records)
 
     md_lines = [
-        "# Few-Shot Primary Metric Summary (% Mean ± SD across 5 Seeds; Zero-Shot is One Fixed Run: Top-1 Accuracy for CIFAR-10 & CUB-200-2011; Mean Per-Class Accuracy for Oxford-IIIT Pet)",
+        "# Few-shot primary metric summary",
+        "",
+        "Values are percentages, mean ± sample SD across five support seeds. Zero-shot is one fixed run. CIFAR-10/CUB use top-1 accuracy; Pet uses mean per-class accuracy.",
         "",
         "| Dataset | Primary Metric | Method | " + " | ".join(f"k={s}" for s in present_shots) + " |",
         "| :--- | :--- | :--- | " + " | ".join(":---:" for _ in present_shots) + " |",

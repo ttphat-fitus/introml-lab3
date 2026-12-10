@@ -1,6 +1,6 @@
 # Research protocol — prompt strategy comparison
 
-**Status:** approved on 8 November 2026 by the project lead on behalf of the team. Validation selection and final test comparison are complete; no test result was used to revise the frozen prompts.
+This protocol describes the earlier prompt-selection experiment. Validation selection and final comparisons are recorded in the linked artifacts. These historical results informed the starting prompts for the subsequent few-shot study; no few-shot setting was selected from test accuracy.
 
 ## Question and hypothesis
 
@@ -37,11 +37,6 @@ The following choices were made using validation data only, then frozen before f
 
 Selection metric: top-1 accuracy; tie-breaker: macro-F1, followed by fewer templates and strategy ID. Candidate scores above are validation-only and are not final performance claims.
 
-## Sign-off record
+## Relationship to the few-shot study
 
-| Review | Owner(s) | Status |
-|---|---|---|
-| Hypothesis and comparison scope | Project lead on behalf of team | Approved 8 November 2026 via apply-change sign-off |
-| Dataset source, class mapping, split protocol | Project lead on behalf of team | Approved 8 November 2026 via apply-change sign-off |
-| Prompt list and validation selection rule | Project lead on behalf of team | Approved 8 November 2026 via apply-change sign-off |
-| Test evaluation gate | Whole team represented by project lead | Approved 8 November 2026; final comparisons completed after validation freeze |
+This experiment selects prompts by top-1 accuracy. The subsequent few-shot study uses Pet MPCA as its primary metric and retains the earlier top-1-selected Pet prompt. The two selection objectives should not be conflated. The [few-shot protocol](fewshot-protocol.md) records the later experiment's frozen settings.

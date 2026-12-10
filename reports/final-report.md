@@ -1,88 +1,22 @@
-# Lab 03 — CLIP prompt research and local demo
+# Frozen CLIP few-shot adaptation: detailed results
 
-## 1. Paper information
+This document provides machine-checked supporting results for the [scientific report](../report.pdf) and [IEEE source](../docs/reports/main.tex). The report is the concise presentation; this document retains full numerical tables and evidence paths. Hidden block identifiers are stable generator interfaces, not task-management requirements.
 
-- **Title:** Learning Transferable Visual Models From Natural Language Supervision
-- **Authors:** Alec Radford et al.
-- **arXiv:** 2103.00020, first submitted 26 February 2021
-- **Venue/date:** ICML 2021, PMLR 139:8748–8763
-- **Rank:** CORE/ICORE A* (checked 8 November 2026)
-- **Primary source:** [PMLR paper](https://proceedings.mlr.press/v139/radford21a.html)
-- **Detailed review:** [paper-review.md](paper-review.md)
+## 1. Study and reference paper
 
-## 2. Problem and learning setting
+Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021, PMLR 139:8748–8763. ICML is A* in CORE2021. See the [paper analysis](paper-review.md) for primary sources and the distinction between arXiv and PMLR supplementary table numbering.
 
-Conventional image classifiers need a fixed output class list and labeled task data. CLIP learns a shared representation for images and natural-language text from paired image-caption data, then transfers to classification by comparing an image embedding with text descriptions of candidate classes. Its original learning setting is large-scale contrastive image-text pretraining; downstream zero-shot classification does not train a new classifier for each dataset.
+We evaluate frozen projected 512-dimensional CLIP ViT-B/32 features on CIFAR-10, Oxford-IIIT Pet and CUB-200-2011. The project probe uses projected features and is not an exact reproduction of the paper's pre-projection linear-probe protocol. The model revision is `327ab6726d33c0e22f920c83f2ff9e4bd38ca37f`.
 
-This project first studies manual prompt wording and then few-shot classifier adaptation on frozen image/text encoders. The few-shot study compares a converged linear probe, matched text/random initialization under 200 SGD updates, and zero-shot/probe logit mixing on three datasets. The primary research hypotheses are whether text initialization improves the matched finite-budget control (H1), and whether mixing closes the low-shot gap relative to a probe and zero-shot (H2). No CLIP encoder parameters are trained. The earlier prompt study changes prompt wording while keeping all model weights frozen. Because labeled validation data selects the prompt strategy, the method is described as **validation-selected zero-shot inference**, not dataset-free adaptation.
+## 2. Experimental protocol
 
-## 3. Paper method and related work
+Use five support sizes (1, 2, 4, 8, 16) and support seeds 0–4. Validation is a stratified 10% holdout of official training data (split seed 42). Support sets are nested within a seed and shared across methods. Hyperparameters are selected on validation and frozen before official test scoring. Earlier zero-shot results were already observed; the new few-shot settings were not selected from those test scores.
 
-CLIP has an image encoder and a text encoder. During pretraining, matched image-caption embeddings are brought together and mismatched pairs in the batch are separated with a symmetric contrastive objective. At inference, class names are inserted into prompt templates; normalized text embeddings are compared with normalized image embeddings using cosine similarity. Multiple templates can be combined into one class representation.
+The four fitted arms are a converged L2 logistic probe, matched text-initialized/random-initialized SGD heads, and a mixture of zero-shot cosines with converged-probe logits. Both initialization arms use 200 full-batch updates and a shared learning-rate/penalty selected by their pooled validation mean. Exact grids and prompts are specified in the [protocol](fewshot-protocol.md).
 
-CoOp replaces hand-written context with learned continuous prompt tokens. CoCoOp adds an image-conditioned context network to improve transfer to unseen classes. Both train prompt parameters; this project instead keeps CLIP frozen and compares a small preregistered set of manual templates. See [paper-review.md](paper-review.md) for the related-work notes and citations.
+CIFAR-10 and CUB use top-1 accuracy; Pet uses MPCA. Seed intervals summarize support-draw variation. Test-image bootstrap intervals condition on a fitted model. McNemar tests per-image top-1 correctness, including on Pet, and is therefore not an MPCA-specific test. Seeds share validation/test populations. Absolute dataset scores must not be used as a direct performance ranking.
 
-## 4. Datasets and protocol
-
-| Dataset | Source/split | Classes | Validation protocol | Terms |
-|---|---|---:|---|---|
-| CIFAR-10 | Official train/test partitions | 10 | Stratified 10% of official train, seed 42; official test untouched | Follow [dataset guidance](https://www.cs.toronto.edu/~kriz/cifar.html) |
-| Oxford-IIIT Pet | Official trainval/test partitions | 37 | Stratified 10% of official trainval, seed 42; test reserved for final evaluation | CC BY-SA 4.0; image copyright remains with original owners |
-| CUB-200-2011 | Official train/test membership | 200 | Stratified 10% of train, seed 42 (600 validation images); test 5,794 images | Follow the CaltechDATA source and original image-owner terms |
-
-The model was `sentence-transformers/clip-ViT-B-32`, revision `327ab6726d33c0e22f920c83f2ff9e4bd38ca37f`. The paper-release prompt templates are pinned to OpenAI/CLIP revision `d05afc436d78f1c48dc0dbf8e5980a9d471f35f6`. Prompt candidates and selection rules were fixed before evaluation. Top-1 validation accuracy selected the strategy, with macro-F1 as tie-breaker. Both choices were frozen before opening either official test split. Full sign-off and selection records are in [research-protocol.md](research-protocol.md).
-
-The Oxford source archives used for the run matched the official Torchvision MD5 metadata: images `5c4f3ee8e5d25df40f4fd59a7f44e54c`; annotations `95a8c909bbe2e81eed6a22bccdf3f68f`. The slow Oxford endpoint required an Academic Torrents transport mirror; the archives were checksum-verified before use. Dataset files are local and are not committed.
-
-## 5. Earlier prompt hypothesis and validation selections
-
-**Hypothesis:** task-aware manual prompts and their embedding ensemble may improve over the paper-release prompt baseline, with different effects on general-object CIFAR-10 and fine-grained Oxford-IIIT Pet.
-
-| Dataset | Validation count | Baseline top-1 / macro-F1 | Selected candidate | Selected top-1 / macro-F1 |
-|---|---:|---:|---|---:|
-| CIFAR-10 | 5,000 | 89.90% / 89.89% | `thumbnail` | 89.66% / 89.65% |
-| Oxford-IIIT Pet | 368 | 84.78% / 84.31% | `task_aware_ensemble` | 86.41% / 86.13% |
-
-These validation results document prompt selection only; final performance is measured on the separate official test splits below.
-
-## 6. Prompt-study final test results
-
-| Dataset | Strategy | Top-1 accuracy | Mean per-class accuracy | Macro-F1 | Δ top-1 vs baseline | Δ MPCA vs baseline | Δ macro-F1 vs baseline |
-|---|---|---:|---:|---:|---:|---:|---:|
-| CIFAR-10 (10,000 test images) | Paper-release prompt baseline | 89.82% | 89.82% | 89.80% | — | — | — |
-| CIFAR-10 | Validation-selected `thumbnail` | 89.67% | 89.67% | 89.65% | −0.15 pp | −0.15 pp | −0.15 pp |
-| Oxford-IIIT Pet (3,669 test images) | Paper-release prompt baseline | 87.54% | 87.25% | 86.84% | — | — | — |
-| Oxford-IIIT Pet | Validation-selected `task_aware_ensemble` | 88.42% | 88.22% | 88.12% | +0.87 pp | +0.97 pp | +1.28 pp |
-
-The hypothesis was **partly supported**: the selected prompt ensemble improved all three metrics on Oxford-IIIT Pet (+0.87 pp top-1, +0.97 pp mean per-class accuracy, and +1.28 pp macro-F1), while the selected CIFAR-10 prompt did not improve over the baseline. We retained both outcomes as selected on validation and did not revise prompts based on test performance.
-
-### External paper references
-
-The CLIP paper’s zero-shot table (arXiv Table 11; Table 4 of the PMLR supplementary material) reports 91.3% top-1 for ViT-B/32 on CIFAR-10 and 87.0% mean per-class accuracy on Oxford-IIIT Pet. These are the reference values for this project’s zero-shot runs. To align metric definitions with the paper, `src/clip_lab/metrics.py` computes mean per-class accuracy ($\frac{1}{C}\sum_{c=1}^{C} \text{TP}_c / N_c$, verified against unweighted per-class recall).
-
-| Dataset | Paper metric | Paper zero-shot (Table 11) | Project baseline | Δ vs paper | Project selected | Δ vs paper |
-|---|---|---:|---:|---:|---:|---:|
-| CIFAR-10 | top-1 accuracy | 91.3% | 89.82% | −1.48 pp | 89.67% (`thumbnail`) | −1.63 pp |
-| Oxford-IIIT Pet | mean per-class accuracy | 87.0% | 87.25% | +0.25 pp | 88.22% (`task_aware_ensemble`) | +1.22 pp |
-
-The CIFAR-10 baseline is therefore about 1.5 points below the paper, while the Oxford-IIIT Pet baseline is within a few tenths of a point. The subsequent R05 controlled reproduction found 89.83% with the public OpenAI pipeline and 89.82% with the project pipeline on the same CIFAR-10 test set. The 1.47 pp gap to the paper persisted with the public OpenAI release; the tested checkpoint/preprocessing differences did not explain it. The paper values remain external references. See [R05 reproduction](r05-openai-reproduction.md). The paper’s 95.1% CIFAR-10 figure is a linear probe result (Table 10: logistic regression trained on the full labeled training set) and is not a valid reference for zero-shot results. See [paper-reference-results.csv](paper-reference-results.csv).
-
-### Error observations
-
-- CIFAR-10’s largest selected-run confusion was deer predicted as horse (117 images); cat/dog confusions were also frequent. This is consistent with visually similar classes remaining difficult under zero-shot prompts.
-- Oxford-IIIT Pet errors remained concentrated among visually similar cat breeds; the selected run most often confused Birman with Ragdoll (46 images) and British Shorthair with Russian Blue (33 images).
-- Full per-class precision/recall/F1 and confusion matrices are in the final test JSONs and [per-class-comparison.csv](../outputs/metrics/per-class-comparison.csv).
-- The few-shot CUB-200-2011 species comparisons and error figures are in [Section 7.8](#78-error-analysis-r23).
-
-## 7. Few-shot results and discussion
-
-### 7.1 Setup summary
-
-The few-shot study used frozen, L2-normalized projected CLIP ViT-B/32 features on CIFAR-10, Oxford-IIIT Pet, and CUB-200-2011. The main tables in Section 7.2 give the design as well as the results. Each few-shot arm used k = 1, 2, 4, 8, or 16 labeled examples per class and shared the same support draw with the other arms for each of the 5 sampling seeds. The validation split seed was 42. The primary metric was top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet.
-
-The zero-shot reference scores images against the frozen prompt embeddings. The reference few-shot baseline is an L2-regularized logistic-regression probe. The initialization comparison fits the same linear head by SGD from either the text embeddings or seeded random weights, with the same update budget and shared learning rate and regularization. Logit mix computes `(1 − α) · β · cosine + α · probe logits`, where α controls the weight on the probe and β scales the zero-shot score. The few-shot study selected α, β, and all other fitted-arm hyperparameters on validation only, then froze them before test evaluation. [Few-shot protocol](fewshot-protocol.md)
-
-### 7.2 Main results
+## 3. Main results
 
 <!-- BEGIN R24:main-cifar10 -->
 
@@ -132,11 +66,11 @@ Source: `outputs/metrics/fewshot/fewshot-test.csv`, `outputs/metrics/fewshot/few
 
 <!-- END R24:main-cub200 -->
 
-![Frozen CLIP few-shot primary metric curves](../outputs/figures/fewshot_accuracy_curves.png)
+![Few-shot scaling curves](../docs/reports/figures/fewshot_accuracy_curves.png)
 
-R22 source: PR #39, merged at `958996b`, with publication-label corrections in this change. Each fitted arm is mean ± sample SD across support seeds 0–4; zero-shot is one fixed reference at k=0, not five independent trials. The mixture combines zero-shot and the converged linear probe. Pet uses MPCA; CIFAR-10 and CUB use top-1. Panel scores are not directly comparable across datasets. Inputs: `outputs/metrics/fewshot/fewshot-test.csv`; regenerate with `python -m clip_lab.fewshot_reporting`.
+Fitted curves show mean and sample SD; zero-shot is a single fixed reference. The mixture combines zero-shot and the converged probe, not the text-initialized head.
 
-### 7.3 H1 (text vs random init)
+## 4. Initialization comparison
 
 <!-- BEGIN R24:h1 -->
 
@@ -164,7 +98,9 @@ Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fe
 
 <!-- END R24:h1 -->
 
-H1 was preregistered only for k = 1, 2, and 4. The results at k = 8 and 16 complete the curve descriptively. All 15 dataset × k cells had seed 95% confidence intervals entirely above zero and Holm-significant paired McNemar results in favour of text-init in 5/5 seeds. The largest Holm-adjusted McNemar p-value was 1.17e-02 on CIFAR-10 at k = 16. On CIFAR-10, the mean gains were +13.80 pp at k = 1 and +10.37 pp at k = 2. At k = 4, 8, and 16, the gains were statistically significant and practically small, at +0.92 pp, +0.52 pp, and +0.40 pp, respectively. On Pet and CUB-200-2011, the gains remained several percentage points through k = 16, where they were +8.49 pp and +9.05 pp, respectively. On Pet, Δ and its seed interval use mean per-class accuracy. McNemar uses paired per-image top-1 correctness. The conclusion applies to the fixed finite SGD budget, with the same number of updates, learning rate, and regularization for both initializations. The effect on converged fits remains undetermined. The zero-shot comparisons use top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Pet (`outputs/metrics/fewshot/fewshot-stats-summary.csv`, with per-seed Holm tests in `outputs/metrics/fewshot/fewshot-stats-per-seed.csv`). On CIFAR-10 (89.82% zero-shot), text-init SGD was lower in the mean at every k (−13.12 pp at k = 1 to −0.58 pp at k = 16), with seed CIs below zero and Holm significance in 5/5 seeds at k = 1, 2, 4, and 8, and no clear difference at k = 16 (seed CI [−1.30, +0.13] pp, 1/5 seeds significant). On Pet (88.22% zero-shot), text-init SGD was lower at every k with Holm significance in 5/5 seeds, with gaps of −13.30 pp at k = 1, −29.81 pp at k = 2 (the largest deficit), and −9.58 pp at k = 16. On CUB-200-2011 (53.05% zero-shot), text-init SGD was below zero-shot at k = 1, 2, and 4 (−10.71, −4.40, and −4.85 pp, respectively, with 5/5 seeds significant), showed no clear difference at k = 8 (+0.62 pp, seed CI [−0.22, +1.45] pp, 0/5 seeds significant), and significantly exceeded zero-shot only at k = 16 (+3.92 pp, seed CI [+3.08, +4.75] pp, 5/5 seeds significant), the only such result across the three datasets.
+Text initialization exceeds matched random initialization across all 15 dataset–shot cells. This supports an initialization effect within 200 updates, not superiority at convergence or over zero-shot. Text-init remains below Pet zero-shot throughout. On CIFAR-10 at 16 shots its difference from zero-shot is unresolved; on CUB it exceeds zero-shot only at 16 shots (+3.92 pp).
+
+### Validation selection and Pet nonmonotonicity
 
 <!-- BEGIN R24:pet-selection -->
 
@@ -179,10 +115,9 @@ Source: `outputs/metrics/fewshot/oxford_iiit_pet/selection/freeze.json`, `output
 
 <!-- END R24:pet-selection -->
 
-Pet text-init test MPCA fell from 74.92% ± 1.90% at k=1 to 58.41% ± 1.40% at k=2. The selected optimization setting changed at the same time: the learning rate increased tenfold and the L2 penalty was removed, while the 200-update budget stayed fixed. Selection maximized the mean validation score across both initialization arms and all five seeds. It did not maximize text-init alone. At k=2, a candidate with lr=0.01 and lambda=0.1 retained 86.00% text-init validation MPCA but only 2.92% random-init MPCA (44.46% pooled). The selected lr=1.0, lambda=0 setting traded these for 60.02% text-init and 50.91% random-init (55.47% pooled). This explains why the declared selection rule can prefer a setting with lower text-init performance. It is consistent with sensitivity to validation-selected optimization under a finite budget, rather than evidence that additional labeled examples intrinsically reduce accuracy. Isolating the cause would require a preregistered fixed-setting comparison across k; we did not select a replacement using the test results.
+Pet text-init test MPCA falls from 74.92% at one shot to 58.41% at two shots while selected settings change. The pooled validation objective can favor improvements to random-init at the expense of text-init. This does not prove that additional labels cause poorer performance. Arm-specific tuning was not evaluated.
 
-
-### 7.4 Mix vs baseline and the low-shot gap
+## 5. Mixture comparisons
 
 <!-- BEGIN R24:h2 -->
 
@@ -251,12 +186,6 @@ Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`.
 
 <!-- END R24:gap -->
 
-At k = 1 and 2, the probe fell below zero-shot on every dataset. The Low-shot gap table shows that mix closed the deficit in the mean on all three datasets. On Pet at k = 1, the probe was -50.60 pp relative to zero-shot and mix was +0.24 pp relative to zero-shot. The corresponding gain over the probe was +50.84 pp in the H2 table. The large gain over the probe mostly reflects recovery of zero-shot performance on Pet at that shot count. Every validation-selected mixture retained both score sources. [R20 run settings](../outputs/metrics/fewshot/fewshot-test.csv)
-
-The H2 table shows that the advantage over the probe shrank with k on all three datasets. It remained significant in every seed after Holm correction, with a positive seed interval through k = 16. Against zero-shot, the k = 1 intervals crossed zero on CIFAR-10 and Pet. The Pet gain at k = 1 was non-significant in every seed, and at k = 2 and 4 its positive seed intervals were accompanied by only 1/5 seeds with a significant paired result in favour. On CIFAR-10 at k = 1 only 1/5 seeds reached significance in favour, rising to 4/5 at k = 2. On CUB-200-2011, mix exceeded zero-shot with positive seed intervals and significant paired results in every seed at both low shot counts.
-
-### 7.5 Where the improvement helps / does not matter / hurts
-
 <!-- BEGIN R24:verdict -->
 
 **Verdict by dataset and shot count.** Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). Helps requires a seed 95% CI strictly above zero and at least 4/5 Holm-significant seeds with positive Δ. Hurts requires a CI strictly below zero and at least 4/5 Holm-significant seeds with negative Δ. All other cells are classified as no clear effect.
@@ -283,21 +212,13 @@ Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fe
 
 <!-- END R24:verdict -->
 
-The Verdict table classifies text-init vs random-init and mix vs linear probe as **helps** at every tested k on each dataset, with a mean gain below 1 pp for text-init vs random-init on CIFAR-10 at k ≥ 4. For mix vs zero-shot, CIFAR-10 shows **no clear effect** at k = 1 and **helps** at k = 2, 4, 8, and 16. Pet shows **no clear effect** at k = 1, 2, and 4 and **helps** at k = 8 and 16. On CUB-200-2011, mix **helps** against zero-shot at every tested k. No dataset-level contrast met the **hurts** rule. The species results in Section 7.8 show where the aggregate CUB gain coexists with local regressions.
+The mixture improves on the converged probe in all 15 cells. At one shot, much of its gain recovers a weak probe's deficit relative to zero-shot. Against zero-shot, early CIFAR/Pet changes can be inconclusive. At 16 shots, mean gains are +1.83 pp CIFAR-10 top-1, +2.00 pp Pet MPCA and +19.13 pp CUB top-1. These are within-dataset differences.
 
-### 7.6 Theoretical explanation
-
-The CLIP paper describes a drop when moving from zero-shot to a linear probe trained with very few labels. A small support set can give a probe unstable estimates of class boundaries, especially when the sampled images omit common appearances. CLIP’s text embeddings already define class directions in the same space as the image embeddings. Starting SGD from these directions carries semantic information into the head during the finite training budget. Keeping a fixed contribution from text scores in logit mix can also damp variation in the fitted probe across support draws. The smaller low-shot SDs for mix in the main tables are consistent with this variance-reduction account. [Research protocol](research-protocol.md#question-and-hypothesis), [few-shot protocol](fewshot-protocol.md#question-and-hypotheses), [CLIP paper limitations](paper-review.md#limitations)
-
-The same prior can bias predictions when class wording or the frozen representation misses the relevant visual cues. A sufficiently converged fit of the shared convex SGD objective can erase the effect of the starting weights. The interpretation of H1 therefore depends on the optimization budget, and the interpretation of H2 depends on the validation-selected balance between the text scores and the fitted probe.
-
-Zero-shot accuracy was 53.05% top-1 on CUB-200-2011, 89.82% top-1 on CIFAR-10, and 88.22% mean per-class accuracy on Pet. At k = 16, the mix gain over zero-shot reached +19.13 pp on CUB, compared with +1.83 pp on CIFAR-10 and +2.00 pp on Pet. The linear probe alone overtook zero-shot on CUB at k = 8 (+9.34 pp, after −1.09 pp at k = 4) and on CIFAR-10 only at k = 16 (+0.08 pp). On Pet, the probe was below zero-shot throughout the tested range (−7.72 pp at k = 16). These gaps come from the Low-shot gap table in Section 7.4 and `outputs/metrics/fewshot/fewshot-stats-summary.csv`. The pattern suggests that a few labeled examples can supply information missing from a weak zero-shot prior. Fine-grained bird species names may be rarer and less visually descriptive in web text. With stronger priors on CIFAR-10 and Pet, the slower catch-up of the probe and the smaller mix gains are consistent with small support sets adding mostly sampling noise. No experiment directly tested this explanation by manipulating prior strength, and the cross-dataset comparison is qualitative (Section 7.9). Radford et al. report that zero-shot CLIP “matches the performance of 4-shot logistic regression on the same feature space” on average over the 20 datasets with at least 16 examples per class. [CLIP paper, Section 3.1.5, p. 9 and Figure 6](https://arxiv.org/pdf/2103.00020#page=9) In our results, the crossing is between k = 4 and 8 on CUB and at k = 16 on CIFAR-10, while on Pet it would require more than 16 shots if it occurs. This variation in equivalent shot count is consistent with differences in prior strength. Radford et al. propose using “CLIP’s zero-shot classifier as a prior for the weights of the few-shot classifier” and report that tuning an L2 penalty toward the generated weights often recovered the zero-shot classifier itself. [CLIP paper, Section 3.1.5, p. 9](https://arxiv.org/pdf/2103.00020#page=9) Our text-init SGD uses the zero-shot weights only as a starting point under a fixed SGD budget. Logit mix uses an explicit validation-selected α. Every selected α fell in the interior range 0.25–0.75, so validation retained a contribution from both models (`outputs/metrics/fewshot/fewshot-test.csv` settings and Section 7.4).
-
-### 7.7 Ablation (R21)
+## 6. Component ablations
 
 <!-- BEGIN R24:ablation -->
 
-**R21 ablation.** Δ is ablated − full. Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). The zero-shot prompt comparison has one paired run and no seed CI. R21 applies Holm within each dataset across the ablation comparisons, with a separate family for the linear-probe control. R19 uses the few-shot method comparisons as its family within each dataset.
+**Component ablations.** Δ is ablated − full. Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). The zero-shot prompt comparison has one paired run and no seed CI. The ablation analysis applies Holm within each dataset across the ablation comparisons, with a separate family for the linear-probe control. The main analysis uses the few-shot method comparisons as its family within each dataset.
 
 | Dataset | Metric | Component | Full arm | k | Mean Δ | Seed 95% CI | Runs full better | Runs Holm-significant |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -414,56 +335,17 @@ Source: `outputs/metrics/ablation/ablation-summary.csv`, `outputs/metrics/ablati
 
 <!-- END R24:ablation -->
 
-Replacing text initialization with random initialization under the same SGD settings lowered the mean in every R21 text-initialization row, with negative seed intervals and Holm-significant results in favour of the full arm across seeds. Reducing mix to the few-shot endpoint removed the zero-shot contribution and consistently lowered the mean. Reducing it to zero-shot removed the learned contribution and also lowered the mean, with weaker paired evidence on early CIFAR-10 and Pet rows. The two endpoint ablations show that keeping the text contribution accounts for most of the low-shot recovery, while the probe contribution gives additional gains whose strength depends on the dataset and k. [R21 ablation design](r21-ablation.md#setup)
+Both score sources contribute to the mixture's recovery. Fixing alpha at 0.5 can reproduce full results exactly when the original setting was already 0.5. On Pet at four shots, this restriction lowers mean MPCA by 1.76 pp (seed interval [-2.31, -1.21] pp; five Holm-significant seeds). Generic-prompt ablations reselect hyperparameters and measure wording plus selection sensitivity. CUB's starting prompt is already a single template. See the [ablation design](r21-ablation.md).
 
-The α ablation fixes the mixture at the midpoint while continuing to select β on validation. Where this reproduces the full settings, the score is unchanged. The R21 table shows a -1.76 pp change on Pet at k = 4, with a seed interval below zero and Holm significance in 5/5 runs. The fixed setting also reduced CUB scores at the larger support sizes, with fewer Holm-significant runs. The CIFAR-10 intervals at the changed settings crossed zero.
+## 7. Paired error analysis
 
-Replacing the selected starting prompt with the generic template `a photo of a {}.` and reselecting hyperparameters on validation lowered the zero-shot score on every dataset. The clearest text-init loss was on Pet at k = 1, and Pet’s mix lost accuracy with negative seed intervals and Holm-significant results throughout the grid. CIFAR-10’s mix also lost mean accuracy throughout, with less consistent paired significance at larger k. CUB’s starting prompt is itself a single template, so its rows measure sensitivity to wording. CUB text-init effects were small with seed intervals spanning zero, while the mix lost mean accuracy at every k. The prompt-independent linear-probe control was unchanged, as expected.
+The verified CUB comparison uses 16 shots and support seed 0. Reconstructed paired predictions show 111 classes with improved recall, 52 unchanged and 37 degraded. Whip-poor-will recall falls from 78.95% to 26.32%, illustrating species-level losses despite an aggregate gain. One seed does not establish persistent class-level effects.
 
-### 7.8 Error analysis (R23)
-
-<!-- BEGIN R24:r23 -->
-
-**R23 CUB-200-2011 species outcomes.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw. Mix relative to the linear probe.
-
-| Outcome | Species | Share |
-| --- | --- | --- |
-| Improved | 118 | 59.00% |
-| Unchanged | 47 | 23.50% |
-| Degraded | 35 | 17.50% |
-
-Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
-
-**R23 largest species gains and losses.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw.
-
-| Group | Species | Test count | Linear probe | Mix | Δ |
-| --- | --- | --- | --- | --- | --- |
-| Gain | Northern Fulmar | 30 | 46.67% | 76.67% | +30.00 pp |
-| Gain | American Three toed Woodpecker | 20 | 75.00% | 95.00% | +20.00 pp |
-| Gain | Acadian Flycatcher | 29 | 34.48% | 51.72% | +17.24 pp |
-| Gain | Black Tern | 30 | 60.00% | 76.67% | +16.67 pp |
-| Gain | Pigeon Guillemot | 28 | 67.86% | 82.14% | +14.29 pp |
-| Loss | Red cockaded Woodpecker | 29 | 89.66% | 58.62% | -31.03 pp |
-| Loss | Whip poor Will | 19 | 68.42% | 42.11% | -26.32 pp |
-| Loss | Geococcyx | 30 | 90.00% | 73.33% | -16.67 pp |
-| Loss | Bewick Wren | 30 | 63.33% | 46.67% | -16.67 pp |
-| Loss | Sayornis | 30 | 66.67% | 50.00% | -16.67 pp |
-
-Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
-
-<!-- END R24:r23 -->
-
-R23 compares mix with the linear probe at k = 16 on a separate seed-42 support draw outside the R20 seed set. The R23 species outcomes table records 118 improvements, 47 unchanged species, and 35 declines. The largest-gains-and-losses table shows a +30.00 pp gain for Northern Fulmar and a -31.03 pp loss for Red cockaded Woodpecker. American Three toed Woodpecker also gained, while Whip poor Will lost accuracy. Elegant Tern and Yellow bellied Flycatcher remained unchanged, with many images of each still misclassified. [R23 draw and error analysis](../outputs/metrics/cub200/error_analysis_summary.md)
-
-The legacy exploratory qualitative grid shows reported recoveries such as Blue Grosbeak and White throated Sparrow, alongside persistent confusions between similar birds, including Downy Woodpecker and American Three toed Woodpecker. Cluttered habitat, occlusion, and atypical pose also recur in the inspected errors. These are visual hypotheses, not tested causes. The legacy grouping heuristic does not establish genus, habitat effects or occlusion. Its full per-image prediction provenance is unavailable in the saved R23 outputs, so its grid remains provisional; the verified R20 records below provide run-aligned prediction evidence.
-
-![CUB-200-2011 per-class gains and failures](../outputs/figures/cub200_per_class_gains_and_failures.png)
-
-![CUB-200-2011 qualitative error analysis grid](../outputs/figures/cub200_error_analysis_grid.png)
+![Paired confusion matrices](../docs/reports/figures/cub200_confusion_comparison.png)
 
 <!-- BEGIN R24:r20-examples -->
 
-**Traceable R20 examples.** CUB-200-2011, k=16, support seed 0. First IDs in lexical order within six recovered, five regressed and five jointly wrong cases; this is a descriptive sample, not a prevalence estimate. Ground truth and both predictions are verified from paired sidecars. Image pixels were not inspected for these records, so no visual cause is inferred.
+**Paired main-grid examples.** CUB-200-2011, k=16, support seed 0. First IDs in lexical order within six recovered, five regressed and five jointly wrong cases; this is a descriptive sample, not a prevalence estimate. Ground truth and both predictions are verified from paired sidecars. The IEEE report includes the corresponding original-image panels and source hashes. No causal visual annotation is inferred from prediction records.
 
 | Outcome | Sample ID | Truth | Linear probe | Mix |
 | --- | --- | --- | --- | --- |
@@ -488,70 +370,57 @@ Source: `outputs/metrics/publication/cub200-examples.json`.
 
 <!-- END R24:r20-examples -->
 
-The R23 species CSV counts (118 improved, 47 unchanged, 35 degraded) are descriptive of the separately reported seed-42 run. They sum to 200 and are internally consistent with the CSV deltas, but cannot be independently reconstructed without its full prediction sidecars. They do not estimate the distribution of species gains across R20 support seeds.
+![Verified examples 1–8](../docs/reports/figures/cub200_verified_examples_a.png)
 
-### 7.9 Cross-dataset comparability
+![Verified examples 9–16](../docs/reports/figures/cub200_verified_examples_b.png)
 
-Results on different datasets are not directly comparable. Pet uses mean per-class accuracy, while CIFAR-10 and CUB-200-2011 use top-1 accuracy. Class counts, recognition difficulty, and the starting prompts also differ. Interpret the paired deltas within a dataset and use the cross-dataset pattern to identify conditions worth testing again.
+These examples are selected by outcome and lexical ID, not sampled to estimate prevalence. Original-image hashes and held-out membership are documented in [figure provenance](../docs/reports/figure-provenance.json). Background, pose and patch-resolution explanations remain untested hypotheses.
 
-### 7.10 Limitations, trade-offs and next steps
+### Historical exploratory comparison
 
-The seed intervals measure sensitivity to support sampling on a shared validation and test split. They leave uncertainty across alternative validation splits and deployments unmeasured. The test-image bootstrap conditions on a particular fitted model. Repeated selection on a small validation set can favour settings specific to that partition, and the study covers one frozen checkpoint and a fixed set of prompts.
+The following seed-42 tables are retained as a historical diagnostic, separate from the verified seed-0 analysis. Complete prediction sidecars for this earlier draw are unavailable, so its species changes cannot be independently reconstructed. They are not substituted for main-grid results or used as verified image evidence.
 
-Text initialization requires fitting a head within the chosen SGD budget. Mix requires evaluating both score sources and using labeled validation data to choose their relative influence. Its aggregate benefit can coexist with species-level losses. A follow-up should repeat validation selection on predeclared splits, vary the SGD budget to test how long the initialization effect persists, and check whether the CUB gains and losses recur across support draws.
+<!-- BEGIN R24:r23 -->
 
-## 8. Application demonstration
+**Historical exploratory CUB species outcomes.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw. Mix relative to the linear probe.
 
-The local Gradio app provides zero-shot image classification for user-supplied candidate labels, text-to-image gallery search, and image-to-image gallery search. The current gallery contains three deterministic examples for each of 37 Oxford-IIIT Pet classes, sampled only from official `trainval` (111 images total); it excludes the held-out test images. Embeddings are pinned to the same model revision as evaluation. Similarity scores are relative ranking signals, not calibrated probabilities. Uploaded query images are used for inference and are not added to the gallery.
+| Outcome | Species | Share |
+| --- | --- | --- |
+| Improved | 118 | 59.00% |
+| Unchanged | 47 | 23.50% |
+| Degraded | 35 | 17.50% |
 
-Build the gallery with `uv run clip-gallery --count-per-class 3`, then launch with `uv run python app.py`. The manifest is `data/gallery/oxford-pets/manifest.json`; gallery images and embeddings remain local and ignored by Git.
+Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
 
-## 9. Limitations and conclusion
+**Historical exploratory species gains and losses.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw.
 
-The few-shot study supports text initialization over the matched random initialization under the fixed 200-update budget, especially at low k. This does not establish superiority over a converged probe or zero-shot classifier: text-init remains below zero-shot on Pet throughout the tested range. Mixing zero-shot with the converged probe improves the mean over the probe in every tested cell, while its advantage over zero-shot is small or inconclusive at the earliest CIFAR-10 and Pet shot counts. On CUB it grows from +1.87 pp at k=1 to +19.13 pp at k=16 relative to its own zero-shot reference. These are within-dataset differences, not evidence that a higher absolute score on one dataset implies a better model.
+| Group | Species | Test count | Linear probe | Mix | Δ |
+| --- | --- | --- | --- | --- | --- |
+| Gain | Northern Fulmar | 30 | 46.67% | 76.67% | +30.00 pp |
+| Gain | American Three toed Woodpecker | 20 | 75.00% | 95.00% | +20.00 pp |
+| Gain | Acadian Flycatcher | 29 | 34.48% | 51.72% | +17.24 pp |
+| Gain | Black Tern | 30 | 60.00% | 76.67% | +16.67 pp |
+| Gain | Pigeon Guillemot | 28 | 67.86% | 82.14% | +14.29 pp |
+| Loss | Red cockaded Woodpecker | 29 | 89.66% | 58.62% | -31.03 pp |
+| Loss | Whip poor Will | 19 | 68.42% | 42.11% | -26.32 pp |
+| Loss | Geococcyx | 30 | 90.00% | 73.33% | -16.67 pp |
+| Loss | Bewick Wren | 30 | 63.33% | 46.67% | -16.67 pp |
+| Loss | Sayornis | 30 | 66.67% | 50.00% | -16.67 pp |
 
-The frozen checkpoint, shared validation split, repeated grid selection and small support sets limit generalization. Seed intervals measure support-draw variation, while image bootstrap intervals condition on a fitted model; neither captures deployment shift. Pet uses MPCA, whereas McNemar tests per-image top-1 correctness. Seed-level paired tests share the same test images and are not independent replications across datasets. The Pet non-monotonic result illustrates sensitivity to the pooled-arm validation objective. Future preregistered work should vary validation splits and optimization budgets without replacing current settings after observing test results. The legacy R23 grid remains exploratory and provisional where full sidecars are absent.
+Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
 
-## 10. Reproducibility artifacts
+<!-- END R24:r23 -->
 
-**Stage-specific provenance.** R20 test JSONs record Python 3.13.16 on Linux (Kaggle), torch 2.11.0+cu130, torchvision 0.26.0+cu130, NumPy 2.1.3, scikit-learn 1.6.1 and sentence-transformers 5.7.0; heads use CPU. This differs from the historical prompt-study environment and the supported local Python 3.11 environment in pyproject.toml. Preserve the saved environment and freeze hashes when interpreting historical outputs; a fresh local check validates saved artifacts and does not recreate the Kaggle execution. R21 carries its own per-run environment records.
+## 8. Reproduction and demonstration
 
-**R25 handoff.** This Markdown is the shared Results & Discussion source for Hiếu. The official Moodle IEEE Conference template and its rendered PDF must still be checked in R25; no PDF/template compliance is claimed here.
+The official released CIFAR-10 recipe obtains 89.83%, compared with 89.82% for the project pipeline and 91.3% in the paper. Tested weight/preprocessing changes account for at most 0.01 pp; the remaining gap is unresolved. Pet's paper-release project score is 87.25% MPCA versus the published 87.0%, representing numerical agreement rather than formal equivalence. See the [controlled reproduction](r05-openai-reproduction.md) and [earlier prompt-selection protocol](research-protocol.md).
 
-**Artifact-only reproduction (no model/data download):** from the repository root, run `python -m clip_lab.publication`, then `python -m clip_lab.results_report --check reports/final-report.md`. To regenerate publication derivatives, use `python -m clip_lab.publication --write`, `python -m clip_lab.fewshot_reporting`, and `python -m clip_lab.results_report --update-report reports/final-report.md`. The first command verifies the 303 frozen rows and paired qualitative evidence. Full model execution remains the R20/R21 path in README and requires data and compute.
+The Gradio demonstration performs zero-shot classification and training-gallery retrieval. It does not deploy the evaluated few-shot heads, establish application accuracy or provide calibrated probabilities.
 
-**Local artifact-only evidence:** [local-reproduction.json](../outputs/metrics/publication/local-reproduction.json) records a clean git-archive checkout plus the implementation overlay, a fresh isolated Python 3.11 environment, dependency versions, source hashes and command exit codes. It verifies saved evidence rather than retraining models.
+## 9. Limitations and reproducibility
 
-**R29 clean Colab (saved-artifact path):** executed successfully via Google Colab CLI on a fresh CPU Standard runtime. [Colab evidence](../outputs/metrics/publication/colab-reproduction.json) records the transferred source hashes, base revision, runtime and isolated Python environments, commands and outcomes. Publication validation, report check and six targeted tests passed. This verifies the artifact-only path; it does not claim a new R20/R21 model run or a complete GPU benchmark reproduction. The runtime was released after evidence retrieval.
+The study uses one frozen backbone and one validation split per dataset. Repeated grid selection, small class populations and shared test data limit generalization. Future work should preregister alternative splits and optimization budgets, and test whether class-level gains and losses recur.
 
+Recorded main runs used clean revision `766303f` on Kaggle with Python 3.13.16, PyTorch 2.11.0+cu130, torchvision 0.26.0, NumPy 2.1.3, scikit-learn 1.6.1 and sentence-transformers 5.7.0. Ablations used revision `ed4d2e6` and retain their own environment records. The supported local installation is Python 3.11 with `uv.lock`; it should not be described as the identical historical Kaggle environment.
 
-- **Historical prompt-study run environment (not the R20/R21 execution environment):** Python 3.11.15, macOS 27.2 arm64, PyTorch 2.15.0, Torchvision 0.29.2, Sentence Transformers 5.7.0, scikit-learn 1.9.1, NumPy 2.4.6; inference device MPS.
-- [Final comparison CSV](../outputs/metrics/prompt-comparison.csv)
-- [Per-class comparison CSV](../outputs/metrics/per-class-comparison.csv)
-- [Prompt comparison figure](../outputs/figures/prompt-comparison.png)
-- CIFAR-10 final run: `cifar10_final_test_20261120T174904Z`
-- Oxford-IIIT Pet final run: `oxford_iiit_pet_final_test_20261120T171843Z`
-- Selection JSONs and full run JSONs are under `outputs/metrics/<dataset>/`.
-- [CUB-200-2011 error analysis summary & 200-species table](../outputs/metrics/cub200/error_analysis_summary.md) ([CSV](../outputs/metrics/cub200/per_class_comparison_200.csv))
-- CUB-200-2011 error figures: [per-class gains](../outputs/figures/cub200_per_class_gains_and_failures.png) and [16-image error grid](../outputs/figures/cub200_error_analysis_grid.png)
-- Few-shot tables and sources are in [r24-results-tables.md](../outputs/metrics/fewshot/r24-results-tables.md). The [table generator](../src/clip_lab/results_report.py) reads the saved metrics from the repository root.
-
-```sh
-PYTHONPATH=src python -m clip_lab.results_report --update-report reports/final-report.md
-PYTHONPATH=src python -m clip_lab.results_report --check reports/final-report.md
-```
-
-### Repeat the R29 artifact check using Colab CLI
-
-Use the project environment to package the current working tree, then a fresh CPU runtime. CLI authentication must already be available. These commands transfer saved evidence without a private GitHub token.
-
-```sh
-python examples/package_publication.py
-colab new -s lab3-r29
-colab upload -s lab3-r29 outputs/tmp/lab3-publication.tar.gz /content/lab3-publication.tar.gz
-colab exec -s lab3-r29 -f examples/colab_publication_check.py
-colab download -s lab3-r29 /content/r29-evidence.json outputs/metrics/publication/colab-reproduction.json
-colab stop -s lab3-r29
-```
-
-Retrieve evidence even if a check fails, and release the created runtime after retrieval. The remote script verifies the snapshot digest and refuses to reuse an existing publication workspace.
+Use the [README](../README.md) for installation, saved-artifact checks and model reruns. [Local verification evidence](../outputs/metrics/publication/local-reproduction.json) and [Colab verification evidence](../outputs/metrics/publication/colab-reproduction.json) document prior isolated checks of saved results. These records do not establish a fresh full model rerun or certify later source changes.
