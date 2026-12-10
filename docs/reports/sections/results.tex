@@ -1,7 +1,7 @@
 \section{Results and Discussion}
 \label{sec:results}
 Logit mix outperforms the linear probe in 15/15 dataset--$k$ cells, and text-init outperforms random-init in 15/15. Against zero-shot, text-init performs worse in 12/15 cells, with no clear effect on CIFAR-10 at $k=16$ or CUB-200-2011 at $k=8$. It improves on zero-shot only on CUB-200-2011 at $k=16$ (+3.92~pp, with Holm-significant improvements in 5/5 support seeds). These conclusions apply to jointly selected hyperparameters. Arm-specific tuning could change the results, but its effect on held-out performance was not evaluated.
-\begin{figure*}[!p]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fewshot_accuracy_curves.png}
 \caption{Primary metric versus examples per class. Bars are sample SD over five support seeds for fitted arms; the dashed zero-shot line is one fixed reference. The orange logit mix curve combines zero-shot and the converged linear probe, not the text-init head. Compare changes within each panel; absolute panel scores are not directly comparable across datasets.}
