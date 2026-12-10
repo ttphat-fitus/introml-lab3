@@ -37,6 +37,30 @@ For each dataset, validation selection was completed and frozen before scoring t
 
 Independent checks of the saved results in local and Google Colab CPU environments on 5 December 2026 verified all 303 rows. This validates the archived comparisons without repeating model fitting or image encoding; it is not a full independent rerun. The released code includes installation and artifact-verification procedures~\cite{lab3artifacts}.
 
+\subsection{Implementation and Execution}
+\label{sec:implementation}
+The code is the Python package \texttt{clip\_lab}, built on PyTorch, Sentence Transformers~\cite{reimers2019sbert}, scikit-learn and NumPy, with versions pinned by a \texttt{uv} lockfile. A single wrapper, \texttt{ClipModel}, loads the pinned checkpoint and returns L2-normalized 512-d image and text embeddings. The command-line entry point \texttt{clip-eval} runs the workflows; its \texttt{fewshot} subcommand executes the frozen grid, and \texttt{stats} computes the intervals and paired tests from saved predictions. Table~\ref{tab:pipeline} traces one dataset through \texttt{clip-eval fewshot}. The loader returns disjoint training-pool, validation and test partitions. Images are encoded once and cached, so every head is fitted on stored vectors. The sampler then draws nested per-class support sets for each $(s,k)$, and the classifier module fits the linear probe, the two SGD heads and the logit mix on them. Validation selection is written to a \texttt{freeze.json} manifest that the runner checks before it opens the test features. Each test cell is scored once and saved with per-image predictions, which the statistics stage reads without reloading the model or the data.
+
+\begin{table}[t]
+\caption{Execution flow of \texttt{clip-eval fewshot} for one dataset (modules in \texttt{src/clip\_lab/})}
+\label{tab:pipeline}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.25\columnwidth}p{0.30\columnwidth}p{0.35\columnwidth}@{}}
+\toprule
+Stage & Module & Output \\
+\midrule
+Load splits & \texttt{datasets.py} & train pool, validation, test (image IDs, labels) \\
+Encode images & \texttt{model.py}, \texttt{features.py} & cached $N\times512$ features \\
+Sample support & \texttt{fewshot/} \texttt{sampling.py} & nested support IDs per $(s,k)$ \\
+Fit heads & \texttt{fewshot/} \texttt{classifiers.py} & probe, SGD heads, logit mix \\
+Select on validation & \texttt{fewshot/} \texttt{selection.py} & \texttt{freeze.json} \\
+Score test once & \texttt{fewshot/} \texttt{runner.py} & result JSON, predictions \\
+Aggregate & \texttt{statistics.py} & summary CSV, CIs, tests \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Statistical Procedures}
 \label{sec:statistics}
 All statistics are computed from saved per-image predictions without loading model or image data. Two runs are paired by stable sample ID after their prediction digests are verified. Results saved only as aggregates raise an error; we never reconstruct pairs from confusion matrices. Four procedures are used.
