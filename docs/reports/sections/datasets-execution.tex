@@ -23,7 +23,7 @@ CUB & 200 & 5,394 & 600 & 5,794 & Top-1 \\
 
 \textbf{Oxford-IIIT Pet} contains 37 breeds, comprising 25 dog breeds and 12 cat breeds~\cite{parkhi2012pets}. We split the official trainval partition for fitting and selection, while retaining the official test partition. Following the CLIP evaluation convention, the primary metric is mean per-class accuracy (MPCA), the unweighted mean of class recalls. Test classes contain 88--100 images, so MPCA gives each breed equal weight.
 
-\textbf{CUB-200-2011} adds a fine-grained benchmark beyond the two reproduction datasets~\cite{wah2011cub}. Its 11,788 images span 200 bird classes. We use the official training/test membership and reserve three training images per class for validation. Test classes contain 11--30 images. The primary metric is top-1 accuracy. The larger label space and species-recognition task provide a different evaluation setting.
+\textbf{CUB-200-2011} adds a fine-grained benchmark beyond the two reproduction datasets~\cite{wah2011cub}. CUB-200-2011 is not among the 27 datasets of CLIP's evaluation suite~\cite[Table~9]{radford2021clip}; the suite's bird dataset is Birdsnap. Its 11,788 images span 200 bird classes. We use the official training/test membership and reserve three training images per class for validation. Test classes contain 11--30 images. The primary metric is top-1 accuracy. The larger label space and species-recognition task provide a different evaluation setting.
 
 All datasets are used for academic research under their upstream distribution terms. CUB images are obtained from the CaltechDATA archive with MD5 verification; source and access details accompany the released code~\cite{lab3artifacts}.
 
