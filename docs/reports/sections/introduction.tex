@@ -8,7 +8,7 @@ We evaluate whether a classifier can use the information in the zero-shot scores
 \begin{itemize}
     \item We use a common evaluation protocol with shared support sets, validation-only selection, and frozen settings for the held-out tests.
     \item We compare text-init with random-init under matched optimization settings to isolate the effect of initialization within a fixed budget.
-    \item We compare logit mix with the linear probe and zero-shot, following Tip-Adapter's use of two score sources~\cite{zhang2021tipadaptertrainingfreeclipadapterbetter}.
+    \item We compare logit mix with the linear probe and zero-shot, following Tip-Adapter's use of two score sources~\cite{zhang2021tipadaptertrainingfreeclipadapterbetter}; text-init and logit mix are related to CLAP's ZS-LP~\cite{silvarodriguez2024clap} and WiSE-FT's output ensembling~\cite{wortsman2022wiseft}, so we claim a controlled evaluation rather than a new method.
     \item We run a zero-shot reproduction of the released CLIP recipe and compare it with the published references of 91.3\% accuracy on CIFAR-10 and 87.0\% MPCA on Oxford-IIIT Pet~\cite[Table~11]{radford2021clip}.
     \item We quantify variation across support draws and use paired test predictions to assess differences between methods.
 \end{itemize}
