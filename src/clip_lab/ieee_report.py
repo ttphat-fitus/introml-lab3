@@ -56,7 +56,7 @@ def generated_tables(root):
         contrast_rows.append([DATASETS[row["dataset"]], row["k"], label, f"{100*float(row['mean_delta']):+.2f}",
                               f"[{100*float(row['delta_seed_ci_low']):+.2f}, {100*float(row['delta_seed_ci_high']):+.2f}]",
                               row["seeds_significant_other_better"] + "/5"])
-    contrast = table("Selected contrasts in percentage points; Oxford-IIIT Pet uses MPCA and others top-1. Intervals are paired seed 95\\% Student-$t$ intervals. The final column counts Holm-significant seeds in favor using per-image top-1 McNemar; it is not an MPCA-specific test.",
+    contrast = table("Selected contrasts in pp; Oxford-IIIT Pet uses MPCA and others top-1. Intervals are paired seed 95\\% Student-$t$ intervals. The final column counts Holm-significant seeds in favor using per-image top-1 McNemar; it is not an MPCA-specific test.",
                      "tab:contrasts", "lllrll", ["Dataset", "$k$", "Contrast", "$\\Delta$ (pp)", "Seed CI (pp)", "Seeds"], contrast_rows)
     pet_rows = [[r["k"], r["learning_rate"], r["lambda"], r["steps"],
                  f"{100*r['text_init_sgd']:.2f}", f"{100*r['random_init_sgd']:.2f}",
