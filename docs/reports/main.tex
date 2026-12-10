@@ -27,7 +27,7 @@
 \maketitle
 \raggedbottom
 \begin{abstract}
-We evaluate $k$-shot classification with frozen CLIP ViT-B/32 on CIFAR-10, Oxford-IIIT Pet, and CUB-200-2011. Methods share support sets and a validation split, and all selected settings are frozen before test evaluation. Logit mix combines zero-shot scores with linear probe scores and outperforms the linear probe in 15/15 dataset--$k$ cells. Gains over zero-shot are largest on CUB-200-2011 (+19.13~pp at $k=16$), where the zero-shot baseline is weakest. Text-init consistently outperforms random-init under the same optimization settings but rarely surpasses zero-shot. The released configurations, run manifests, and per-image predictions support reproduction and verification of the comparisons.
+We evaluate $k$-shot classification with frozen CLIP ViT-B/32 on CIFAR-10, Oxford-IIIT Pet, and CUB-200-2011. Methods share support sets and a validation split, and all selected settings are frozen before test evaluation. Logit mix combines zero-shot scores with linear probe scores and outperforms the linear probe in 15/15 dataset--$k$ cells. Gains over zero-shot are largest on CUB-200-2011 (+19.13~pp at $k=16$), where the zero-shot baseline is weakest. Text-init consistently outperforms random-init under the same optimization settings but rarely surpasses zero-shot. Conclusions about text-init depend on the rule that selects one shared setting for both initialization arms. The released configurations, run manifests, and per-image predictions support reproduction and verification of the comparisons.
 \end{abstract}
 \begin{IEEEkeywords}
 CLIP, few-shot classification, frozen features, text initialization, logit mix
