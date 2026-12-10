@@ -84,6 +84,42 @@ def accuracy_curve(root, destination):
     plt.close(fig)
 
 
+def confusion_figure(root, destination):
+    """Draw the paired CUB confusion figure; return the selected class names."""
+    examples, names, (left, right) = cub_evidence(root)
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10})
+    normalized = [100 * matrix / matrix.sum(axis=1, keepdims=True) for matrix in (left, right)]
+    off = normalized[0].copy()
+    np.fill_diagonal(off, -1)
+    selected = []
+    for flat in sorted(range(off.size), key=lambda i: (-off.flat[i], i)):
+        r, c = divmod(flat, len(names))
+        if off[r, c] <= 0:
+            break
+        for i in (r, c):
+            if i not in selected and len(selected) < 15:
+                selected.append(i)
+        if len(selected) == 15:
+            break
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4.0), layout="constrained")
+    for ax, matrix, title in zip(axes, normalized, ("Linear probe", "Logit mix")):
+        sub = matrix[np.ix_(selected, selected)]
+        im = ax.imshow(sub, cmap="Blues", vmin=0, vmax=100)
+        ax.set_xticks(range(15), [str(i+1) for i in range(15)], fontsize=8.5)
+        row_labels = ([f"{j+1}. {names[i]}" for j, i in enumerate(selected)]
+                      if title == "Linear probe" else [str(j+1) for j in range(15)])
+        ax.set_yticks(range(15), row_labels, fontsize=10)
+        ax.set(xlabel="Predicted class index", ylabel="True class", title=title)
+        for r, c in np.ndindex(sub.shape):
+            if sub[r, c] >= 5:
+                ax.text(c, r, f"{sub[r,c]:.0f}", ha="center", va="center", fontsize=8,
+                        color="white" if sub[r,c] > 55 else "black")
+    fig.colorbar(im, ax=axes, shrink=.65, label="Full-row prediction rate (%)")
+    fig.savefig(destination, dpi=220)
+    plt.close(fig)
+    return [names[i] for i in selected]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cub-root", type=Path, required=True)
@@ -107,37 +143,9 @@ def main():
                            "image_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                            "path": relative})
 
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
-    normalized = [100 * matrix / matrix.sum(axis=1, keepdims=True) for matrix in (left, right)]
-    off = normalized[0].copy()
-    np.fill_diagonal(off, -1)
-    selected = []
-    for flat in sorted(range(off.size), key=lambda i: (-off.flat[i], i)):
-        r, c = divmod(flat, len(names))
-        if off[r, c] <= 0:
-            break
-        for i in (r, c):
-            if i not in selected and len(selected) < 15:
-                selected.append(i)
-        if len(selected) == 15:
-            break
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5.2), layout="constrained")
-    for ax, matrix, title in zip(axes, normalized, ("Linear probe", "Logit mix")):
-        sub = matrix[np.ix_(selected, selected)]
-        im = ax.imshow(sub, cmap="Blues", vmin=0, vmax=100)
-        ax.set_xticks(range(15), [str(i+1) for i in range(15)], fontsize=9)
-        row_labels = ([f"{j+1}. {names[i]}" for j, i in enumerate(selected)]
-                      if title == "Linear probe" else [str(j+1) for j in range(15)])
-        ax.set_yticks(range(15), row_labels, fontsize=10)
-        ax.set(xlabel="Predicted class index", ylabel="True class", title=title)
-        for r, c in np.ndindex(sub.shape):
-            if sub[r, c] >= 5:
-                ax.text(c, r, f"{sub[r,c]:.0f}", ha="center", va="center", fontsize=9,
-                        color="white" if sub[r,c] > 55 else "black")
-    fig.colorbar(im, ax=axes, shrink=.65, label="Full-row prediction rate (%)")
-    fig.savefig(directory / "figures/cub200_confusion_comparison.png", dpi=220)
-    plt.close(fig)
+    selected_names = confusion_figure(root, directory / "figures/cub200_confusion_comparison.png")
 
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
     outcome = {"recovered": "Recovered", "regressed": "Regressed", "both_wrong": "Both wrong"}
     for page in range(2):
         fig, axes = plt.subplots(4, 2, figsize=(8, 9.3))
@@ -162,7 +170,7 @@ def main():
                 "archive_md5": "97eceeb196236b17998738112f37df78",
                 "k": 16, "seed": 0, "freeze_sha256": examples[0]["freeze_sha256"],
                 "sampling": "First stable IDs: 6 recovered, 5 regressed, 5 both wrong",
-                "confusion_classes": [names[i] for i in selected], "images": provenance}
+                "confusion_classes": selected_names, "images": provenance}
     (directory / "figure-provenance.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print("Built paired confusion figure, 16 verified image examples, species table and provenance.")
 
