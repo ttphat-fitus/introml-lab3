@@ -29,7 +29,7 @@ All datasets are used for academic research under their upstream distribution te
 
 \subsection{Execution and Reproducibility}
 \label{sec:execution}
-The main experiments ran on 30 November 2026 in a Kaggle notebook. A CUDA GPU encoded the images once into L2-normalized 512-dimensional float32 features. Hash-verified caches preserved image identity, preprocessing settings and feature order across methods. All classification heads were fitted on the CPU in float64. The three datasets contain 79,137 images, requiring approximately 162\,MB for the image feature arrays alone.
+The main experiments ran on 30 November 2026 in a Kaggle notebook. An NVIDIA Tesla T4 GPU (as recorded in the Kaggle notebook metadata) encoded the images once into L2-normalized 512-dimensional float32 features. Hash-verified caches preserved image identity, preprocessing settings and feature order across methods. All classification heads were fitted on the CPU in float64. The three datasets contain 79,137 images, requiring approximately 162\,MB for the image feature arrays alone.
 
 The recorded environment was Linux, Python~3.13.16, PyTorch~2.11.0+cu130, torchvision~0.26.0, NumPy~2.1.3, scikit-learn~1.6.1 and sentence-transformers~5.7.0. These experiments used Python~3.13 despite the package's declared Python~3.11 requirement; exact environment records are retained with the results. Main runs used clean source revision \texttt{766303f}; ablations used clean revision \texttt{ed4d2e6}. Configuration files, selected settings, support IDs, run environments and per-image test predictions are released for verification and rerunning~\cite{lab3artifacts}.
 
