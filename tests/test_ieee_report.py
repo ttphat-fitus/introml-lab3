@@ -43,7 +43,7 @@ class IEEEReportTests(unittest.TestCase):
             validate_sources(self.draft, self.root)
 
     def test_completed_khoa_contribution_cannot_have_a_placeholder(self):
-        path = self.draft / "sections/application-reproduction.tex"
+        path = self.draft / "sections/application.tex"
         path.write_text(path.read_text() + "\n" + r"\ownerplaceholder{Khoa}{Pending.}" + "\n")
         with self.assertRaisesRegex(ValueError, "Khoa contribution still has a placeholder"):
             validate_sources(self.draft, self.root)

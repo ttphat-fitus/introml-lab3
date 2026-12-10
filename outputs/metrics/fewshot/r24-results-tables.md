@@ -1,4 +1,4 @@
-# R24 few-shot results tables
+# Few-shot results tables
 
 **CIFAR-10 — top-1 accuracy.** Few-shot cells give mean ± sample SD over 5 seeds and a 95% Student-t seed CI. Bootstrap is the 95% percentile CI based on 10,000 test-image resamples per run. The few-shot bootstrap span runs from the smallest lower bound to the largest upper bound across seeds. The validation split seed is 42.
 
@@ -139,7 +139,7 @@ Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`, `outputs/metrics/fe
 
 Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`.
 
-**R21 ablation.** Δ is ablated − full. Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). The zero-shot prompt comparison has one paired run and no seed CI. R21 applies Holm within each dataset across the ablation comparisons, with a separate family for the linear-probe control. R19 uses the few-shot method comparisons as its family within each dataset.
+**Component ablations.** Δ is ablated − full. Δ uses top-1 accuracy for CIFAR-10 and CUB-200-2011 and mean per-class accuracy for Oxford-IIIT Pet (primary metrics in `configs/fewshot/protocol-v1.yaml`). The zero-shot prompt comparison has one paired run and no seed CI. The ablation analysis applies Holm within each dataset across the ablation comparisons, with a separate family for the linear-probe control. The main analysis uses the few-shot method comparisons as its family within each dataset.
 
 | Dataset | Metric | Component | Full arm | k | Mean Δ | Seed 95% CI | Runs full better | Runs Holm-significant |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -254,7 +254,7 @@ Source: `outputs/metrics/fewshot/fewshot-stats-summary.csv`.
 
 Source: `outputs/metrics/ablation/ablation-summary.csv`, `outputs/metrics/ablation/ablation-config.json`.
 
-**R23 CUB-200-2011 species outcomes.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw. Mix relative to the linear probe.
+**Historical exploratory CUB species outcomes.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw. Mix relative to the linear probe.
 
 | Outcome | Species | Share |
 | --- | --- | --- |
@@ -264,7 +264,7 @@ Source: `outputs/metrics/ablation/ablation-summary.csv`, `outputs/metrics/ablati
 
 Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
 
-**R23 largest species gains and losses.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw.
+**Historical exploratory species gains and losses.** Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw.
 
 | Group | Species | Test count | Linear probe | Mix | Δ |
 | --- | --- | --- | --- | --- | --- |
@@ -290,7 +290,7 @@ Source: `outputs/metrics/cub200/per_class_comparison_200.csv`.
 
 Source: `outputs/metrics/fewshot/oxford_iiit_pet/selection/freeze.json`, `outputs/metrics/fewshot/oxford_iiit_pet/selection/selection.json`.
 
-**Traceable R20 examples.** CUB-200-2011, k=16, support seed 0. First IDs in lexical order within six recovered, five regressed and five jointly wrong cases; this is a descriptive sample, not a prevalence estimate. Ground truth and both predictions are verified from paired sidecars. Image pixels were not inspected for these records, so no visual cause is inferred.
+**Paired main-grid examples.** CUB-200-2011, k=16, support seed 0. First IDs in lexical order within six recovered, five regressed and five jointly wrong cases; this is a descriptive sample, not a prevalence estimate. Ground truth and both predictions are verified from paired sidecars. The IEEE report includes the corresponding original-image panels and source hashes. No causal visual annotation is inferred from prediction records.
 
 | Outcome | Sample ID | Truth | Linear probe | Mix |
 | --- | --- | --- | --- | --- |

@@ -1,4 +1,4 @@
-"""Render R24 tables from the frozen few-shot, statistics and ablation outputs."""
+"""Render publication tables from the frozen few-shot, statistics and ablation outputs."""
 
 import argparse
 import csv
@@ -210,9 +210,9 @@ def ablation_table(root, metrics, ks):
                              delta_interval(row), f"{row['seeds_full_better']}/{n}",
                              f"{row['seeds_significant_holm']}/{n}"])
     return sourced(
-        f"**R21 ablation.** Δ is ablated − full. {delta_metric_note(metrics)} The zero-shot prompt comparison "
-        "has one paired run and no seed CI. R21 applies Holm within each dataset across the ablation "
-        "comparisons, with a separate family for the linear-probe control. R19 uses the few-shot "
+        f"**Component ablations.** Δ is ablated − full. {delta_metric_note(metrics)} The zero-shot prompt comparison "
+        "has one paired run and no seed CI. The ablation analysis applies Holm within each dataset across the ablation "
+        "comparisons, with a separate family for the linear-probe control. The main analysis uses the few-shot "
         "method comparisons as its family within each dataset.", (ABLATION, ABLATION_CONFIG),
         markdown_table(["Dataset", "Metric", "Component", "Full arm", "k", "Mean Δ", f"Seed {confidence} CI",
                         "Runs full better", "Runs Holm-significant"], rows))
@@ -233,12 +233,12 @@ def species_tables(root):
     source = f"`{SPECIES.as_posix()}`."
     metric_note = "Per-species top-1 accuracy (per-class recall) on CUB-200-2011 at k = 16 on a separate seed-42 draw."
     return "\n\n".join((
-        f"**R23 CUB-200-2011 species outcomes.** {metric_note} Mix relative to the linear probe.",
+        f"**Historical exploratory CUB species outcomes.** {metric_note} Mix relative to the linear probe.",
         markdown_table(["Outcome", "Species", "Share"],
                        [[label, count, percent(count / len(rows))]
                         for label, count in zip(("Improved", "Unchanged", "Degraded"), counts)]),
         f"Source: {source}",
-        f"**R23 largest species gains and losses.** {metric_note}",
+        f"**Historical exploratory species gains and losses.** {metric_note}",
         markdown_table(["Group", "Species", "Test count", "Linear probe", "Mix", "Δ"], extremes),
         f"Source: {source}",
     ))
@@ -287,7 +287,7 @@ def render_tables(root):
                          percent(r["random_init_sgd"]), percent(r["pooled_validation_mpca"])] for r in pet]))
     examples = example_index(root, records)
     tables["r20-examples"] = sourced(
-        "**Traceable R20 examples.** CUB-200-2011, k=16, support seed 0. First IDs in lexical order within six recovered, five regressed and five jointly wrong cases; this is a descriptive sample, not a prevalence estimate. Ground truth and both predictions are verified from paired sidecars. Image pixels were not inspected for these records, so no visual cause is inferred.",
+        "**Paired main-grid examples.** CUB-200-2011, k=16, support seed 0. First IDs in lexical order within six recovered, five regressed and five jointly wrong cases; this is a descriptive sample, not a prevalence estimate. Ground truth and both predictions are verified from paired sidecars. The IEEE report includes the corresponding original-image panels and source hashes. No causal visual annotation is inferred from prediction records.",
         (Path("outputs/metrics/publication/cub200-examples.json"),),
         markdown_table(["Outcome", "Sample ID", "Truth", "Linear probe", "Mix"],
                        [[r["category"], r["sample_id"], r["truth"], r["linear_probe"], r["logit_mix"]] for r in examples]))
@@ -322,7 +322,7 @@ def replace_blocks(report, tables):
 def artifact_text(tables):
     sources = sorted({path for table in tables.values() for line in table.splitlines()
                       if line.startswith("Source: ") for path in line.split("`")[1::2]})
-    blocks = ["# R24 few-shot results tables", *tables.values(), "## Sources",
+    blocks = ["# Few-shot results tables", *tables.values(), "## Sources",
               "\n".join(f"- `{source}`" for source in sources)]
     return "\n\n".join(blocks) + "\n"
 

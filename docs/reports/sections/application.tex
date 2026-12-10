@@ -1,0 +1,5 @@
+\section{Demonstration Application}
+\label{sec:application}
+The application uses the same frozen CLIP model for zero-shot classification and image retrieval. A user can upload an image and supply candidate class descriptions; classification ranks these descriptions by image--text cosine similarity. Text or image queries retrieve images from a small Oxford-IIIT Pet gallery built from training images. The Gradio interface demonstrates how a shared embedding space supports both tasks.
+
+The demonstration uses zero-shot embeddings rather than the fitted few-shot heads. It illustrates the underlying model's use in an application and is not evidence that the measured logit-mix gains transfer to user uploads or retrieval. No separate application accuracy, latency or user study was conducted. Installation and launch instructions are provided with the released code~\cite{lab3artifacts}.

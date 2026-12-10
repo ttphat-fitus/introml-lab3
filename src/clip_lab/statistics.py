@@ -234,7 +234,7 @@ def _pct(value: Any) -> str:
 def _ablation_markdown(summary: list[dict[str, Any]], sensitivity: list[dict[str, Any]],
                        notes: list[str], confidence: float) -> str:
     level = f"{100 * confidence:g}%"
-    lines = ["# R21 ablation of the few-shot improvement", "",
+    lines = ["# Component ablation results", "",
              "Primary metric per dataset (CIFAR-10, CUB-200: top-1 accuracy; Oxford-IIIT Pet: mean per-class "
              "accuracy), in %, mean ± std over the 5 few-shot seeds on the official test split. "
              "Δ = ablated − full (negative means the removed component helps); "

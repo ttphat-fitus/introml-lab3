@@ -1,5 +1,7 @@
 # CUB-200-2011 Error Analysis Summary (R23)
 
+> Historical exploratory seed-42 record. Complete paired prediction sidecars are unavailable. The submission uses verified seed-0 image evidence in `docs/reports/`; the biological/visual explanations retained below are untested exploratory interpretations. This record is not a verified main-grid analysis.
+
 > **Hyperparameter Note:** Evaluated across all 5,794 test images (200 species) at `k = 16`, `seed = 42` using R20's validation-selected hyperparameters: `C = 100.0` (L-BFGS Linear Probe) and `logit_mix` (`interior_mixture` with `alpha = 0.25`, `beta = 10.0`).
 
 - **Classes improved ($\Delta > 0$):** 118 / 200 (59.0%)
