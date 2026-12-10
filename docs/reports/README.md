@@ -1,6 +1,6 @@
-# Lab 03 IEEE Conference source draft
+# Lab 03 IEEE Conference report source
 
-Entry point: `main.tex`. This is a source-only draft in academic English. Phát’s methods and Results & Discussion contribution is complete; the whole team paper is not complete. No TeX compiler, Overleaf compile endpoint or PDF-download endpoint has been invoked. Static checks do not establish layout quality, page count, successful compilation or PDF compliance.
+Entry point: `main.tex`. The report source is written in academic English. It compiles with `latexmk -pdf main.tex` or `tectonic main.tex`; the static checks below verify tables, citations and references but not layout.
 
 ## Template provenance
 
@@ -12,18 +12,18 @@ Entry point: `main.tex`. This is a source-only draft in academic English. Phát�
 
 ## Ownership
 
-Known names are transliterated in the LaTeX author block to keep the standard T1 font setup simple. The original names are preserved here. Unknown affiliations, group number, student IDs and email addresses remain explicitly pending.
+Known names are transliterated in the LaTeX author block to keep the standard T1 font setup simple. The original names are preserved here.
 
 | Owner | Source / scope | Status |
 |---|---|---|
-| Trịnh Tấn Phát (Phat) | `sections/phat-methods.tex`: R09/R14–R17; `sections/phat-results.tex`: his R24 interpretation | Complete draft; teammate review not implied |
-| Nguyễn Trung Hiếu (Hieu) | Abstract, introduction, background/related work, overall conclusion, shared R24 integration | Visible owner placeholders |
-| Lê Minh Đức (Duc) | Dataset description, visualization narrative and visually verified error analysis | Visible owner placeholders |
-| Lại Minh Thông (Thong) | `main.tex` Application and Reproduction: R05 reproduction vs. Table 11; `sections/team-placeholders.tex` Experimental Execution: R20 environment, R19 statistics, R21 ablation execution | Complete draft; Hieu still adds 2–3 sentences on `clip-eval fewshot` (R18) via a visible placeholder |
-| Trần Đình Khoa (Khoa) | Repository/application implementation, installation and demo | Visible owner placeholder |
-| Team | Institution, group number, IDs, email and final integration | Visible front-matter placeholder |
+| Trịnh Tấn Phát (Phat) | Few-shot methods in `sections/methods.tex`, results interpretation in `sections/results.tex` | Final |
+| Nguyễn Trung Hiếu (Hieu) | Abstract in `main.tex`, introduction in `sections/introduction.tex`, background/related work in `sections/background.tex`, overall conclusion in `sections/conclusion.tex`, shared results integration in `sections/results.tex` | Final |
+| Lê Minh Đức (Duc) | `sections/datasets-execution.tex`: dataset description; `sections/results.tex`: visualization narrative and visually verified error analysis | Final |
+| Lại Minh Thông (Thong) | Zero-shot reproduction against Table 11 in `sections/application-reproduction.tex`, experiment environment, execution, statistics and ablations in `sections/datasets-execution.tex` | Final |
+| Trần Đình Khoa (Khoa) | `sections/application-reproduction.tex`: Repository/application implementation, installation and demo | Final |
+| Front matter | Author block in `main.tex` (names, student IDs, affiliation) | Final |
 
-Existing checked tables and figures support Phát’s interpretation without claiming that other members have written their narrative sections. The legacy R23 seed-42 grid is not copied: its full prediction sidecars are unavailable. The source describes its provisional status and distinguishes the 16 verified R20 seed-0 prediction examples.
+The checked tables and figures support Phát’s results interpretation. The legacy seed-42 grid is omitted because its full prediction sidecars are unavailable. The source documents that limitation and presents 16 verified seed-0 prediction examples.
 
 ## Static source checks and source ZIP
 

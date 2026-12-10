@@ -42,11 +42,23 @@ class IEEEReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Stale numeric table"):
             validate_sources(self.draft, self.root)
 
-    def test_owner_placeholders_cannot_disappear(self):
-        for path in self.draft.rglob("*.tex"):
-            path.write_text(path.read_text().replace(r"\ownerplaceholder{Duc}", r"\ownerplaceholder{Someone}"))
-        with self.assertRaisesRegex(ValueError, "Missing owner placeholder: Duc"):
+    def test_completed_khoa_contribution_cannot_have_a_placeholder(self):
+        path = self.draft / "sections/application-reproduction.tex"
+        path.write_text(path.read_text() + "\n" + r"\ownerplaceholder{Khoa}{Pending.}" + "\n")
+        with self.assertRaisesRegex(ValueError, "Khoa contribution still has a placeholder"):
             validate_sources(self.draft, self.root)
+
+    def test_completed_duc_contribution_cannot_have_a_placeholder(self):
+        path = self.draft / "sections/datasets-execution.tex"
+        path.write_text(path.read_text() + "\n" + r"\ownerplaceholder{Duc}{Pending.}" + "\n")
+        with self.assertRaisesRegex(ValueError, "Duc contribution still has a placeholder"):
+            validate_sources(self.draft, self.root)
+
+    def test_macro_definition_can_end_and_begin_an_environment(self):
+        path = self.draft / "sections/methods.tex"
+        with path.open("a") as source:
+            source.write("\n" + r"\newcommand{\demoswap}{\end{x}\begin{x}}" + "\n")
+        validate_sources(self.draft, self.root)
 
     def test_parent_path_and_unbalanced_source_are_rejected(self):
         path = self.draft / "sections/methods.tex"
