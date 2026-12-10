@@ -21,7 +21,8 @@ class DemoService:
         self.gallery = gallery
         self.gallery_error = gallery_error
 
-    def classify(self, image: Image.Image | None, candidates: str) -> dict[str, Any]:# Zero-shot với nhãn tùy ý: [1,512] @ [512, L] → [1, L]
+    def classify(self, image: Image.Image | None, candidates: str) -> dict[str, Any]:
+        """Zero-shot classification with arbitrary labels: [1, 512] @ [512, L] -> [1, L]."""
         if image is None:
             return {"error": "Upload an image first."}
         labels = [line.strip() for line in candidates.replace(",", "\n").splitlines() if line.strip()]
@@ -39,7 +40,8 @@ class DemoService:
             "score_note": "Scores are relative CLIP similarities, not calibrated probabilities.",
         }
 
-    def search(self, query_type: str, text_query: str, image_query: Image.Image | None, top_k: int) -> tuple[str, list[tuple[str, str]]]: # mã hóa câu hỏi rồi gọi lại .search()
+    def search(self, query_type: str, text_query: str, image_query: Image.Image | None, top_k: int) -> tuple[str, list[tuple[str, str]]]:
+        """Encode the query, then delegate to .search()."""
         if self.gallery is None:
             return self.gallery_error or "Gallery is unavailable. Build the local index first.", []
         if query_type == "Text query":
@@ -61,7 +63,8 @@ class DemoService:
         return "Similarity scores show relative match strength; they are not calibrated probabilities.", gallery_items
 
 
-def create_demo(index_path: str | Path = DEFAULT_INDEX) -> gr.Blocks: # dựng giao diện Gradio nối nút bấm với 2 hàm trên
+def create_demo(index_path: str | Path = DEFAULT_INDEX) -> gr.Blocks:
+    """Build the Gradio interface that wires the buttons to the two methods above."""
     config = load_yaml("configs/eval/oxford_iiit_pet.yaml")
     model_config = config["model"]
     model = ClipModel(model_config["id"], revision=model_config["revision"])
