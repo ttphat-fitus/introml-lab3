@@ -1,18 +1,18 @@
 \section{Results and Discussion}
 \label{sec:results}
 Logit mix outperforms the linear probe in 15/15 dataset--$k$ cells, and text-init outperforms random-init in 15/15. Against zero-shot, text-init performs worse in 12/15 cells, with no clear effect on CIFAR-10 at $k=16$ or CUB-200-2011 at $k=8$. It improves on zero-shot only on CUB-200-2011 at $k=16$ (+3.92 percentage points (pp), with Holm-significant improvements in 5/5 support seeds). These conclusions apply to jointly selected hyperparameters. Arm-specific tuning could change the results, but its effect on held-out performance was not evaluated.
-\subsection{Main Results and Interpretation Boundary}
-Tables~\ref{tab:cifar10}--\ref{tab:cub200} retain all five support sizes and separate the two initialization arms, and Fig.~\ref{fig:curves} plots the same means against $k$. Fitted-arm entries give the mean $\pm$ sample SD across support seeds 0--4. Zero-shot is one fixed run, not five independent observations. CIFAR-10 and CUB-200-2011 use top-1 accuracy; Oxford-IIIT Pet uses MPCA. The support-seed Student-$t$ intervals describe variability of the seed mean. Per-run test-image bootstrap intervals condition on the fitted model. These uncertainty sources are different and do not measure variation across validation splits or deployments. Table~\ref{tab:contrasts} reports selected paired seed intervals, not an envelope of bootstrap bounds. Frozen settings and paired test predictions accompany the released experiment artifacts~\cite{lab3artifacts}.
-
-\input{tables/main-results}
-\input{tables/contrasts}
-
-\begin{figure*}[t]
+\begin{figure*}[!p]
 \centering
 \includegraphics[width=\textwidth]{figures/fewshot_accuracy_curves.png}
 \caption{Primary metric versus examples per class. Bars are sample SD over five support seeds for fitted arms; the dashed zero-shot line is one fixed reference. The orange logit mix curve combines zero-shot and the converged linear probe, not the text-init head. Compare changes within each panel; absolute panel scores are not directly comparable across datasets.}
 \label{fig:curves}
 \end{figure*}
+
+\subsection{Main Results and Interpretation Boundary}
+Tables~\ref{tab:cifar10}--\ref{tab:cub200} retain all five support sizes and separate the two initialization arms, and Fig.~\ref{fig:curves} plots the same means against $k$. Fitted-arm entries give the mean $\pm$ sample SD across support seeds 0--4. Zero-shot is one fixed run, not five independent observations. CIFAR-10 and CUB-200-2011 use top-1 accuracy; Oxford-IIIT Pet uses MPCA. The support-seed Student-$t$ intervals describe variability of the seed mean. Per-run test-image bootstrap intervals condition on the fitted model. These uncertainty sources are different and do not measure variation across validation splits or deployments. Table~\ref{tab:contrasts} reports selected paired seed intervals, not an envelope of bootstrap bounds. Frozen settings and paired test predictions accompany the released experiment artifacts~\cite{lab3artifacts}.
+
+\input{tables/main-results}
+\input{tables/contrasts}
 
 \subsection{H1: Initialization Under a Finite Budget}
 Text-init exceeded the matched random-init control in all 15 dataset--$k$ cells, with positive seed 95\% intervals and Holm-significant paired McNemar results in 5/5 support seeds. The declared low-shot scope is $k\leq4$; the higher-shot points remain descriptive. CIFAR-10 gains shrink from +13.80 pp at $k=1$ to +0.40 pp at $k=16$. Thus, statistical significance need not imply a large practical effect. At $k=16$, the corresponding gains remain +8.49 pp MPCA on Oxford-IIIT Pet and +9.05 pp top-1 on CUB-200-2011. These results support initialization as useful prior information within 200 SGD updates, not superiority at convergence. Converging the shared convex objective could erase initialization effects; this budget study did not test that limit.
@@ -39,9 +39,9 @@ The recorded ablations support retaining both score sources. Removing the zero-s
 \subsubsection{Confusion Structure}
 Figure~\ref{fig:cub-confusion} compares row-normalized confusion matrices for the linear probe and logit mix at $k=16$, support seed~0. The displayed classes are selected from the largest off-diagonal rates of the linear probe. Both models use the same class subset and color scale. Rates retain the full test-class denominators, so a displayed row need not sum to 100\%. This targeted view shows selected errors, not the distribution of all confusions.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{figures/cub200_confusion_comparison.png}
+\includegraphics[width=\textwidth,height=3.05in,keepaspectratio]{figures/cub200_confusion_comparison.png}
 \caption{CUB-200-2011 confusion rates (\%) at $k=16$, seed~0: linear probe (left) and logit mix (right). Fifteen classes are selected from the largest baseline off-diagonal rates. Class indices follow the numbered species labels at left. Diagonal cells represent correct predictions. Both panels use the original full-row denominators and the same 0--100\% scale.}
 \label{fig:cub-confusion}
 \end{figure*}
