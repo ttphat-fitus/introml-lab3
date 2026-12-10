@@ -5,8 +5,8 @@ Entry point: `main.tex`. Academic English; IEEEtran conference mode, default US 
 ## Report structure
 
 1. Introduction and background: paper, research questions and related work.
-2. Few-shot adaptation methods: frozen representations, shared support sampling and validation selection.
-3. Experimental protocol: datasets, environments, statistics and ablations.
+2. Proposed method: frozen representations, shared support sampling and validation selection.
+3. Experimental setup: datasets, environments, statistics and ablations.
 4. CLIP reproduction: model recipe, published reference scores and controlled attribution.
 5. Results and discussion: comparisons, limits, paired confusion matrices and 16 verified error images.
 6. Demonstration application and conclusion.

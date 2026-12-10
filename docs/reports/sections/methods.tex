@@ -1,4 +1,4 @@
-\section{Few-Shot Adaptation Methods}
+\section{Proposed Method}
 \label{sec:methods}
 \subsection{Research Questions and Frozen Representations}
 CLIP transfers image--text representations to downstream classification through text-defined classes~\cite{radford2021clip}. We investigate two restricted questions: whether text initialization (text-init) improves on a matched classifier with random initialization (random-init) under a finite optimization budget (H1), and whether logit mix, which combines a zero-shot classifier with a fitted linear probe, improves low-shot classification (H2). H1 for $k\in\{1,2,4\}$ and H2 were declared in the protocol file before test evaluation (commit \texttt{d60f339}, 24 November 2026); larger $k$ complete the curve descriptively.
