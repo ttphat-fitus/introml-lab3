@@ -21,6 +21,38 @@ from clip_lab.predictions import pair_predictions
 from clip_lab.publication import checked_inputs, example_index
 
 
+# Display names follow standard English bird names. Stored class names (from the CUB
+# folder names) drop hyphens and apostrophes; the data and provenance keep them as is.
+_NAME_OVERRIDES = {
+    "Chuck will Widow": "Chuck-will's-widow",
+    "Whip poor Will": "Whip-poor-will",
+    "Western Wood Pewee": "Western Wood-Pewee",
+    "Gray crowned Rosy Finch": "Gray-crowned Rosy-Finch",
+    "Forsters Tern": "Forster's Tern",
+    "Le Conte Sparrow": "Le Conte's Sparrow",
+    "Nelson Sharp tailed Sparrow": "Nelson's Sharp-tailed Sparrow",
+}
+_POSSESSIVE = {"Anna", "Baird", "Bewick", "Brandt", "Brewer", "Clark", "Harris", "Heermann",
+               "Henslow", "Lincoln", "Scott", "Swainson", "Wilson"}
+
+
+def display_name(name):
+    """Return the standard English form of a stored CUB class name for figures and tables."""
+    if name in _NAME_OVERRIDES:
+        return _NAME_OVERRIDES[name]
+    words = name.split(" ")
+    if words[0] in _POSSESSIVE:
+        words[0] += "'s"
+    out = [words[0]]
+    for word in words[1:]:
+        # A lower-case word was hyphen-joined to the previous one (e.g. "Black footed").
+        if word[:1].islower():
+            out[-1] += "-" + word
+        else:
+            out.append(word)
+    return " ".join(out)
+
+
 def cub_evidence(root):
     _, _, records = checked_inputs(root)
     examples = example_index(root, records)
@@ -51,7 +83,7 @@ def species_table(root):
             r"\begin{tabular}{@{}p{0.40\columnwidth}rrrr@{}}", r"\toprule",
             r"Class & $N$ & LP & Mix & $\Delta$ (pp) \\", r"\midrule"]
     for i in gains + losses:
-        rows.append(f"{names[i]} & {counts[i]} & {100*left[i,i]/counts[i]:.2f} & "
+        rows.append(f"{display_name(names[i])} & {counts[i]} & {100*left[i,i]/counts[i]:.2f} & "
                     f"{100*right[i,i]/counts[i]:.2f} & {100*deltas[i]:+.2f} " + r"\\")
     return "\n".join(rows + [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
@@ -106,7 +138,7 @@ def confusion_figure(root, destination):
         sub = matrix[np.ix_(selected, selected)]
         im = ax.imshow(sub, cmap="Blues", vmin=0, vmax=100)
         ax.set_xticks(range(15), [str(i+1) for i in range(15)], fontsize=8.5)
-        row_labels = ([f"{j+1}. {names[i]}" for j, i in enumerate(selected)]
+        row_labels = ([f"{j+1}. {display_name(names[i])}" for j, i in enumerate(selected)]
                       if title == "Linear probe" else [str(j+1) for j in range(15)])
         ax.set_yticks(range(15), row_labels, fontsize=10)
         ax.set(xlabel="Predicted class index", ylabel="True class", title=title)
@@ -160,7 +192,8 @@ def main():
             short_id = source["path"].rsplit("/", 1)[-1].rsplit("_", 2)[-2:]
             ax.set_title(f"{index+1}. {outcome[row['category']]} | {'_'.join(short_id).removesuffix('.jpg')}",
                          fontsize=9, loc="left", pad=2)
-            lines = [f"GT: {row['truth']}", f"LP: {row['linear_probe']}", f"Mix: {row['logit_mix']}"]
+            lines = [f"GT: {display_name(row['truth'])}", f"LP: {display_name(row['linear_probe'])}",
+                     f"Mix: {display_name(row['logit_mix'])}"]
             ax.text(0, -.03, "\n".join(lines), transform=ax.transAxes, va="top", fontsize=9)
         fig.subplots_adjust(left=.03, right=.99, top=.97, bottom=.07, hspace=.85, wspace=.12)
         fig.savefig(directory / f"figures/cub200_verified_examples_{'ab'[page]}.png", dpi=220)
