@@ -152,6 +152,53 @@ def confusion_figure(root, destination):
     return [names[i] for i in selected]
 
 
+def split_example_rows(directory):
+    """Crop the two 8-example figures into 8 two-example rows for one-column layout.
+
+    Only white margins are removed; panel images and labels keep their pixels and scale.
+    """
+    directory = Path(directory)
+    outputs = []
+    for page in "ab":
+        source = np.asarray(Image.open(directory / f"figures/cub200_verified_examples_{page}.png").convert("RGB"))
+        ink = (source < 245).any(axis=2)
+        half = source.shape[1] // 2
+        bounds = []
+        for part in (ink[:, :half], ink[:, half:]):
+            cols = np.flatnonzero(part.any(axis=0))
+            bounds.append((cols[0], cols[-1] + 1))
+        bounds[1] = (bounds[1][0] + half, bounds[1][1] + half)
+        line = ink.any(axis=1)
+        starts = np.flatnonzero(line & ~np.r_[False, line[:-1]])
+        ends = np.flatnonzero(line & ~np.r_[line[1:], False]) + 1
+        # Group text and image runs into the four example rows separated by wide white gaps.
+        rows, current = [], [starts[0], ends[0]]
+        for start, end in zip(starts[1:], ends[1:]):
+            if start - current[1] > 60:
+                rows.append(current)
+                current = [start, end]
+            else:
+                current[1] = end
+        rows.append(current)
+        if len(rows) != 4:
+            raise ValueError(f"Expected 4 example rows in figure {page}, found {len(rows)}")
+        gap, pad = 40, 12
+        for top, bottom in rows:
+            cells = [source[top:bottom, a:b] for a, b in bounds]
+            height = bottom - top + 2 * pad
+            width = sum(c.shape[1] for c in cells) + gap
+            canvas = np.full((height, width, 3), 255, dtype=np.uint8)
+            canvas[pad:pad + cells[0].shape[0], :cells[0].shape[1]] = cells[0]
+            canvas[pad:pad + cells[1].shape[0], cells[0].shape[1] + gap:] = cells[1]
+            outputs.append(canvas)
+    # Pad to one common width so every row is shown at the same scale.
+    width = max(canvas.shape[1] for canvas in outputs)
+    outputs = [np.pad(c, ((0, 0), (0, width - c.shape[1]), (0, 0)), constant_values=255) for c in outputs]
+    for index, canvas in enumerate(outputs, start=1):
+        Image.fromarray(canvas).save(directory / f"figures/cub200_examples_row{index}.png", dpi=(220, 220))
+    return len(outputs)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cub-root", type=Path, required=True)
@@ -198,6 +245,7 @@ def main():
         fig.subplots_adjust(left=.03, right=.99, top=.97, bottom=.07, hspace=.85, wspace=.12)
         fig.savefig(directory / f"figures/cub200_verified_examples_{'ab'[page]}.png", dpi=220)
         plt.close(fig)
+    split_example_rows(directory)
     (directory / "tables/cub-species.tex").write_text(species_table(root))
     metadata = {"dataset_source": "https://data.caltech.edu/records/65de6-vp158",
                 "archive_md5": "97eceeb196236b17998738112f37df78",
