@@ -68,7 +68,7 @@ diff outputs/tmp/stats/fewshot-stats-summary.csv outputs/metrics/fewshot/fewshot
 
 ## 3. Data
 
-CIFAR-10 and Oxford-IIIT Pet download automatically into `data/cache/torchvision/`. **CUB-200-2011 must be downloaded by hand.** Get `CUB_200_2011.tgz` (MD5 `97eceeb196236b17998738112f37df78`) from the Drive link above or from [CaltechDATA](https://data.caltech.edu/records/65de6-vp158), then:
+CIFAR-10 and Oxford-IIIT Pet download automatically into `data/cache/torchvision/`. **CUB-200-2011 must be downloaded by hand.** Get `CUB_200_2011.tgz` (MD5 `97eceeb196236b17998738112f37df78`) from the [group shared Google Drive mirror](https://drive.google.com/drive/folders/1nnbrw3yCTJrKkSgxpPktF5CK6Vxgbojj?usp=sharing) or from [CaltechDATA](https://data.caltech.edu/records/65de6-vp158), then:
 
 ```bash
 mkdir -p data/cache/cub200
