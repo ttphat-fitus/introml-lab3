@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "lab3-clip"
 version = "0.1.0"
-description = "Reproducible zero-shot CLIP prompt study and local demo for Lab 03"
+description = "Few-shot adaptation of frozen CLIP ViT-B/32"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [

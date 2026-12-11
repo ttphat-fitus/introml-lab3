@@ -5,8 +5,8 @@ Entry point: `main.tex`. Academic English; IEEEtran conference mode, default US 
 ## Report structure
 
 1. Introduction and background: paper, research questions and related work.
-2. Few-shot adaptation methods: frozen representations, shared support sampling and validation selection.
-3. Experimental protocol: datasets, environments, statistics and ablations.
+2. Proposed method: frozen representations, shared support sampling and validation selection.
+3. Experimental setup: datasets, environments, statistics and ablations.
 4. CLIP reproduction: model recipe, published reference scores and controlled attribution.
 5. Results and discussion: comparisons, limits, paired confusion matrices and 16 verified error images.
 6. Demonstration application and conclusion.
@@ -61,7 +61,7 @@ python -m clip_lab.report_figures --cub-root data/cache/cub200/CUB_200_2011
 python -m clip_lab.ieee_report --write --zip
 ```
 
-The figure builder verifies paired prediction digests, reconstructs confusion matrices and compares them with saved metrics, checks each image's official held-out membership/class, and records individual image hashes in `figure-provenance.json`. It preserves full image framing with letterboxing. Both confusion panels share baseline-selected classes, original row denominators and a fixed 0–100% color scale. The species table is computed from this same paired seed-0 run.
+The figure builder verifies paired prediction digests, reconstructs confusion matrices and compares them with saved metrics, checks each image's official held-out membership/class, and records individual image hashes in `figure-provenance.json`. It preserves full image framing with letterboxing. Both confusion panels share baseline-selected classes, original row denominators and a fixed 0–100% color scale. The species table is computed from this same paired seed-0 run. The report places the 16 examples as eight two-example rows (`figures/cub200_examples_row1.png`–`row8.png`) so they flow in the two-column layout; these are cropped from the two example figures by `split_example_rows()` (white margins only) and can be refreshed without the CUB images with `python -c "from clip_lab.report_figures import split_example_rows; split_example_rows('docs/reports')"`.
 
 ## Compilation and Overleaf handoff
 

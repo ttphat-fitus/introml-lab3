@@ -208,12 +208,12 @@ def load_benchmark(
 
 
 def read_split_flags(dataset_root):
-    """Đọc danh sách chia train/test chính thức của CUB.
+    """Read the official CUB train/test split.
 
-    images.txt:           "<id> <đường dẫn tương đối>"
-    train_test_split.txt: "<id> <1 nếu train, 0 nếu test>"
-    Hai file được ghép theo cột id (không theo thứ tự dòng).
-    Trả về {đường dẫn tương đối: True nếu là ảnh train}.
+    images.txt:           "<id> <relative path>"
+    train_test_split.txt: "<id> <1 if train, 0 if test>"
+    The two files are joined on the id column (not by line order).
+    Returns {relative path: True if the image is in the train split}.
     """
     def read_pairs(filename):
         result = {}
@@ -248,10 +248,10 @@ def read_split_flags(dataset_root):
 
 
 def build_samples(ds, flags, images_root, want_train):
-    """Lọc ds.samples, chỉ giữ ảnh của một split.
+    """Filter ds.samples, keeping only the images of one split.
 
-    Trả về [(đường dẫn tuyệt đối, nhãn), ...]. Ảnh có trên đĩa nhưng không có
-    trong danh sách chính thức thì báo lỗi, không lặng lẽ bỏ qua.
+    Returns [(absolute path, label), ...]. An image that is on disk but not in
+    the official list raises an error instead of being silently skipped.
     """
     images_root = Path(images_root)
     present = {Path(path).relative_to(images_root).as_posix() for path, _ in ds.samples}
@@ -262,16 +262,16 @@ def build_samples(ds, flags, images_root, want_train):
     for abs_path, label in ds.samples:
         rel = Path(abs_path).relative_to(images_root).as_posix()
         if rel not in flags:
-            raise ValueError(f"Ảnh không có trong danh sách chính thức: {rel}")
+            raise ValueError(f"Image not in the official list: {rel}")
         if flags[rel] == want_train:
             result.append((abs_path, label))
     return result
 
 
 class CubSplit(Dataset):
-    """Một split của CUB-200-2011, có cùng giao diện mà load_benchmark cần.
+    """One split of CUB-200-2011, with the same interface load_benchmark needs.
 
-    Chỉ lưu đường dẫn; ảnh được mở trong __getitem__ (nạp lười).
+    Stores only paths; images are opened in __getitem__ (lazy loading).
     """
 
     def __init__(self, images_root, samples, classes):
@@ -279,7 +279,7 @@ class CubSplit(Dataset):
         self.samples = samples
         self.classes = classes
         self.targets = [label for path, label in samples]
-        # Đường dẫn tương đối không đuôi, ví dụ "001.Black_footed_Albatross/Black_Footed_Albatross_0007_796138".
+        # Relative path without extension, e.g. "001.Black_footed_Albatross/Black_Footed_Albatross_0007_796138".
         self.item_ids = [
             Path(path).relative_to(self.images_root).with_suffix("").as_posix()
             for path, label in samples
@@ -290,7 +290,7 @@ class CubSplit(Dataset):
 
     def __getitem__(self, index):
         path, label = self.samples[index]
-        image = default_loader(path)  # luôn trả về RGB, kể cả ảnh xám
+        image = default_loader(path)  # always returns RGB, including for grayscale images
         return image, label
 
 
@@ -298,14 +298,14 @@ def clean_class_name(folder_name):
     """'001.Black_footed_Albatross' -> 'Black footed Albatross'."""
     m = re.fullmatch(r"^\d+\.(.+)$", folder_name)
     if m is None:
-        raise ValueError(f"Tên thư mục lớp không đúng dạng 'NNN.Ten_lop': {folder_name!r}")
+        raise ValueError(f"Class folder name does not match 'NNN.Class_name': {folder_name!r}")
     return m.group(1).replace("_", " ")
 
 
 def make_cub_split(dataset_root, split):
-    """Tạo split "train" hoặc "test" của CUB; .classes là tên lớp đã làm sạch."""
+    """Create the "train" or "test" split of CUB; .classes holds the cleaned class names."""
     if split not in ("train", "test"):
-        raise ValueError(f"split phải là 'train' hoặc 'test', nhận được {split!r}")
+        raise ValueError(f"split must be 'train' or 'test', got {split!r}")
     dataset_root = Path(dataset_root)
     images_root = dataset_root / "images"
     ds = ImageFolder(str(images_root))
