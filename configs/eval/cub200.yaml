@@ -1,18 +1,18 @@
 dataset: cub200
-# CUB không có lớp sẵn trong torchvision: đọc ảnh theo thư mục lớp (make_cub_split trong datasets.py).
+# Load class-folder images using make_cub_split in datasets.py; torchvision has no built-in CUB loader.
 loader: image_folder
 source: https://www.vision.caltech.edu/datasets/cub_200_2011/
 version: "CUB_200_2011.tgz MD5 97eceeb196236b17998738112f37df78 (CaltechDATA doi:10.22002/D1.20098)"
 usage_terms: "Non-commercial research and educational use per Caltech-UCSD terms; images come from Flickr. Cite Wah et al. (2011), CNS-TR-2011-001. Keep images local; do not commit or redistribute."
-# Thành data/cache/cub200 trong repo, hoặc $LAB3_DATA_DIR nếu biến này được đặt (Colab: /content/data).
+# Use data/cache/cub200, or LAB3_DATA_DIR when set (for example, /content/data on Colab).
 data_dir: data/cache/cub200
 image_folder:
-  root_subdir: CUB_200_2011   # thư mục tạo ra khi giải nén CUB_200_2011.tgz
-train_split: train   # 5,994 ảnh train chính thức; validation = 10% phân tầng lấy từ đây
-test_split: test     # 5,794 ảnh test chính thức, chỉ dùng cho kết quả cuối
+  root_subdir: CUB_200_2011   # directory created by extracting CUB_200_2011.tgz
+train_split: train   # 5,994 official training images; stratified 10% held out for validation
+test_split: test     # 5,794 official test images, used only for final evaluation
 validation_fraction: 0.1
 seed: 42
-# Thứ tự theo classes.txt chính thức (001 -> 200). Vị trí i trong danh sách = nhãn số i.
+# Follow official classes.txt order (001 to 200); list position i is numeric label i.
 class_names:
   - "Black footed Albatross"
   - "Laysan Albatross"

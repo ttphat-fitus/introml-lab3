@@ -96,4 +96,4 @@ Statistical analysis uses these arrays for paired bootstrap and McNemar discorda
 
 ## Research scope
 
-The [few-shot protocol](../reports/fewshot-protocol.md) defines the experiment. API fixture scores verify implementation behavior; scientific conclusions use the frozen benchmark predictions and paired statistics described in the report.
+The [report](../report.pdf) defines the experiment. API fixture scores verify implementation behavior; scientific conclusions use the frozen benchmark predictions and paired statistics described in the report.
