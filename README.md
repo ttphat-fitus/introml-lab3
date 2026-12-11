@@ -8,6 +8,7 @@ The study compares a converged linear probe, text-initialized and random-initial
 |---|---|
 | Report | [report.pdf](report.pdf) |
 | Dataset sources and public CUB mirror | [data/README.md](data/README.md) |
+| Video presentation| [video link](https://drive.google.com/file/d/1i-veoRZMMnFf9jmkNw6zW4o6BUiNV-6C/view?usp=drive_link)|
 
 ## Results
 
