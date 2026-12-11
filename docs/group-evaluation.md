@@ -49,5 +49,3 @@ The following roles and missions summarize the agreed task allocation. Each memb
 ## Shared responsibilities
 
 All five members contribute to presentation slides and their assigned video segments, cross-check execution from the README in a clean Colab environment, and explain the work of other members. Hieu covers the paper, opening and conclusion; Khoa covers the repository and code; Phat covers the adaptation methods; Duc covers datasets and results; Thong covers reproduction and final video assembly. Khoa coordinates the final submission.
-
-The compiled [report](../report.pdf) is the scientific report of record. This page records the team's role allocation and contribution assessment; it does not infer relative effort from commit counts.
