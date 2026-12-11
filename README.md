@@ -54,13 +54,8 @@ All test predictions from the full runs are committed in `outputs/`. These comma
 uv run --locked python -m unittest discover -s tests
 # Test totals depend on the supplied revision.
 
-uv run --locked python -m clip_lab.ieee_report
-
 uv run --locked python -m clip_lab.publication
 #   -> Validated 303 frozen rows; 16 paired CUB examples; Pet selection diagnostic checked.
-
-uv run --locked python -m clip_lab.results_report --check reports/final-report.md
-#   -> no output, exit code 0: every table in the report matches the saved CSVs
 
 uv run --locked clip-eval stats fewshot --output-dir outputs/tmp/stats
 diff outputs/tmp/stats/fewshot-stats-summary.csv outputs/metrics/fewshot/fewshot-stats-summary.csv && echo IDENTICAL
@@ -102,7 +97,6 @@ The pipeline encodes the images, selects hyperparameters on validation, freezes 
 | Ablations | `uv run --locked clip-eval fewshot --config configs/experiments/ablation-fixed-alpha.yaml`<br>`uv run --locked clip-eval fewshot --config configs/experiments/ablation-single-prompt.yaml`<br>`uv run --locked clip-eval stats ablation --variant fixed_alpha=outputs/metrics/ablation/fixed_alpha --variant single_prompt=outputs/metrics/ablation/single_prompt` |
 | Figures | `uv run --locked python -m clip_lab.fewshot_reporting` |
 | Verified CUB report figures | `uv run --locked python -m clip_lab.report_figures --cub-root data/cache/cub200/CUB_200_2011` |
-| Report tables | `uv run --locked python -m clip_lab.results_report --update-report reports/final-report.md` |
 
 - `clip-eval fewshot` skips cells that already have results. Use a fresh `--output-dir outputs/tmp/<name>` for an independent rerun. Preserve the supplied frozen results as reference evidence.
 - The committed results were produced on Kaggle with [`notebooks/r20_fewshot_kaggle.ipynb`](notebooks/r20_fewshot_kaggle.ipynb) and [`notebooks/r21_ablation_kaggle.ipynb`](notebooks/r21_ablation_kaggle.ipynb). A GPU is recommended for the full grid. For Google Colab, use [`notebooks/colab_setup.ipynb`](notebooks/colab_setup.ipynb).
@@ -125,8 +119,7 @@ src/clip_lab/fewshot/ k-shot sampling, classifiers, validation selection, test r
 tests/                unit tests
 notebooks/            Colab and Kaggle notebooks
 outputs/              committed results (JSON/CSV, per-image predictions) and figures
-reports/              detailed results, paper analysis and protocols
-docs/                 documentation index, API guide and IEEE source
+docs/                 few-shot API guide (fewshot-handoff.md)
 app.py                demo
 ```
 
@@ -142,7 +135,7 @@ app.py                demo
 
 ## 8. Contributors
 
-Contributors: Nguyễn Trung Hiếu, Trần Đình Khoa, Trịnh Tấn Phát, Lê Minh Đức and Lại Minh Thông. The [contribution summary](docs/project-board.md) maps responsibilities to implementation and report artifacts.
+Contributors: Nguyễn Trung Hiếu, Trần Đình Khoa, Trịnh Tấn Phát, Lê Minh Đức and Lại Minh Thông.
 
 The supported installation uses Python 3.11 and `uv.lock`. Recorded Kaggle model runs used a different environment (including Python 3.13), documented in the report. Checking saved predictions is distinct from reproducing model execution and does not establish hardware-independent numerical equivalence.
 
