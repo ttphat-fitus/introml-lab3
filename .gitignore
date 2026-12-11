@@ -26,3 +26,6 @@ outputs/tmp/
 .vscode/
 *.swp
 openspec/
+docs/reports/
+docs/project-board.md
+reports/
