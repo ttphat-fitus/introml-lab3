@@ -52,9 +52,10 @@ All test predictions from the full runs are committed in `outputs/`. These comma
 
 ```bash
 uv run --locked python -m unittest discover -s tests
-# Test totals depend on the supplied revision.
+#   -> Ran 127 tests ... OK
 
 uv run --locked python -m clip_lab.ieee_report
+#   -> IEEE source checks passed (tables in docs/reports/ match the saved results)
 
 uv run --locked python -m clip_lab.publication
 #   -> Validated 303 frozen rows; 16 paired CUB examples; Pet selection diagnostic checked.
@@ -125,8 +126,9 @@ src/clip_lab/fewshot/ k-shot sampling, classifiers, validation selection, test r
 tests/                unit tests
 notebooks/            Colab and Kaggle notebooks
 outputs/              committed results (JSON/CSV, per-image predictions) and figures
-reports/              detailed results, paper analysis and protocols
-docs/                 documentation index, API guide and IEEE source
+reports/              detailed results, paper analysis and protocols (final-report.md, paper-review.md, ...)
+docs/reports/         IEEE LaTeX source of report.pdf (main.tex, sections/, tables/, references.bib)
+docs/                 contribution summary (project-board.md) and few-shot API guide
 app.py                demo
 ```
 

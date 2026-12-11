@@ -1,0 +1,62 @@
+\section{Results and Discussion}
+\label{sec:results}
+Logit mix outperforms the linear probe in 15/15 dataset--$k$ cells, and text-init outperforms random-init in 15/15. Against zero-shot, text-init performs worse in 12/15 cells, with no clear effect on CIFAR-10 at $k=16$ or CUB-200-2011 at $k=8$. It improves on zero-shot only on CUB-200-2011 at $k=16$ (+3.92~pp, with Holm-significant improvements in 5/5 support seeds). These conclusions apply to jointly selected hyperparameters. Arm-specific tuning could change the results, but its effect on held-out performance was not evaluated.
+\subsection{Main Results and Interpretation Boundary}
+Tables~\ref{tab:cifar10}--\ref{tab:cub200} retain all five support sizes and separate the two initialization arms. Fitted-arm entries give the mean $\pm$ sample SD across support seeds 0--4. Zero-shot is one fixed run, not five independent observations. CIFAR-10 and CUB-200-2011 use top-1 accuracy; Oxford-IIIT Pet uses MPCA. The support-seed Student-$t$ intervals describe variability of the seed mean. Per-run test-image bootstrap intervals condition on the fitted model. These uncertainty sources are different and do not measure variation across validation splits or deployments. Table~\ref{tab:contrasts} reports selected paired seed intervals, not an envelope of bootstrap bounds. Frozen settings and paired test predictions accompany the released experiment artifacts~\cite{lab3artifacts}.
+
+\input{tables/main-results}
+\input{tables/contrasts}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fewshot_accuracy_curves.png}
+\caption{Primary metric versus examples per class. Bars are sample SD over five support seeds for fitted arms; the dashed zero-shot line is one fixed reference. The orange logit mix curve combines zero-shot and the converged linear probe, not the text-init head. Compare changes within each panel; absolute panel scores are not directly comparable across datasets.}
+\label{fig:curves}
+\end{figure*}
+
+\subsection{H1: Initialization Under a Finite Budget}
+Text-init exceeded the matched random-init control in all 15 dataset--$k$ cells, with positive seed 95\% intervals and Holm-significant paired McNemar results in 5/5 support seeds. The preregistered low-shot scope is $k\leq4$; the higher-shot points remain descriptive. CIFAR-10 gains shrink from +13.80 percentage points (pp) at $k=1$ to +0.40 pp at $k=16$. Thus, statistical significance need not imply a large practical effect. At $k=16$, the corresponding gains remain +8.49 pp MPCA on Oxford-IIIT Pet and +9.05 pp top-1 on CUB-200-2011. These results support initialization as useful prior information within 200 SGD updates, not superiority at convergence. Converging the shared convex objective could erase initialization effects; this budget study did not test that limit.
+
+The stronger comparison against zero-shot is often negative. Text-init on CIFAR-10 remains lower in the mean at every $k$; at $k=16$ its gap is $-0.58$ pp with seed CI $[-1.30,+0.13]$ pp, so a difference is not resolved. Text-init on Oxford-IIIT Pet stays below zero-shot throughout. Text-init on CUB-200-2011 is lower at $k=1,2,4$, inconclusive at $k=8$ and exceeds zero-shot only at $k=16$ (+3.92 pp; seed CI $[+3.08,+4.75]$ pp). Winning against a weak random-init control therefore does not establish that adapting is better than retaining zero-shot inference.
+
+\subsection{Oxford-IIIT Pet Nonmonotonicity and the Selection Objective}
+Text-init test MPCA on Oxford-IIIT Pet falls from 74.92\% at $k=1$ to 58.41\% at $k=2$, although the support sets are nested. Table~\ref{tab:pet-selection} shows that the selected optimization settings also change: the learning rate increases tenfold and the penalty disappears. The selected $k=2$ configuration has validation text-init and random-init scores of 60.02\%/50.91\%, giving 55.47\% pooled MPCA. A competing configuration with a learning rate of 0.01 and a penalty of 0.1 preserves 86.00\% text-init validation MPCA but only 2.92\% random-init MPCA, yielding 44.46\% pooled. The declared rule consequently prefers the former. This explains the selection trade-off and is consistent with sensitivity to optimization settings under a finite budget. It does not prove that adding labels causes a decline. Establishing the cause would require a preregistered fixed-setting comparison across $k$; we did not choose replacement settings after viewing test results.
+\input{tables/pet-selection}
+
+\subsection{H2: Closing the Low-Shot Linear Probe Gap}
+At $k=1$, the linear probe is below zero-shot by 24.71 pp on CIFAR-10, 50.60 pp MPCA on Oxford-IIIT Pet and 25.20 pp on CUB-200-2011. Logit mix recovers this deficit in the mean: its gains over the linear probe are +25.12, +50.84 and +27.08 pp, respectively. The Oxford-IIIT Pet result mainly recovers an already strong zero-shot score rather than demonstrating a comparably large improvement over zero-shot. Logit mix exceeds the linear probe in every dataset--$k$ cell, with positive seed intervals and significance in all five seeds; the margin shrinks as $k$ grows.
+
+Against zero-shot, the smallest gains on CIFAR-10 and Oxford-IIIT Pet are weaker. At $k=1$, the mean gains are +0.40 pp and +0.24 pp MPCA, with seed intervals crossing zero. On Oxford-IIIT Pet at $k=2,4$, positive seed intervals coexist with Holm-significant per-image evidence in only 1/5 seeds. The decision rule in Section~\ref{sec:statistics} requires a positive seed interval and at least 4/5 Holm-significant seeds in favor to label a contrast as helping. Under that descriptive rule, logit mix helps against zero-shot from $k=2$ on CIFAR-10, from $k=8$ on Oxford-IIIT Pet, and at every tested $k$ on CUB-200-2011. No logit-mix contrast against zero-shot or the linear probe meets the corresponding hurts rule; that does not preclude individual species losses.
+
+At $k=16$, logit mix gains over its own zero-shot reference are +1.83 pp on CIFAR-10, +2.00 pp MPCA on Oxford-IIIT Pet and +19.13 pp on CUB-200-2011. A weaker zero-shot prior and more useful labeled examples are plausible explanations of the CUB-200-2011 pattern, but prior strength was not manipulated experimentally. Class counts, metrics, prompts and recognition difficulty differ. Cross-dataset observations are qualitative, not a direct performance ranking or proof of a shared cause.
+
+\subsection{Ablation Evidence and Qualitative Limits}
+The recorded ablations support retaining both score sources. Removing the zero-shot contribution reduces the logit mix to the linear probe and loses much of the low-shot recovery. Removing the learned contribution reduces it to zero-shot and loses additional gains, whose strength depends on dataset and $k$. Fixing $\alpha=0.5$ while reselecting $\beta$ can reproduce the full settings exactly; such zero deltas are expected and must not be interpreted as evidence that calibration never matters. On Oxford-IIIT Pet at $k=4$, fixed $\alpha$ reduces the mean by 1.76 pp, with a negative seed interval and significance in all five runs. Generic-prompt ablations also reselect validation settings, so their effects combine prompt sensitivity and selection sensitivity. The execution, statistical procedures and ablation sanity checks are described in Sections~\ref{sec:execution}, \ref{sec:statistics} and~\ref{sec:ablation-exec}, respectively.
+
+\subsection{Class-Level Outcomes and Error Examples on CUB-200-2011}
+\subsubsection{Confusion Structure}
+Figure~\ref{fig:cub-confusion} compares row-normalized confusion matrices for the linear probe and logit mix at $k=16$, support seed~0. The displayed classes are selected from the largest off-diagonal rates of the linear probe; the same class subset and color scale are used for both models. Rates retain the full test-class denominators, so a displayed row need not sum to 100\%. This targeted view describes selected errors rather than the distribution of all confusions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/cub200_confusion_comparison.png}
+\caption{CUB-200-2011 confusion rates (\%) at $k=16$, seed~0: linear probe (left) and logit mix (right). Fifteen classes are selected from the largest baseline off-diagonal rates. Class indices follow the numbered species labels at left. Diagonal cells represent correct predictions. Both panels use the original full-row denominators and the same 0--100\% scale.}
+\label{fig:cub-confusion}
+\end{figure*}
+
+For example, the rate of Chuck-will's-widow images predicted as Whip-poor-will falls from 38.46\% to 19.23\%, and Chipping Sparrow predictions as Tree Sparrow fall from 36.67\% to 26.67\%. In contrast, Western Gull predictions as California Gull increase from 33.33\% to 36.67\%. These are observed label-pair changes. Taxonomic clustering and visual causes were not measured.
+
+\subsubsection{Species Gains and Losses}
+Across all 200 classes in this seed-0 comparison, logit mix improves per-class recall for 111 classes, leaves 52 unchanged and lowers it for 37. Table~\ref{tab:cub-species} gives the largest gains and losses. These counts are reconstructed from the full paired test predictions, using the same frozen settings as the main grid ($C=100$, $\alpha=0.25$, $\beta=10$). The large loss on Whip-poor-will illustrates that a positive dataset-level result can coexist with substantial harm to a particular class. Small class populations make per-class changes coarse, and one support seed cannot establish persistent species-level effects.
+
+\input{tables/cub-species}
+
+\subsubsection{Paired Image Examples}
+Figures~\ref{fig:cub-errors-a} and~\ref{fig:cub-errors-b} in Appendix~\ref{sec:error-appendix} show 16 test examples from this same comparison. Selection takes the first stable image IDs within three outcome groups: six LP errors corrected by mix, five LP successes changed to errors, and five images misclassified by both. Because ordering follows class-bearing image IDs, the sample is concentrated in a few classes. The group counts are fixed by selection and are not estimates of error prevalence.
+
+In the recovered group, four Black-footed Albatross and two Laysan Albatross images become correct. Regressions include Brewer Blackbird, Yellow-breasted Chat, Chuck-will's-widow and Pelagic Cormorant. The jointly wrong group contains five Black-footed Albatross images. These cases demonstrate specific changes in predicted labels; the images provide visual context without establishing why either classifier made its decision. Effects of background, pose, plumage or patch resolution would require separate annotations or controlled tests.
+
+\subsection{Limitations and Next Steps}
+Text-init adds head-fitting cost and depends on the optimization budget; logit mix adds validation calibration and two score sources. Both retain frozen encoder costs. Repeated grid selection on small validation populations can favor partition-specific settings. The test set is shared across support seeds, so five significant tests are not five independent dataset replications. For Oxford-IIIT Pet, paired deltas and seed intervals use MPCA, whereas McNemar tests per-image top-1 correctness; the test is not an MPCA-specific significance test. Neither the seed intervals nor conditional test-image bootstrap establish deployment robustness.
+
+Follow-up work should preregister alternative validation splits, vary optimization budgets to test persistence of the initialization effect, and examine whether species-level gains and losses recur across support draws. Future experiments must preserve a separate final test protocol rather than retroactively replacing current negative or inconclusive results.

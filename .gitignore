@@ -26,7 +26,11 @@ outputs/tmp/
 .vscode/
 *.swp
 openspec/
-docs/reports/
-docs/reports/figures/
-docs/project-board.md
-reports/
+
+# LaTeX build by-products (the IEEE source in docs/reports/ is tracked)
+docs/reports/*.aux
+docs/reports/*.log
+docs/reports/*.out
+docs/reports/*.bbl
+docs/reports/*.blg
+docs/reports/*.synctex.gz

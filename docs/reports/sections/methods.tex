@@ -1,0 +1,39 @@
+\section{Few-Shot Adaptation Methods}
+\label{sec:methods}
+\subsection{Research Questions and Frozen Representations}
+CLIP transfers image--text representations to downstream classification through text-defined classes~\cite{radford2021clip}. We investigate two restricted questions: whether text initialization (text-init) improves on a matched classifier with random initialization (random-init) under a finite optimization budget (H1), and whether logit mix, which combines a zero-shot classifier with a fitted linear probe, improves low-shot classification (H2). H1 was preregistered for $k\in\{1,2,4\}$; larger $k$ complete the curve descriptively.
+
+We use \texttt{sentence-\allowbreak transformers/\allowbreak clip-\allowbreak ViT-\allowbreak B-32}, revision \texttt{327ab6726d\allowbreak 33c0e22f92\allowbreak 0c83f2ff9e\allowbreak 4bd38ca37f}. Its projected image representation $x\in\mathbb{R}^{512}$ is L2-normalized. For each configured class, normalized prompt embeddings are averaged and normalized again to form a text row $t_c$. The zero-shot score is $z_c(x)=x^\top t_c$. The image and text encoders remain frozen throughout adaptation. The declared starting prompt strategies are \texttt{paper\_release\_cifar10}, \texttt{task\_aware\_ensemble} for Oxford-IIIT Pet, and \texttt{field\_guide} for CUB-200-2011. These prompt choices precede the few-shot test evaluation; labeled validation is part of the adaptation protocol, so this is not dataset-free adaptation.
+
+\subsection{Eligible Support Sampling}
+Validation is a fixed stratified 10\% partition of the official train/trainval split with split seed 42. The eligible training pool is its complement; official test examples are excluded from both fitting and selection. For each support seed $s\in\{0,1,2,3,4\}$, the sampler orders stable image IDs within each class and permutes that ordering using a class-specific RNG derived from $(s,c)$. Taking prefixes produces exactly $k\in\{1,2,4,8,16\}$ distinct examples per class. Thus, smaller support sets are nested within larger ones for a given seed, independently of cache row order. All compared arms share the same support IDs at a fixed $(s,k)$. Insufficient class populations cause failure rather than replacement sampling or a smaller effective $k$. The 42 used for the validation split is distinct from the five support seeds.
+
+\subsection{Converged Linear Probe Reference}
+The reference head fits L2-regularized multiclass logistic regression on the sampled frozen features with an intercept. Its implementation uses L-BFGS, tolerance $10^{-6}$ and at most 5000 iterations. Validation selects $C\in\{10^{-3},10^{-2},10^{-1},1,10,100,1000\}$. A candidate with a failed or unconverged seed is ineligible. This converged reference provides context for finite-budget SGD; comparing its accuracy with text-init does not isolate initialization because optimization method and budget differ.
+
+\subsection{Matched text-init and random-init}
+The SGD head has class-aligned weights $W$ and bias $b$. Both arms minimize
+\begin{equation}
+\mathcal{L}(W,b)=\frac{1}{kC_{\rm cls}}\sum_{i\in S_{s,k}}\operatorname{CE}(Wx_i+b,y_i)
++\frac{\lambda}{2}\lVert W\rVert_F^2,
+\label{eq:objective}
+\end{equation}
+where $C_{\rm cls}$ is the number of classes and the bias is not regularized. Text-init sets $W_0=[t_1;\ldots;t_{C_{\rm cls}}]$ and $b_0=0$, recovering the zero-shot ranking before updates. The random-init control starts with seeded Gaussian rows normalized to unit length and the same zero bias.
+
+Both arms use CPU float64 full-batch SGD, zero momentum and exactly 200 updates, with identical support samples, objective and selected learning rate/penalty. Only initialization differs within each comparison. Learning rates are $\{0.01,0.1,1\}$ and penalties are $\{0,0.001,0.01,0.1\}$. One common configuration is selected for both arms by averaging the validation primary metric across all ten seed--arm combinations. This avoids separately optimizing either arm, but its pooled objective can prefer a configuration that reduces text-init accuracy while helping the random-init arm. There is no early stopping or test-driven setting replacement.
+
+\subsection{Calibrated Logit Mix}
+Tip-Adapter provides a precedent for combining a few-shot cache model with CLIP's zero-shot logits~\cite{zhang2021tipadaptertrainingfreeclipadapterbetter}. We evaluate a linear-probe mixture under a matched protocol: the linear probe, both initialization arms and logit mix share support sets, validation splits and frozen selection rules.
+
+Let $\ell^{\rm LP}(x)$ be the converged linear-probe logits. We combine them with the frozen zero-shot cosines:
+\begin{equation}
+q(x)=(1-\alpha)\beta z(x)+\alpha\ell^{\rm LP}(x),
+\label{eq:mix}
+\end{equation}
+using $\alpha\in\{0,0.25,0.5,0.75,1\}$ and $\beta\in\{1,10,100\}$. At $\alpha=0$, positive $\beta$ preserves zero-shot ranking; $\alpha=1$ recovers the linear-probe logits. The logit mix does not use the text-init head. Validation chooses both calibration parameters after choosing the linear probe's regularization. A selected endpoint would be reported as an endpoint outcome, not a hybrid improvement. In the saved runs, all selected $\alpha$ values are interior (0.25--0.75).
+
+\subsection{Validation Selection and Frozen Evaluation}
+For each dataset and $k$, the settings for the linear probe and logit mix maximize the unweighted mean validation primary metric across five seeds. The initialization settings maximize the unweighted seed--arm mean. Ties use mean macro-F1, then canonical grid order. The primary metric is top-1 accuracy for CIFAR-10 and CUB-200-2011, and mean per-class accuracy (MPCA) for Oxford-IIIT Pet. Selection does not choose a seed. All fitted heads are refitted on the original support IDs using the frozen settings for test evaluation; neither validation nor test examples are added to those support sets. Manifests preserve protocol, feature/prompt identities, selected settings and sampled IDs~\cite{lab3artifacts}.
+
+\subsection{Prompt Templates}
+For CIFAR-10, we use the 18 paper-release templates pinned in Section~\ref{sec:reproduction}. Pet uses three templates: ``a close-up photo of the \{class\} breed.'', ``a photo of a \{species\} of breed \{class\}.'', and ``a pet portrait of a \{species\}, the \{class\} breed.'' Here \{class\} is the breed name and \{species\} is cat or dog, using the dataset's breed-to-species mapping. CUB uses one template: ``a field guide photo of a \{class\}, a type of bird.'' Embeddings are normalized before averaging and the average is normalized again. These are the starting prompts for the few-shot study; the Pet paper-reproduction prompt is reported separately.

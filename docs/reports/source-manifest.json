@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "validation": "static source only; no compilation or rendering",
+  "template": {
+    "class": "IEEEtran",
+    "version": "1.8b",
+    "mode": "conference",
+    "paper": "default US Letter"
+  },
+  "sources": {
+    "README.md": "91efb4ca1022bcc87f8c4d2f1aa6bf85927fd5ebaaaf8c0affa430e663cf9fe7",
+    "figure-provenance.json": "23c6eb26d1c24229525b4ebb6cc85a469f402f8b4f27c4fcf637b08319fa69bc",
+    "figures/cub200_confusion_comparison.png": "d86f4c0f8c9ca42787ee234874193760dacf735055f615259fe0c19af1347d02",
+    "figures/cub200_verified_examples_a.png": "426d0bcc7c865762f0edd2e498a92ad868c65ec414ae1b7006f5bddbcdb428dd",
+    "figures/cub200_verified_examples_b.png": "ec15c3de312076f0aa21d367ef661581a0851f7973e726dee30bdca8aae567ed",
+    "figures/fewshot_accuracy_curves.png": "542bc47f690cd2e6479f0a966b91b0f0ac243ec45e8c88f12ac5dbdeb9e1d327",
+    "main.tex": "a39c9c38851b8f10da89a70a975f6366d4698cc40c14e211a52e5dfee9e97ffb",
+    "references.bib": "2134285452176463dc0814a14773a744239a4d78809d7ad99ccb8a3a7cce2a51",
+    "sections/application.tex": "89e934e6817f98325d57e1e7577925336da923f56efa7939d5df864ab31fde83",
+    "sections/background.tex": "04711ea11f46705605134a8efb986c8855e1b4b4ed79e154cca97d4d5eebb707",
+    "sections/conclusion.tex": "4f74e6da5994465d852d457d188152da1d99a0f16224fa8f77653f395cf1b62e",
+    "sections/datasets-execution.tex": "795efd51365f0d885241b2bd1d2b99bf0709ee91d5e8385b58288eaa1d36642a",
+    "sections/error-appendix.tex": "23dba043e1cf01b2c64784504cf62526721bc15b887a3088f03dfae720c6dee2",
+    "sections/introduction.tex": "77f92c91aeb4781457855b083bc9f5ace42514da68ed1bac7ac3d535d7dcb0ae",
+    "sections/methods.tex": "01534df376db19a2c770d49607b1f2395b1ccfabfe8cbf7b893162b8e41fe06a",
+    "sections/reproduction.tex": "31dbfc3ba79c5001cda7386c90c2c0c5cd7c137844146a8aa6265429a2d3a8a6",
+    "sections/results.tex": "1d6f17773a6a8e7ae093e51fcdfad22a7325e2cd57aa141eb54b9e40361fb7a7",
+    "tables/contrasts.tex": "e545c5e24cf2fd9f01c92cdd2a767d25c385f91ffd8cd2fd332a24cdddd42a39",
+    "tables/cub-species.tex": "c01a84065c969997a1267f35fc974fc92938ddfcc796553a4c5e81265b589b94",
+    "tables/main-results.tex": "a134daf8e8c18a444e385ada9bf9e5f3c560ded84c68c49a5d979c9e9e2a76d0",
+    "tables/pet-selection.tex": "e694efd9dfa33b4f13d0a821f25c80c90db7afe2264eab18b5ab09b6c9d6f701"
+  },
+  "evidence_inputs": {
+    "configs/fewshot/protocol-v1.yaml": "6102927911c5c580c67db5fe83fdef9c6bea7c2f423989b3da1588b5d4cf8f73",
+    "reports/final-report.md": "e85dd5deed245e3c1db2d9bad4f20894df585162e4efba2e77c10238da46efe7",
+    "outputs/metrics/fewshot/fewshot-stats-summary.csv": "651e99387f95737f32103167cce8926fbf3eb47e46574f2d0f96bd93bb4139f6",
+    "outputs/figures/fewshot_accuracy_curves.png": "0967c7565210d331c89bb1e209ef09b412abf7dfb90b49f804659a8210d9e071",
+    "outputs/metrics/fewshot/cifar10/selection/freeze.json": "cb5ff831a0368a5621a4188e736053e9abe22e2c773f22612908d0f421d68dca",
+    "outputs/metrics/fewshot/cub200/selection/freeze.json": "2d502184ec8674e9aa6943f3807f0e9b4f4cb7a3aeb3a16f3919a968ede01b7c",
+    "outputs/metrics/fewshot/oxford_iiit_pet/selection/freeze.json": "386812636e9adffc3f39722d78a0561743273eb131d6669a53064abeb156dac2",
+    "outputs/metrics/fewshot/fewshot-test.csv": "b7755c59e8fad849b1f08bc3250a9d2c8d13c4b85df79e4f95d3625b36365b83",
+    "outputs/metrics/fewshot/oxford_iiit_pet/selection/selection.json": "8d8030fb0fb76af4b739ca0e562fe905b007b9412c6338c3c7fcd873726f72d7",
+    "outputs/metrics/ablation/ablation-summary.csv": "12d7462dee1dba07df0d453173c6cfa4fb991e11eac0e6c650731beb4dc18b77",
+    "outputs/metrics/publication/cub200-examples.json": "0e0bee189f3ce3aa03e385bd726f30a77109a48082b705d347a644124da41108",
+    "outputs/metrics/fewshot/cub200/test/linear_probe_k16_s0.json": "9d64fb6e19cec0ed771fa3dd7acea029c0a25cd0ac6811db9e24bd929a7bcf66",
+    "outputs/metrics/fewshot/cub200/test/logit_mix_k16_s0.json": "1d9258e8eb83bd9483b49fe3820285d4ddea58373543aae4bbbe1d38b41c2777",
+    "outputs/metrics/fewshot/cub200/test/linear_probe_k16_s0.predictions.jsonl": "4a1cce7058d6f6efd3fe5b67d623c3cd91699ed94d25e849b19c7f2349c1d4a3",
+    "outputs/metrics/fewshot/cub200/test/logit_mix_k16_s0.predictions.jsonl": "c47d749c8d98e37ac52cd803a31fee95925b9f61d85c8f083e9baa8d8dfcab73",
+    "outputs/metrics/fewshot/cub200/test/random_init_sgd_k16_s0.predictions.jsonl": "3a11c765f1710e33197995564b3a94ddfd3b753c21ac909afcfa4704992a5b8d",
+    "outputs/metrics/fewshot/cub200/test/text_init_sgd_k16_s0.predictions.jsonl": "fc8e6b1c092c07dd4d517c44c1ab4e304b370d0b331ba6fa156a7c16b26adaff"
+  }
+}

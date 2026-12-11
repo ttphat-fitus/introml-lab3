@@ -1,0 +1,81 @@
+{
+  "created_at_utc": "2026-11-24T11:27:35.388955+00:00",
+  "data_kind": "synthetic",
+  "dataset": "synthetic",
+  "split": "validation",
+  "feature_manifest": "outputs/runs/week2-synthetic-handoff-verified/inputs/manifest.json",
+  "freeze_sha256": "5d5b6f988b22fcbb613ef448c45ce0f68090fc62f37706737be867bca56c341b",
+  "k_values": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train_count": 60,
+  "validation_count": 12,
+  "class_count": 3,
+  "environment": {
+    "python": "3.11.15",
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "packages": {
+      "torch": "2.15.0",
+      "numpy": "2.4.6",
+      "scikit-learn": "1.9.1",
+      "sentence-transformers": "5.7.0",
+      "torchvision": "0.29.2"
+    },
+    "head_device": "cpu"
+  },
+  "cpu_threads": 1,
+  "paired_predictions": true,
+  "test_data_consumed": false,
+  "base_commit": "247d0848fd0465cb047e1ea4a45de09540759382",
+  "implementation_branch": "feat/complete-week2-fewshot",
+  "change": "complete-week2-fewshot",
+  "generated_artifact_root": "outputs/runs/week2-synthetic-handoff-verified",
+  "benchmark_measurements": false,
+  "tests": {
+    "command": "uv run --locked python -m unittest discover -s tests -v",
+    "passed": 27,
+    "failed": 0,
+    "duration_seconds": 4.475
+  },
+  "standalone_command": "uv run --locked python examples/fewshot_handoff.py --synthetic --output outputs/runs/week2-synthetic-handoff-verified",
+  "freeze_replayed_identically": true,
+  "real_validation": {
+    "status": "not_run_missing_feature_cache",
+    "dependency": "R13",
+    "missing_input": "Compatible train_pool/validation feature manifest with pinned model, processor and split identities; only the gallery index exists locally."
+  },
+  "verified_file_sha256": {
+    "configs/fewshot/protocol-v1.yaml": "0ece6c63488b4ded1e9e393d29701dcc21b95a95468dccf93063e5e0c68d2cb4",
+    "examples/fewshot_handoff.py": "2b9482813c16bbd5d9ae01cbf1478209ddc4522452fa215722051dc1fb5290c7",
+    "src/clip_lab/evaluate.py": "5a29897c5de92942efd444a5fdb82a78af6618f6d6b5d7645717f31fd1be14e0",
+    "src/clip_lab/fewshot/__init__.py": "22f0ad22079f9557809fcc91e882a1fb9920a40000d72b11e5e4a6c20626e080",
+    "src/clip_lab/fewshot/artifacts.py": "0251180598770ed2cd7b87d9909ce13e6a614375e247d6bdb538f50edb976a08",
+    "src/clip_lab/fewshot/classifiers.py": "8927286acdd0fe144541eac739d21bb6cda73ab8d9fe92882429460ad702f380",
+    "src/clip_lab/fewshot/contracts.py": "74b0ce0ff6f1c5614f359b2e95eb52d106e6e2820956fe6df2aa06099abc99c1",
+    "src/clip_lab/fewshot/fixtures.py": "41e3299264264642c57c981e27b17a2c5e64d8c4725465b4ffa2c2ab6bb0ae3b",
+    "src/clip_lab/fewshot/prompts.py": "254dbf57ab91c2a40c56b6aa6877ea136d20d93d505336c46f3eb2c247ddff6c",
+    "src/clip_lab/fewshot/sampling.py": "691f968f03f9ac279edc37a2f2a7d5e41a9b47021fbc289df58553415ecd275d",
+    "src/clip_lab/fewshot/selection.py": "12bbdba27af7699d8f219f85281487847355096bf51d81ba100cec08f801d486",
+    "src/clip_lab/predictions.py": "a401431b7f63ee0e567ba4994a73cff204d685df6cb16122f5e1a98bf34ba17d",
+    "src/clip_lab/reporting.py": "6f2a3cc682d72ba7a4115a29ce9f9bac87b145878c45cb9da5e9dffaa8916f2e",
+    "tests/fewshot_fixtures.py": "aa0b98b1c09ebc794e6dade14620d2c4aebe3b03fbe3b548822f1dd66ac993e6",
+    "tests/test_fewshot_classifiers.py": "70b380baf8fcc0987449248b2d4e23ead3bbad291bb242ff231c65d2f14be614",
+    "tests/test_fewshot_contracts.py": "192fca0fd189dfa6bc7248d3c55a3171257079a795579e1e99e609867a6b10fb",
+    "tests/test_fewshot_prompts.py": "d07609a23178257c73201fca90a7e7a574e3f2ff0084be3b77408d475bdd4ab5",
+    "tests/test_fewshot_selection.py": "04e06033dd67518a861609559ea41a7e7223632c371f7ffc6a53a2ede58ef1e5",
+    "tests/test_metrics.py": "694b2c5674fde5e46bf1ccebe3bd505882bf5365d553da86281081b5d809d5cb",
+    "tests/test_prediction_artifacts.py": "5c441860608d3189ca7853e59fb9193966537a56635be77e694f346da6c48231"
+  },
+  "verified_snapshot_sha256": "6e71cae5ea576444fb8760a7168de9cd2dba96e5c531fd880a7d5c425228a426"
+}
