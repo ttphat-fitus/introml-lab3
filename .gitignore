@@ -27,5 +27,6 @@ outputs/tmp/
 *.swp
 openspec/
 docs/reports/
+docs/reports/figures/
 docs/project-board.md
 reports/
