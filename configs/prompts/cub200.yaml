@@ -1,6 +1,6 @@
-# Bài báo CLIP không đánh giá CUB-200-2011, nên data/prompts.md không có prompt cho CUB.
-# Baseline mượn nguyên template của Birdsnap (bộ dữ liệu loài chim trong bài báo).
-# Chọn prompt tốt hơn trên validation là việc của R12.
+# CLIP does not evaluate CUB-200-2011; its published prompt file has no CUB entry.
+# The baseline reuses the Birdsnap template from the original evaluation.
+# Alternative prompts are selected on validation data only.
 source_repository: https://github.com/openai/CLIP
 source_revision: d05afc436d78f1c48dc0dbf8e5980a9d471f35f6
 source_path: data/prompts.md (Birdsnap)
