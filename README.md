@@ -135,7 +135,9 @@ app.py                demo
 
 ## 8. Contributors
 
-Contributors: Nguyễn Trung Hiếu, Trần Đình Khoa, Trịnh Tấn Phát, Lê Minh Đức and Lại Minh Thông.
+**Team leader:** Tran Dinh Khoa. Contributors: Nguyen Trung Hieu, Tran Dinh Khoa, Trinh Tan Phat, Le Minh Duc and Lai Minh Thong.
+
+Each member receives a team-reported contribution assessment of **100%**. See [Group Evaluation](docs/group-evaluation.md) for individual roles, missions and shared responsibilities. The same assessment is included in [report.pdf](report.pdf).
 
 The supported installation uses Python 3.11 and `uv.lock`. Recorded Kaggle model runs used a different environment (including Python 3.13), documented in the report. Checking saved predictions is distinct from reproducing model execution and does not establish hardware-independent numerical equivalence.
 
